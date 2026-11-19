@@ -1,0 +1,12 @@
+  cv fold 1: 0.835  (189s)
+  cv fold 2: 0.859  (368s)
+  cv fold 3: 0.845  (558s)
+  cv fold 4: 0.847  (742s)
+  cv fold 5: 0.877  (930s)
+CV fold mean 0.8524641214197815 +- 0.01470538020283238
+  test seed 0: 0.876  {'attack': 0.795, 'investigation': 0.847, 'mount': 0.912, 'other': 0.952}
+  test seed 1: 0.869  {'attack': 0.782, 'investigation': 0.836, 'mount': 0.907, 'other': 0.949}
+  test seed 2: 0.875  {'attack': 0.795, 'investigation': 0.842, 'mount': 0.911, 'other': 0.951}
+  control frame_permuted: macro-F1 0.112
+  control recording_swapped: macro-F1 0.243
+TEST macro-F1 0.873 +- 0.003
