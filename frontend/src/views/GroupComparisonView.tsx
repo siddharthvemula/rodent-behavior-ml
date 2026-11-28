@@ -4,6 +4,8 @@ import { GroupStripChart } from '../components/GroupStripChart'
 import { Hero, HeroStat } from '../components/Hero'
 import { Methodology } from '../components/Methodology'
 import type { ViewMode } from '../lib/useViewMode'
+import { classifierCheck, type ClassifierCheck } from '../lib/classifierCheck'
+import { GeneralizationDetail } from './GeneralizationDetail'
 import { GroupSummary } from './GroupSummary'
 import {
   BEHAVIOR_SPECS,
@@ -28,14 +30,18 @@ interface Props {
   readonly mode?: ViewMode
   readonly onShowDetail?: () => void
   readonly stats?: GroupComparison
+  readonly check?: ClassifierCheck
 }
 
 const mde = (d: number | null) => (d === null ? 'larger than any effect tested' : `d ≈ ${d.toFixed(1)}`)
 const pct = (x: number) => `${Math.round(x * 100)}%`
 
-/** Behavior across manipulation groups: the lab's own human annotations, descriptive group comparison, no classifier. */
-export function GroupComparisonView({ stats = groupComparison, mode = 'detail', onShowDetail }: Props) {
-  if (mode === 'summary') return <GroupSummary stats={stats} onShowDetail={onShowDetail} />
+/**
+ * Behavior across manipulation groups (the lab's own human annotations, descriptive, no classifier), followed by a
+ * separate check of the classifier against this lab's human attack labels.
+ */
+export function GroupComparisonView({ stats = groupComparison, check = classifierCheck, mode = 'detail', onShowDetail }: Props) {
+  if (mode === 'summary') return <GroupSummary stats={stats} check={check} onShowDetail={onShowDetail} />
 
   const axis = effectAxis(stats)
   const out = familyOutcome(stats)
@@ -58,7 +64,8 @@ export function GroupComparisonView({ stats = groupComparison, mode = 'detail', 
         <a href={stats.dataset.url} target="_blank" rel="noreferrer">
           DANDI 000564
         </a>{' '}
-        ({stats.dataset.license}). The behavior classifier is not used here.
+        ({stats.dataset.license}). The behavior classifier is not used in the group comparison; it is checked separately at the end of
+        this page.
       </p>
 
       <div className="finding" data-demo="grp-effects">
@@ -89,7 +96,7 @@ export function GroupComparisonView({ stats = groupComparison, mode = 'detail', 
             <h3>What these comparisons can and cannot show</h3>
             <p>
               Every number is computed from the behaviors the lab&rsquo;s own scorers marked by hand. The behavior classifier is not used
-              here: its classes do not match this lab&rsquo;s scoring vocabulary.
+              in these comparisons: its classes do not match this lab&rsquo;s scoring vocabulary.
             </p>
           <ul className="pharm-trust">
               <li>
@@ -156,7 +163,8 @@ export function GroupComparisonView({ stats = groupComparison, mode = 'detail', 
             </li>
             <li>
               <strong>One lab, one setup.</strong> These are the resident mouse&rsquo;s behaviors toward one intruder in this lab&rsquo;s
-              sessions. Nothing here shows the same would hold elsewhere, and it says nothing about the behavior classifier.
+              sessions. Nothing here shows the same would hold elsewhere, and the group comparison says nothing about the behavior
+              classifier.
             </li>
           </ul>
 
@@ -355,6 +363,8 @@ export function GroupComparisonView({ stats = groupComparison, mode = 'detail', 
           </div>
         </details>
       </section>
+
+      <GeneralizationDetail check={check} />
 
       <p className="muted pharm-attribution">
         Data: {stats.dataset.citation}{' '}

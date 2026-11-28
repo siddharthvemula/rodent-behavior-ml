@@ -7,6 +7,7 @@ import { ChangeChart } from './ChangeChart'
 import { ComparisonChart } from './ComparisonChart'
 import { CompareSummary } from './CompareSummary'
 import { ConfidenceLane } from './ConfidenceLane'
+import { modelMetrics } from '../lib/modelMetrics'
 import { ModelTrust } from './ModelTrust'
 
 const seg = (start: number, end: number, label: string, confidence: number): BehaviorSegment => ({
@@ -144,6 +145,23 @@ describe('ModelTrust', () => {
     expect(within(matrix).getAllByRole('row')).toHaveLength(6) // 2 header rows + 4
     // attack row: 11098 of 12630 frames were called attack
     expect(within(matrix).getAllByRole('row')[2]).toHaveTextContent('88%')
+  })
+
+  it('surfaces the attack / investigation confusion in both directions, with counts from the matrix', () => {
+    render(<ModelTrust />)
+    const [attack, investigation] = [modelMetrics.confusion[0], modelMetrics.confusion[1]]
+    const text = screen.getByTestId('weak-spot').textContent ?? ''
+    expect(text).toContain(`${attack[1].toLocaleString('en-US')} (80%) were called investigation`)
+    expect(text).toContain(`${investigation[0].toLocaleString('en-US')} (72%) were really investigation`)
+    // It must not imply the confusion is symmetric: investigation's most common mistake is "other".
+    expect(text).toMatch(/Real investigation is mistaken for other \(10%\) more often than for attack \(4%\)/)
+    const outlined = document.querySelectorAll('.matrix td.is-weak')
+    expect([...outlined].map((c) => c.textContent)).toEqual(['10%1,235 frames', '4%2,287 frames'])
+  })
+
+  it('names the weak spot even while the panel is collapsed', () => {
+    render(<ModelTrust />)
+    expect(document.querySelector('summary')).toHaveTextContent(/can confuse attack with investigation/)
   })
 
   it('calls out the highlighted behavior and admits its limits', () => {

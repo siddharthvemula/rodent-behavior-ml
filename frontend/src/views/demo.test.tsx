@@ -3,11 +3,13 @@ import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '../App'
 import { demoClips } from '../lib/demoData'
+import { classifierCheck } from '../lib/classifierCheck'
 import { buildDemoScript } from '../lib/demoScript'
 import { doseResponse } from '../lib/doseResponse'
+import { groupComparison } from '../lib/groupComparison'
 import { modelMetrics } from '../lib/modelMetrics'
 
-const script = buildDemoScript({ clips: demoClips, metrics: modelMetrics, stats: doseResponse })
+const script = buildDemoScript({ clips: demoClips, metrics: modelMetrics, stats: doseResponse, groups: groupComparison, check: classifierCheck })
 
 afterEach(() => window.history.replaceState(null, '', '/'))
 
@@ -35,7 +37,7 @@ describe('guided demo', () => {
   it('opens directly on the step a #demo=N link names', async () => {
     await openAt(4)
     expect(card()).toHaveAttribute('data-demo-card', 'agreement')
-    expect(screen.getByText(/step 4 of 8/i)).toBeInTheDocument()
+    expect(screen.getByText(/step 4 of 9/i)).toBeInTheDocument()
   })
 
   it('every on-page step finds the element it highlights, on the right tab', async () => {
@@ -43,7 +45,7 @@ describe('guided demo', () => {
     for (const [i, s] of script.entries()) {
       if (i > 0) await userEvent.keyboard('{ArrowRight}')
       expect(card(), s.id).toHaveAttribute('data-demo-card', s.id)
-      expect(screen.getByRole('tab', { name: new RegExp({ timeline: 'timeline', compare: 'compare', pharmacology: 'pharmacology' }[s.tab], 'i') })).toHaveAttribute('aria-selected', 'true')
+      expect(screen.getByRole('tab', { name: new RegExp({ timeline: 'timeline', compare: 'compare', pharmacology: 'pharmacology', groups: 'behavior groups' }[s.tab], 'i') })).toHaveAttribute('aria-selected', 'true')
       if (s.target) await waitFor(() => expect(target(s.target!), `${s.id} → ${s.target}`).not.toBeNull(), { timeout: 3000 })
     }
     unmount()

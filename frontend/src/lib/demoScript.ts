@@ -1,13 +1,15 @@
 import { behaviorInfo } from './behaviorInfo'
+import { score, type ClassifierCheck } from './classifierCheck'
 import { clipById, demoCompareResult, disagreementSpans, type DemoClip, type DemoClips } from './demoClips'
 import { PRIMARY_SPECS, primaryMetric, summarizeComparisons, type DoseResponse } from './doseResponse'
+import { CONTRASTS, GROUPS, GROUP_LABEL, familyOutcome, type GroupComparison } from './groupComparison'
 import { weakestBehavior, type ModelMetrics } from './modelMetrics'
 import { summarizeComparison } from './summary'
 import { DEMO_FLOW, type DemoFlowStep, type DemoTab } from './demoFlow'
 
 /**
- * The guided demo, as data: eight steps, about five minutes. Every number the presenter says is built from the
- * committed data files (precomputed predictions and annotations, model metrics, dose-response statistics), so the
+ * The guided demo, as data: nine steps, about five or six minutes. Every number the presenter says is built from the
+ * committed data files (precomputed predictions and annotations, model metrics, dose-response and group statistics), so the
  * script cannot drift from what the screen shows. Every step carries a caveat: a step cannot be added without
  * saying what it does not show.
  *
@@ -32,6 +34,8 @@ export interface DemoInputs {
   readonly clips: DemoClips
   readonly metrics: ModelMetrics
   readonly stats: DoseResponse
+  readonly groups: GroupComparison
+  readonly check: ClassifierCheck
 }
 
 const pct = (v: number) => `${Math.round(v * 100)}%`
@@ -48,7 +52,9 @@ export function mostConfusedWith(metrics: ModelMetrics, label: string): string |
   return best < 0 ? null : metrics.labels[best]
 }
 
-export function buildDemoScript({ clips, metrics, stats }: DemoInputs): DemoStep[] {
+export function buildDemoScript({ clips, metrics, stats, groups, check }: DemoInputs): DemoStep[] {
+  const outcome = familyOutcome(groups)
+  const groupMice = GROUPS.reduce((sum, g) => sum + groups.design.groups[g], 0)
   const a = clipById(clips, 'clip_a')
   const b = clipById(clips, 'clip_b')
   const aSlot = (label: string) => a.agreement.time_share_predicted[label] ?? 0
@@ -131,14 +137,25 @@ export function buildDemoScript({ clips, metrics, stats }: DemoInputs): DemoStep
       ],
       caveat: 'These statistics describe these 32 mice only. With 8 per group only large effects can be detected, so “not significant” does not mean “no effect”.',
     },
+    groups: {
+      title: 'A third dataset: groups of mice',
+      say: [
+        `Another lab’s recordings of ${groupMice} mice in four groups: ${GROUPS.map((g) => GROUP_LABEL[g].toLowerCase()).join(', ')}. Its own scorers marked the behaviors, and our classifier is not used in this comparison.`,
+        `We planned ${outcome.total} comparisons of the other ${CONTRASTS.length} groups with naive mice. After correcting for that many tests, ${outcome.significant === 0 ? 'none' : outcome.significant} held up.`,
+        `Before correction, ${outcome.rawBelowAlpha} had a p-value below ${groups.design.alpha}. About ${outcome.expectedByChance.toFixed(1)} would be expected by chance alone.`,
+        'Separately, to check whether our classifier works beyond its home dataset, we compared its attack calls on these recordings with this lab’s human scoring.',
+      ],
+      caveat: `Observed group differences, not proof of what stress, isolation or mating cause. With only ${groups.design.groups.naive} naive mice, finding nothing does not show the groups are the same.`,
+    },
     close: {
       title: 'What to take away',
       say: [
         'Automated behavior scoring that shows its confidence and its mistakes.',
         'Richer features improved cross-validation by about 0.01. Tuning, class weights, smoothing variants and a sequence model did not help.',
         `${title(weakest)[0].toUpperCase()}${title(weakest).slice(1)} is the weakest behavior and the place to improve first.`,
+        `Tested on attack against human scoring from another, connected lab: F1 ${score(check.variants.primary_scaled_all.scores.f1)} (${score(check.variants.unscaled_all.scores.f1)} without rescaling), reported with its limits.`,
       ],
-      caveat: 'Research output on public data: CalMS21 for the classifier and the yohimbine open-field set for the dose groups, both CC BY 4.0.',
+      caveat: `Research output on public data: CalMS21 for the classifier and the yohimbine open-field set for the dose groups (both CC BY 4.0), and DANDI 000564 for the mouse groups (${groups.dataset.license}).`,
     },
   }
   return DEMO_FLOW.map((flow) => ({ ...flow, ...text[flow.id] }))

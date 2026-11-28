@@ -1,18 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import { demoCompareResult, clipById } from './demoClips'
 import { demoClips } from './demoData'
+import { classifierCheck } from './classifierCheck'
 import { buildDemoScript, mostConfusedWith } from './demoScript'
 import { doseResponse } from './doseResponse'
+import { familyOutcome, groupComparison } from './groupComparison'
 import { modelMetrics } from './modelMetrics'
 import { summarizeComparison } from './summary'
 
-const script = buildDemoScript({ clips: demoClips, metrics: modelMetrics, stats: doseResponse })
+const script = buildDemoScript({ clips: demoClips, metrics: modelMetrics, stats: doseResponse, groups: groupComparison, check: classifierCheck })
 const byId = (id: string) => script.find((s) => s.id === id)!
 const text = (id: string) => [byId(id).title, ...byId(id).say, byId(id).caveat].join(' ')
 
 describe('demo script structure', () => {
-  it('is the eight planned steps, in order, with unique ids', () => {
-    expect(script.map((s) => s.id)).toEqual(['intro', 'timeline', 'confidence', 'agreement', 'compare', 'trust', 'pharmacology', 'close'])
+  it('is the nine planned steps, in order, with unique ids', () => {
+    expect(script.map((s) => s.id)).toEqual(['intro', 'timeline', 'confidence', 'agreement', 'compare', 'trust', 'pharmacology', 'groups', 'close'])
     expect(new Set(script.map((s) => s.id)).size).toBe(script.length)
   })
 
@@ -78,6 +80,38 @@ describe('numbers come from the data, not from the script', () => {
     expect(t).toMatch(/Distance traveled: .*Holm p/)
     expect(t).toMatch(/Time immobile: .*Holm p/)
     expect(byId('pharmacology').caveat).toMatch(/32 mice only/)
+  })
+
+  it('the groups step quotes the page’s own family outcome, and does not read a null as “no difference”', () => {
+    const out = familyOutcome(groupComparison)
+    const t = text('groups')
+    expect(t).toContain('50 mice')
+    expect(t).toContain(`We planned ${out.total} comparisons`)
+    expect(t).toContain('none held up')
+    expect(t).toContain(`${out.rawBelowAlpha} had a p-value below 0.05. About ${out.expectedByChance.toFixed(1)}`)
+    expect(t).toMatch(/our classifier is not used in this comparison/)
+    expect(byId('groups').caveat).toMatch(/does not show the groups are the same/)
+  })
+
+  it('the groups step introduces the other-lab check before the close step quotes its scores', () => {
+    const say = byId('groups').say
+    expect(say[say.length - 1]).toMatch(/our classifier works beyond its home dataset.*attack calls on these recordings with this lab’s human scoring/)
+    expect(text('groups')).not.toMatch(/independent/i)
+    // "these recordings" has to be true: the check runs on every mouse the step counts.
+    const mice = Object.values(groupComparison.design.groups).reduce((a, b) => a + b, 0)
+    expect(classifierCheck.variants.primary_scaled_all.n_recordings).toBe(mice)
+  })
+
+  it('the close step reports both other-lab attack scores and never calls that lab independent', () => {
+    const say = byId('close').say
+    expect(say).toHaveLength(4)
+    expect(say[3]).toContain('on attack')
+    expect(say[3]).toContain('another, connected lab: F1 0.78 (0.75 without rescaling), reported with its limits')
+    expect(text('close')).not.toMatch(/independent/i)
+  })
+
+  it('the close step attributes all three datasets with their licenses', () => {
+    expect(byId('close').caveat).toMatch(/CalMS21.*yohimbine.*CC BY 4\.0.*DANDI 000564.*CC-BY-NC-SA-4\.0/)
   })
 })
 
