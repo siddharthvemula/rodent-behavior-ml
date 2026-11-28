@@ -41,7 +41,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`
  * separate check of the classifier against this lab's human attack labels.
  */
 export function GroupComparisonView({ stats = groupComparison, check = classifierCheck, mode = 'detail', onShowDetail }: Props) {
-  if (mode === 'summary') return <GroupSummary stats={stats} check={check} onShowDetail={onShowDetail} />
+  if (mode === 'summary') return <GroupSummary stats={stats} onShowDetail={onShowDetail} />
 
   const axis = effectAxis(stats)
   const out = familyOutcome(stats)

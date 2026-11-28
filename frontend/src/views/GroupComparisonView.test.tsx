@@ -138,24 +138,27 @@ describe('GroupComparisonView', () => {
 })
 
 describe('classifier check at another lab', () => {
-  it('Summary: one number and sentence, with the caveats that travel with it', () => {
+  it('Summary: leaves the check to Detail', () => {
     render(<GroupComparisonView mode="summary" />)
-    const section = screen.getByTestId('generalization')
-    expect(within(section).getByRole('heading', { level: 2 }).textContent).toMatch(/0\.78 out of 1\.00, against 0\.83/)
-    const caveat = screen.getByTestId('generalization-caveat').textContent ?? ''
-    expect(caveat).toMatch(/isn’t fully independent, since the two labs are connected/)
-    expect(caveat).toMatch(/can’t rule out shared animals/)
-    expect(caveat).toMatch(/didn’t formally\s+pre-register/)
-    expect(caveat).toMatch(/See Detail for the other limits/)
-    expect(caveat.length).toBeLessThan(220) // a caveat line, not a methods section
+    expect(screen.queryByTestId('generalization')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('generalization-caveat')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(1)
   })
 
   it('Detail: headline, collapsed caveats, the chart and every slice', async () => {
     render(<GroupComparisonView />)
     const section = within(screen.getByTestId('generalization'))
     // Visible without opening anything.
-    expect(section.getByText(/not a fully independent test: the two labs are connected\./i)).toBeVisible()
     expect(section.getByRole('heading', { level: 2 }).textContent).toMatch(/attack F1 was 0\.78, against 0\.83/)
+    expect(section.getByText(/on raw pixels.*the score is 0\.75/i)).toBeVisible()
+    const caveat = section.getByTestId('generalization-caveat')
+    expect(caveat).toBeVisible()
+    expect(caveat).toHaveTextContent(
+      'This isn’t fully independent, since the two labs are connected. We can’t rule out shared animals, and we didn’t formally pre-register the analysis. See Methodology and caveats below for the other limits.',
+    )
+    // The lab connection is said once outside the collapsed block, in the caveat.
+    const hero = screen.getByTestId('generalization').querySelector('.hero') as HTMLElement
+    expect(hero.textContent).not.toMatch(/independent|connected/i)
     const method = section.getByTestId('methodology') as HTMLDetailsElement
     expect(method.open).toBe(false)
     const caveats = section.getByTestId('generalization-caveats').textContent ?? ''
