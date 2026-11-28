@@ -50,7 +50,13 @@
   flex-wrap: wrap; /* four tabs do not fit a phone in one row */
   gap: 0 4px;
   border-bottom: 1px solid var(--border);
-  margin-bottom: 24px;
+  margin-bottom: 14px;
+}
+
+/* The Summary/Detail toggle's row, between the tab bar and the tab's content. */
+.view-bar {
+  display: flex;
+  margin-bottom: 18px;
 }
 
 .tabs__tab {

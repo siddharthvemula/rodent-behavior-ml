@@ -86,13 +86,6 @@ function App({ mockMode = apiConfig.useMock }: AppProps) {
               Guided demo
             </button>
           )}
-          <ViewToggle
-            mode={viewMode}
-            onChange={(m) => {
-              demo.exit()
-              setViewMode(m)
-            }}
-          />
         </div>
       </header>
 
@@ -135,6 +128,17 @@ function App({ mockMode = apiConfig.useMock }: AppProps) {
           </button>
         ))}
       </nav>
+
+      {/* Under the tabs, not in the header: it changes how the analysis below is shown. One setting for every tab. */}
+      <div className="view-bar">
+        <ViewToggle
+          mode={viewMode}
+          onChange={(m) => {
+            demo.exit()
+            setViewMode(m)
+          }}
+        />
+      </div>
 
       {/* Both panels stay mounted so switching tabs keeps each view's files and results. */}
       <main>
