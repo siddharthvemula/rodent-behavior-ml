@@ -27,7 +27,7 @@ export function GeneralizationDetail({ check }: { readonly check: ClassifierChec
         color="var(--accent)"
         eyebrow="A separate check · does our classifier work at another lab?"
         headline={headline}
-        context={`Not a fully independent test: the two labs are connected. Attack only, one other lab, with the pose coordinates rescaled first. On raw pixels, which is what the app’s upload path uses, the score is ${score(raw.scores.f1)}.`}
+        context={`Attack only, one other lab, with the pose coordinates rescaled first. On raw pixels, which is what the app’s upload path uses, the score is ${score(raw.scores.f1)}.`}
         stat={
           <HeroStat
             label="Attack F1, other lab"
@@ -40,6 +40,10 @@ export function GeneralizationDetail({ check }: { readonly check: ClassifierChec
       >
         {headline}
       </Hero>
+      <p className="generalization__caveat" data-testid="generalization-caveat">
+        This isn’t fully independent, since the two labs are connected. We can’t rule out shared animals, and we didn’t formally
+        pre-register the analysis. See Methodology and caveats below for the other limits.
+      </p>
 
       <Methodology>
         <div data-testid="generalization-caveats">
