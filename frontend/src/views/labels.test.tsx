@@ -57,10 +57,10 @@ describe('no two-group wording anywhere in the UI', () => {
   it('holds on every step of the guided demo, including the card text and the annotation panel', async () => {
     window.history.replaceState(null, '', '/#demo=1')
     const { container } = render(<App mockMode />)
-    for (let step = 1; step <= 8; step++) {
+    for (let step = 1; step <= 9; step++) {
       if (step > 1) await userEvent.keyboard('{ArrowRight}')
       await waitFor(() => expect(document.querySelector('[data-demo-card]')).not.toBeNull())   // the demo data is a lazy chunk
-      expect(screen.getByText(new RegExp(`step ${step} of 8`, 'i'))).toBeInTheDocument()
+      expect(screen.getByText(new RegExp(`step ${step} of 9`, 'i'))).toBeInTheDocument()
       expectNoTwoGroupWords(container, `guided demo step ${step}`)
     }
     window.history.replaceState(null, '', '/')

@@ -3,6 +3,7 @@ import { clipById, demoCompareIntervals, demoCompareResult, type DemoClip, type 
 import { demoClips } from './demoData'
 import { buildDemoScript, type DemoStep } from './demoScript'
 import { doseResponse } from './doseResponse'
+import { groupComparison } from './groupComparison'
 import { modelMetrics } from './modelMetrics'
 import { DEMO_NAMES, type RecordingNames } from './recordingNames'
 
@@ -20,7 +21,7 @@ export interface DemoBundle {
 }
 
 export const demoBundle: DemoBundle = {
-  script: buildDemoScript({ clips: demoClips, metrics: modelMetrics, stats: doseResponse }),
+  script: buildDemoScript({ clips: demoClips, metrics: modelMetrics, stats: doseResponse, groups: groupComparison }),
   clips: demoClips,
   predictFor: (id) => ({ segments: clipById(demoClips, id).predictions, warnings: [] }),
   compare: {

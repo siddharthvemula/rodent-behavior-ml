@@ -3,16 +3,17 @@ import { demoCompareResult, clipById } from './demoClips'
 import { demoClips } from './demoData'
 import { buildDemoScript, mostConfusedWith } from './demoScript'
 import { doseResponse } from './doseResponse'
+import { familyOutcome, groupComparison } from './groupComparison'
 import { modelMetrics } from './modelMetrics'
 import { summarizeComparison } from './summary'
 
-const script = buildDemoScript({ clips: demoClips, metrics: modelMetrics, stats: doseResponse })
+const script = buildDemoScript({ clips: demoClips, metrics: modelMetrics, stats: doseResponse, groups: groupComparison })
 const byId = (id: string) => script.find((s) => s.id === id)!
 const text = (id: string) => [byId(id).title, ...byId(id).say, byId(id).caveat].join(' ')
 
 describe('demo script structure', () => {
-  it('is the eight planned steps, in order, with unique ids', () => {
-    expect(script.map((s) => s.id)).toEqual(['intro', 'timeline', 'confidence', 'agreement', 'compare', 'trust', 'pharmacology', 'close'])
+  it('is the nine planned steps, in order, with unique ids', () => {
+    expect(script.map((s) => s.id)).toEqual(['intro', 'timeline', 'confidence', 'agreement', 'compare', 'trust', 'pharmacology', 'groups', 'close'])
     expect(new Set(script.map((s) => s.id)).size).toBe(script.length)
   })
 
@@ -78,6 +79,21 @@ describe('numbers come from the data, not from the script', () => {
     expect(t).toMatch(/Distance traveled: .*Holm p/)
     expect(t).toMatch(/Time immobile: .*Holm p/)
     expect(byId('pharmacology').caveat).toMatch(/32 mice only/)
+  })
+
+  it('the groups step quotes the page’s own family outcome, and does not read a null as “no difference”', () => {
+    const out = familyOutcome(groupComparison)
+    const t = text('groups')
+    expect(t).toContain('50 mice')
+    expect(t).toContain(`We planned ${out.total} comparisons`)
+    expect(t).toContain('none held up')
+    expect(t).toContain(`${out.rawBelowAlpha} had a p-value below 0.05. About ${out.expectedByChance.toFixed(1)}`)
+    expect(t).toMatch(/our classifier is not used in this comparison/)
+    expect(byId('groups').caveat).toMatch(/does not show the groups are the same/)
+  })
+
+  it('the close step attributes all three datasets with their licenses', () => {
+    expect(byId('close').caveat).toMatch(/CalMS21.*yohimbine.*CC BY 4\.0.*DANDI 000564.*CC-BY-NC-SA-4\.0/)
   })
 })
 
