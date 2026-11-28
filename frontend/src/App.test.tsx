@@ -34,6 +34,15 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: /predict behaviors/i })).toBeEnabled()
   })
 
+  it('puts the Summary/Detail toggle between the tab bar and the content, not in the header', () => {
+    const { container } = render(<App />)
+    const toggle = screen.getByRole('group', { name: /results view/i })
+    const follows = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(container.querySelector('.app__header')).not.toContainElement(toggle)
+    expect(follows(screen.getByRole('tablist'), toggle)).toBe(true)
+    expect(follows(toggle, screen.getByRole('main'))).toBe(true)
+  })
+
   it('has a Summary/Detail toggle that starts on Summary and switches', async () => {
     render(<App />)
     const group = screen.getByRole('group', { name: /results view/i })
