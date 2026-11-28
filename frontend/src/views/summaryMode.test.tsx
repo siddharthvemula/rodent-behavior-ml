@@ -14,9 +14,10 @@ const JARGON =
 const outcome = { result: compareMock.result, warnings: [], durations: { control: 100, treated: 100 }, intervals: compareMock.intervals as never }
 
 const TABS = [
-  { name: 'compare', view: (mode: 'summary' | 'detail') => <CompareView preloaded={outcome} mode={mode} /> },
-  { name: 'pharmacology', view: (mode: 'summary' | 'detail') => <PharmacologyView mode={mode} /> },
-  { name: 'behavior groups', view: (mode: 'summary' | 'detail') => <GroupComparisonView mode={mode} /> },
+  { name: 'compare', sections: 1, view: (mode: 'summary' | 'detail') => <CompareView preloaded={outcome} mode={mode} /> },
+  { name: 'pharmacology', sections: 1, view: (mode: 'summary' | 'detail') => <PharmacologyView mode={mode} /> },
+  // Two sections: the group comparison and the classifier check at another lab.
+  { name: 'behavior groups', sections: 2, view: (mode: 'summary' | 'detail') => <GroupComparisonView mode={mode} /> },
 ]
 
 function spokenAndShown(root: HTMLElement): string[] {
@@ -27,11 +28,11 @@ function spokenAndShown(root: HTMLElement): string[] {
 /** Charts: the compare dumbbell and any donut, and the pharmacology / group SVG figures. */
 const charts = (root: HTMLElement) => root.querySelectorAll('figure.change, figure.donut, figure.pharm-chart')
 
-describe.each(TABS)('Summary mode: $name', ({ view }) => {
-  it('has one headline number, one headline sentence and one chart', () => {
+describe.each(TABS)('Summary mode: $name', ({ sections, view }) => {
+  it('has one headline number and one headline sentence per section, and one chart', () => {
     const { container } = render(view('summary'))
-    expect(container.querySelectorAll('.hero__headline')).toHaveLength(1)
-    expect(container.querySelectorAll('.hero-stat')).toHaveLength(1)
+    expect(container.querySelectorAll('.hero__headline')).toHaveLength(sections)
+    expect(container.querySelectorAll('.hero-stat')).toHaveLength(sections)
     expect(container.querySelectorAll('.hero__context, .hero__extra')).toHaveLength(0)
     expect(charts(container)).toHaveLength(1)
     expect(container.querySelector('table, details')).toBeNull()
@@ -68,7 +69,7 @@ describe('the chart each Summary keeps', () => {
     render(<GroupComparisonView mode="summary" />)
     expect(screen.getAllByTestId('recording-dot')).toHaveLength(50)
     expect(screen.queryByText(/rule out chance/i)).not.toBeInTheDocument() // the note under the chart says it, once
-    expect(screen.getByRole('heading', { level: 2 }).textContent).toMatch(/groups this small could miss a real one/)
+    expect(screen.getAllByRole('heading', { level: 2 })[0].textContent).toMatch(/groups this small could miss a real one/)
   })
 
   it('behavior groups: says right under the chart that the visible gaps are not confirmed', () => {
