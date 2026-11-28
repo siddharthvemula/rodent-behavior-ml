@@ -75,7 +75,8 @@ export function GeneralizationDetail({ check }: { readonly check: ClassifierChec
               recordings here, in 30-second windows. For each window, we took the closest match in the distance between the two mice
               and then overlaid every body point. The nearest was still off by 0.35 body lengths, against 0.07&ndash;0.08 for planted
               copies with added noise. This does not rule out overlaps shorter than about 30 seconds (one shorter training recording
-              was skipped), mirrored or re-timed video, or footage in other parts of CalMS21, which did not train this model.
+              was skipped), mirrored or re-timed video, or footage in other parts of CalMS21, which did not train this model. The search is{' '}
+              <code>behavior_groups/footage_search.py</code>.
             </li>
             <li>
               <strong>Shared animals are not ruled out.</strong> We found no way to match individual mice across the two datasets. The

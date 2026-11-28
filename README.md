@@ -47,4 +47,15 @@ Code in this repo is MIT licensed (see `LICENSE`). This does not apply to the th
 
 **Connection to CalMS21.** Moriel Zelikowsky, credited with Michael Conoscenti for the InvincibleJellyfish recordings (`labs.csv` in the DANDI archive), [trained as a postdoc with David Anderson at Caltech](https://psych.utah.edu/people/adjunct-faculty/moriel-zelikowsky.php), whose lab recorded CalMS21, and co-authored the [MARS paper](https://europepmc.org/article/PMC/PMC8631946), most of whose behavior-classifier videos come from CalMS21 Task 1. Both datasets use MARS tracking with the same seven keypoints and a resident-intruder test with C57Bl/6J-background residents and BALB/c intruders. We found nothing showing that Zelikowsky recorded or scored any CalMS21 video. (The DANDI dataset's single author list, covering all 15 labs, also includes CalMS21 creators David Anderson, Ann Kennedy and Jennifer Sun; Anderson's own lab folder there, JovialSwallow, is not used here.)
 
-**Shared footage and animals.** A one-off pose search (not part of this repo) compared CalMS21 Task 1 train and test with all 50 recordings in 30 s windows: best match by inter-mouse distance per window, then an overlay of all keypoints. The nearest was off by 0.35 body lengths, against 0.07-0.08 for planted copies with added noise, so no shared footage was found. It does not rule out overlaps shorter than about 30 s (one shorter training sequence was skipped), mirrored or re-timed video, or other CalMS21 subsets. **Shared animals are not ruled out**: we found no way to match mice across the datasets. The archive dates 24 recordings to August 9-10, 2021, after CalMS21's June 7, 2021 release, so those recordings were not in it; they are among the time-shifted ones. We found no date for the other 26.
+**Shared footage and animals.** A pose search, [`behavior_groups/footage_search.py`](behavior_groups/footage_search.py), compared CalMS21 Task 1 train and test with all 50 recordings in 30 s windows: best match by inter-mouse distance per window, then an overlay of all keypoints. The nearest was off by 0.35 body lengths, against 0.07-0.08 for planted copies with added noise, so no shared footage was found. It does not rule out overlaps shorter than about 30 s (one shorter training sequence was skipped), mirrored or re-timed video, or other CalMS21 subsets. **Shared animals are not ruled out**: we found no way to match mice across the datasets. The archive dates 24 recordings to August 9-10, 2021, after CalMS21's June 7, 2021 release, so those recordings were not in it; they are among the time-shifted ones. We found no date for the other 26.
+
+To reproduce the search (it prints its result and writes nothing; the CalMS21 download is about 457 MB and needs about 6 GB free while extracting):
+
+```bash
+pip install -r ml/requirements.txt -r behavior_groups/requirements.txt
+python ml/download_data.py && python ml/preprocess.py   # CalMS21 Task 1 -> data/processed/*.npz
+python behavior_groups/download_data.py                 # InvincibleJellyfish -> behavior_groups/data/
+python behavior_groups/footage_search.py
+```
+
+Expected: 10/10 planted clips found; smallest all-keypoint mismatch 0.350 body lengths (train) and 0.506 (test), no window below 0.25; planted copies with 10 px noise 0.066-0.078.

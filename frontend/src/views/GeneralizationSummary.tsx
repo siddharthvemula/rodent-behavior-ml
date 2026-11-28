@@ -29,20 +29,10 @@ export function GeneralizationSummary({ check }: { readonly check: ClassifierChe
       >
         {sentence}
       </Hero>
-      <div className="generalization__caveat" data-testid="generalization-caveat">
-        <p>
-          The score is how well its attack calls matched human scorers. An early sign, not proof it works anywhere: attack only, and
-          just {main.n_recordings_with_human_attack} of {main.n_recordings} recordings have any attack marked. We tested on data from
-          the Zelikowsky lab, and it isn’t fully independent: Zelikowsky trained as a postdoc in the lab behind CalMS21 (the data the
-          model learned from), and both use the same tracking system and a similar test.
-        </p>
-        <p>
-          We found no shared footage in the data that trained or tested our model, but can’t rule out shared animals. We fixed the
-          headline analysis in code before scoring, but didn’t formally pre-register it. It scored {other} with the tracking resized
-          to match the original camera’s scale and {score(check.variants.unscaled_all.scores.f1)} without. The two labs may also not
-          define an attack the same way.
-        </p>
-      </div>
+      <p className="generalization__caveat" data-testid="generalization-caveat">
+        This isn’t fully independent, since the two labs are connected. We can’t rule out shared animals, and we didn’t formally
+        pre-register the analysis. See Detail for the other limits.
+      </p>
     </section>
   )
 }

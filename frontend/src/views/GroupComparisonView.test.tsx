@@ -143,14 +143,11 @@ describe('classifier check at another lab', () => {
     const section = screen.getByTestId('generalization')
     expect(within(section).getByRole('heading', { level: 2 }).textContent).toMatch(/0\.78 out of 1\.00, against 0\.83/)
     const caveat = screen.getByTestId('generalization-caveat').textContent ?? ''
-    expect(caveat).toMatch(/attack only/)
-    expect(caveat).toMatch(/Zelikowsky lab, and it isn’t fully independent/)
-    expect(caveat).toMatch(/trained as a postdoc in the lab behind CalMS21/)
-    expect(caveat).toMatch(/same tracking system and a similar test/)
-    expect(caveat).toMatch(/just 25 of 50 recordings/)
-    expect(caveat).toMatch(/no shared footage in the data that trained or tested our model, but can’t rule out shared animals/)
-    expect(caveat).toMatch(/fixed the\s+headline analysis in code before scoring, but didn’t formally pre-register it/)
-    expect(caveat).toMatch(/0\.78 with the tracking resized.*and 0\.75 without/)
+    expect(caveat).toMatch(/isn’t fully independent, since the two labs are connected/)
+    expect(caveat).toMatch(/can’t rule out shared animals/)
+    expect(caveat).toMatch(/didn’t formally\s+pre-register/)
+    expect(caveat).toMatch(/See Detail for the other limits/)
+    expect(caveat.length).toBeLessThan(220) // a caveat line, not a methods section
   })
 
   it('Detail: headline, collapsed caveats, the chart and every slice', async () => {
@@ -165,7 +162,7 @@ describe('classifier check at another lab', () => {
     for (const needed of [/Attack only/, /Small sample/, /camera scale differs/, /does\s+not do this to uploaded files/,
       /not the 0\.89 macro-F1/, /not like for like/,
       /labs are connected/, /trained as a postdoc with David Anderson/, /MARS tracking/, /nothing showing that Zelikowsky recorded or scored/,
-      /none found, within the limits of the search/, /does not rule out overlaps shorter than about 30 seconds/, /mirrored or re-timed/,
+      /none found, within the limits of the search/, /does not rule out overlaps shorter than about 30 seconds/, /mirrored or re-timed/, /behavior_groups\/footage_search\.py/, /attack only|Attack only/,
       /other parts of CalMS21/, /Shared animals are not ruled out/, /not formally pre-registered/, /rescaling\s+could be expected to help/])
       expect(caveats).toMatch(needed)
     expect(section.getAllByTestId('generalization-row')).toHaveLength(4)
