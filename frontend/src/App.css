@@ -79,6 +79,7 @@
 /* Views and cards */
 .view {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* wide tables must not widen the page on phones */
   gap: 16px;
 }
 
@@ -238,6 +239,7 @@
 /* Results */
 .result {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* wide tables must not widen the page on phones */
   gap: 16px;
 }
 

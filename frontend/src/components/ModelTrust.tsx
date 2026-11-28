@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { buildColorMap } from '../lib/behaviors'
 import { behaviorInfo } from '../lib/behaviorInfo'
-import { modelMetrics, rowNormalized, type ModelMetrics } from '../lib/modelMetrics'
+import { modelMetrics, pairConfusion, rowNormalized, type ModelMetrics } from '../lib/modelMetrics'
 import { orderLabels } from '../lib/summary'
 
 interface ModelTrustProps {
@@ -12,6 +12,13 @@ interface ModelTrustProps {
 
 const f1 = (v: number) => v.toFixed(2)
 const pct = (v: number) => `${Math.round(v * 100)}%`
+const count = (n: number) => n.toLocaleString('en-US')
+const share = (part: number, whole: number) => pct(whole > 0 ? part / whole : 0)
+const name = (label: string) => behaviorInfo(label).title.toLowerCase()
+
+/** The model's known weak spot, called out in the matrix and in words. */
+const PAIR = ['attack', 'investigation'] as const
+const isPair = (truth: string, pred: string) => truth !== pred && PAIR.some((p) => p === truth) && PAIR.some((p) => p === pred)
 
 /** Collapsible card: how well the classifier did on recordings it never saw during training. */
 export function ModelTrust({ highlight = null, metrics = modelMetrics }: ModelTrustProps) {
@@ -21,6 +28,7 @@ export function ModelTrust({ highlight = null, metrics = modelMetrics }: ModelTr
   const normalized = rowNormalized(metrics.confusion)
   const highlighted = highlight && metrics.f1[highlight] !== undefined ? highlight : null
   const info = highlighted ? behaviorInfo(highlighted) : null
+  const weak = pairConfusion(metrics, ...PAIR)
 
   return (
     <details className="trust" data-demo="model-trust">
@@ -28,6 +36,7 @@ export function ModelTrust({ highlight = null, metrics = modelMetrics }: ModelTr
         <span className="trust__title">How much to trust this</span>
         <span className="muted small">
           Tested on {metrics.nTest} recordings the model never saw · overall score {f1(metrics.macroF1)} out of 1.00
+          {weak && ' · can confuse attack with investigation'}
         </span>
       </summary>
 
@@ -79,6 +88,31 @@ export function ModelTrust({ highlight = null, metrics = modelMetrics }: ModelTr
           <p className="muted small viz-sub">
             Each row: of the frames that truly were that behavior, the share the model labeled as each column. The diagonal is correct.
           </p>
+          {weak && (
+            <div className="weak-spot" data-testid="weak-spot">
+              <h5 className="weak-spot__title">Weak spot: telling attack from investigation</h5>
+              <ul>
+                <li>
+                  <strong>Missed attacks.</strong> Of the {count(weak.aMissed)} attack frames it got wrong, {count(weak.aCalledB)} (
+                  {share(weak.aCalledB, weak.aMissed)}) were called investigation.
+                </li>
+                <li>
+                  <strong>False attacks.</strong> Of the {count(weak.wronglyCalledA)} frames it wrongly called attack,{' '}
+                  {count(weak.bCalledA)} ({share(weak.bCalledA, weak.wronglyCalledA)}) were really investigation.
+                </li>
+                {weak.bTopMistake.label !== PAIR[0] && (
+                  <li>
+                    <strong>The other direction is different.</strong> Real investigation is mistaken for {name(weak.bTopMistake.label)}{' '}
+                    ({share(weak.bTopMistake.frames, weak.bFrames)}) more often than for attack ({share(weak.bCalledA, weak.bFrames)}).
+                  </li>
+                )}
+              </ul>
+              <p className="muted small">
+                <span className="weak-spot__key" aria-hidden="true" /> Outlined squares in the table: attack and investigation mistaken
+                for each other, with the number of frames. Counts are from one training run over all {metrics.nTest} test recordings.
+              </p>
+            </div>
+          )}
           <div className="matrix-wrap">
             <table className="matrix" aria-label="Confusion matrix, percent of true frames">
               <thead>
@@ -102,11 +136,16 @@ export function ModelTrust({ highlight = null, metrics = modelMetrics }: ModelTr
                       return (
                         <td
                           key={pred}
-                          className={truth === pred ? 'is-diag' : ''}
+                          className={truth === pred ? 'is-diag' : weak && isPair(truth, pred) ? 'is-weak' : ''}
                           style={{ ['--v' as string]: v } as CSSProperties}
                           title={`${pct(v)} of true ${truth} frames were labeled ${pred}`}
                         >
                           {pct(v)}
+                          {weak && isPair(truth, pred) && (
+                            <span className="matrix__count">
+                              {count(metrics.confusion[index.get(truth)!][index.get(pred)!])} frames
+                            </span>
+                          )}
                         </td>
                       )
                     })}
