@@ -398,3 +398,41 @@
   grid-template-columns: repeat(2, auto);
   gap: 32px;
 }
+
+/* ---------- classifier check at another lab (its own section of the Behavior groups tab) ---------- */
+.generalization {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.finding.generalization {
+  margin-top: 20px;
+}
+
+.generalization__caveat {
+  margin: 0;
+  max-width: 78ch;
+  justify-self: center;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.gen-chart {
+  margin-top: 12px;
+}
+
+.gen-chart__ci {
+  stroke: var(--accent);
+}
+
+.gen-chart__dot {
+  fill: var(--accent);
+}
+
+.gen-chart__reference {
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}

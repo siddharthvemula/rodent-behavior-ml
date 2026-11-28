@@ -120,3 +120,22 @@ def test_other_labs_are_ignored(tmp_path):
     other = {**row, "lab_id": "UppityFerret", "video_id": "zzz"}
     write_csv(tmp_path, [row, other])
     assert [v.video_id for v in jl.load_videos(tmp_path)] == ["v1"]
+
+
+def test_read_keypoints_canonical_order_and_resident_first(tmp_path):
+    import numpy as np
+
+    parts = ["nose", "ear_left", "ear_right", "neck", "hip_left", "hip_right", "tail_base"]
+    rows = [(f, m, b, float(100 * (m == "mouse2") + 10 * parts.index(b)), float(f)) for f in range(4950, 4953) for m in ("mouse1", "mouse2") for b in reversed(parts)]
+    pq.write_table(pa.table({"video_frame": [r[0] for r in rows], "mouse_id": [r[1] for r in rows], "bodypart": [r[2] for r in rows],
+                             "x": [r[3] for r in rows], "y": [r[4] for r in rows]}), tmp_path / "t.pkt")
+    kp = jl.read_keypoints(tmp_path / "t.pkt", (4950, 4953))
+    assert kp.shape == (3, 2, 7, 2) and kp.dtype == np.float32
+    assert kp[0, 0, 0, 0] == 0 and kp[0, 0, 6, 0] == 60 and kp[0, 1, 0, 0] == 100  # nose first, tail_base last, mouse2 = intruder
+    assert kp[2, 0, 0, 1] == 4952
+    pq.write_table(pa.table({"video_frame": [4950], "mouse_id": ["mouse1"], "bodypart": ["nose"], "x": [1.0], "y": [1.0]}), tmp_path / "t2.pkt")
+    with pytest.raises(ValueError, match="missing keypoint"):
+        jl.read_keypoints(tmp_path / "t2.pkt", (4950, 4951))
+    pq.write_table(pa.table({"video_frame": [4950], "mouse_id": ["mouse9"], "bodypart": ["nose"], "x": [1.0], "y": [1.0]}), tmp_path / "t3.pkt")
+    with pytest.raises(ValueError, match="unexpected"):
+        jl.read_keypoints(tmp_path / "t3.pkt", (4950, 4951))

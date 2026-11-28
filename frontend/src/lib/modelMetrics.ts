@@ -52,3 +52,35 @@ export function weakestBehavior(m: ModelMetrics): string | null {
   if (named.length === 0) return null
   return named.reduce((worst, l) => (m.f1[l] < m.f1[worst] ? l : worst))
 }
+
+export interface PairConfusion {
+  /** Frames of `a` that the model called `b`, out of all the frames of `a` it got wrong. */
+  readonly aCalledB: number
+  readonly aMissed: number
+  readonly aFrames: number
+  /** Frames that were truly `b` among all the frames wrongly called `a`. */
+  readonly bCalledA: number
+  readonly wronglyCalledA: number
+  readonly bFrames: number
+  /** The label that true `b` frames are most often mistaken for (not necessarily `a`). */
+  readonly bTopMistake: { readonly label: string; readonly frames: number }
+}
+
+/** How two behaviors are mistaken for each other, in both directions, from the confusion counts. Null if either is absent. */
+export function pairConfusion(m: ModelMetrics, a: string, b: string): PairConfusion | null {
+  const i = m.labels.indexOf(a)
+  const j = m.labels.indexOf(b)
+  if (i < 0 || j < 0 || i === j) return null
+  const sum = (values: readonly number[]) => values.reduce((x, y) => x + y, 0)
+  const column = (k: number) => m.confusion.map((row) => row[k])
+  const top = m.confusion[j].reduce((best, v, k) => (k !== j && (best < 0 || v > m.confusion[j][best]) ? k : best), -1)
+  return {
+    aCalledB: m.confusion[i][j],
+    aMissed: sum(m.confusion[i]) - m.confusion[i][i],
+    aFrames: sum(m.confusion[i]),
+    bCalledA: m.confusion[j][i],
+    wronglyCalledA: sum(column(i)) - m.confusion[i][i],
+    bFrames: sum(m.confusion[j]),
+    bTopMistake: { label: m.labels[top], frames: m.confusion[j][top] },
+  }
+}

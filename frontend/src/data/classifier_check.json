@@ -1,0 +1,978 @@
+{
+ "_source": "behavior_groups/classifier_check.py; do not edit by hand",
+ "dataset": {
+  "lab": "InvincibleJellyfish",
+  "dandiset": "000564",
+  "version": "0.261015.2324"
+ },
+ "protocol": {
+  "human_label": "mouse1,mouse2,attack",
+  "prediction": "argmax of the CalMS21 model's smoothed probabilities == attack",
+  "headline": "primary_scaled_all, pooled over frames, bootstrap over recordings",
+  "scale_factor": 0.773765446567018,
+  "reference_resident_body_length_px": 190.5360870361328,
+  "jellyfish_resident_body_length_px": 246.24527740478516,
+  "scale_rule": "one global factor = CalMS21 median resident nose-tail / this lab's, from pose only"
+ },
+ "calms21_reference": {
+  "attack_f1_mean_over_seeds": 0.8251592687684606,
+  "n_seeds": 3,
+  "attack_precision_seed0": 0.7773333333333333,
+  "attack_recall_seed0": 0.8770387965162312,
+  "source": "ml/metrics.json, held-out CalMS21 Task 1 test set"
+ },
+ "variants": {
+  "primary_scaled_all": {
+   "n_recordings": 50,
+   "n_recordings_with_human_attack": 25,
+   "counts": {
+    "tp": 26113,
+    "fp": 8616,
+    "fn": 5824,
+    "tn": 818569,
+    "human_bouts": 417,
+    "human_bouts_detected": 393,
+    "pred_runs": 347,
+    "pred_runs_correct": 288
+   },
+   "scores": {
+    "precision": 0.7519076276310864,
+    "recall": 0.8176409806807151,
+    "f1": 0.7833978339783397,
+    "human_frac": 0.03717399857063374,
+    "pred_frac": 0.040423828047704516,
+    "bout_recall": 0.9424460431654677,
+    "bout_precision": 0.829971181556196
+   },
+   "ci95": {
+    "precision": [
+     0.6567680464620553,
+     0.8503767421613089
+    ],
+    "recall": [
+     0.7442388386801203,
+     0.8937689533240555
+    ],
+    "f1": [
+     0.7370624475927088,
+     0.824842434639976
+    ],
+    "bout_recall": [
+     0.9103448275862069,
+     0.973214712510243
+    ],
+    "bout_precision": [
+     0.7117108897218386,
+     0.910486648700916
+    ]
+   },
+   "average_precision": 0.8392893808739199,
+   "average_precision_ci95": [
+    0.7943237273448324,
+    0.8889190354596533
+   ],
+   "prevalence": 0.03717399857063374
+  },
+  "scaled_unshifted": {
+   "n_recordings": 25,
+   "n_recordings_with_human_attack": 12,
+   "counts": {
+    "tp": 15360,
+    "fp": 6980,
+    "fn": 1388,
+    "tn": 407287,
+    "human_bouts": 321,
+    "human_bouts_detected": 305,
+    "pred_runs": 202,
+    "pred_runs_correct": 172
+   },
+   "scores": {
+    "precision": 0.6875559534467324,
+    "recall": 0.9171244327680917,
+    "f1": 0.7859189521080638,
+    "human_frac": 0.03885711634165864,
+    "pred_frac": 0.0518311427676531,
+    "bout_recall": 0.9501557632398754,
+    "bout_precision": 0.8514851485148515
+   },
+   "ci95": {
+    "precision": [
+     0.585180510118959,
+     0.7895433925363389
+    ],
+    "recall": [
+     0.8745072412350661,
+     0.959865513329618
+    ],
+    "f1": [
+     0.7198903897666242,
+     0.8571533042986361
+    ],
+    "bout_recall": [
+     0.9159654569792518,
+     0.9879882882882883
+    ],
+    "bout_precision": [
+     0.7575757575757576,
+     0.9319785541335177
+    ]
+   },
+   "average_precision": 0.8393939658190319,
+   "average_precision_ci95": [
+    0.7763138866831599,
+    0.908987707233049
+   ],
+   "prevalence": 0.03885711634165864
+  },
+  "scaled_shifted": {
+   "n_recordings": 25,
+   "n_recordings_with_human_attack": 13,
+   "counts": {
+    "tp": 10753,
+    "fp": 1636,
+    "fn": 4436,
+    "tn": 411282,
+    "human_bouts": 96,
+    "human_bouts_detected": 88,
+    "pred_runs": 145,
+    "pred_runs_correct": 116
+   },
+   "scores": {
+    "precision": 0.8679473726693034,
+    "recall": 0.7079465402593983,
+    "f1": 0.7798244977880919,
+    "human_frac": 0.035479447895035585,
+    "pred_frac": 0.02893902692551161,
+    "bout_recall": 0.9166666666666666,
+    "bout_precision": 0.8
+   },
+   "ci95": {
+    "precision": [
+     0.6950930804753934,
+     0.9473231772340979
+    ],
+    "recall": [
+     0.6425065987737951,
+     0.7875081842715079
+    ],
+    "f1": [
+     0.7042216291378846,
+     0.8288713771644884
+    ],
+    "bout_recall": [
+     0.8351620029455081,
+     0.9770114942528736
+    ],
+    "bout_precision": [
+     0.5333177570093458,
+     0.9515158189827794
+    ]
+   },
+   "average_precision": 0.8812286413802105,
+   "average_precision_ci95": [
+    0.7699957104610556,
+    0.9354385684395199
+   ],
+   "prevalence": 0.035479447895035585
+  },
+  "unscaled_all": {
+   "n_recordings": 50,
+   "n_recordings_with_human_attack": 25,
+   "counts": {
+    "tp": 25520,
+    "fp": 10829,
+    "fn": 6417,
+    "tn": 816356,
+    "human_bouts": 417,
+    "human_bouts_detected": 382,
+    "pred_runs": 420,
+    "pred_runs_correct": 326
+   },
+   "scores": {
+    "precision": 0.7020825882417673,
+    "recall": 0.7990731753138992,
+    "f1": 0.7474445713616261,
+    "human_frac": 0.03717399857063374,
+    "pred_frac": 0.04230947409099057,
+    "bout_recall": 0.9160671462829736,
+    "bout_precision": 0.7761904761904762
+   },
+   "ci95": {
+    "precision": [
+     0.5959142966771724,
+     0.8135423642924677
+    ],
+    "recall": [
+     0.694137926642727,
+     0.8806538960495801
+    ],
+    "f1": [
+     0.6815499543470293,
+     0.8006026459397125
+    ],
+    "bout_recall": [
+     0.8617886178861789,
+     0.9636376333164043
+    ],
+    "bout_precision": [
+     0.6463003549111205,
+     0.8552849605143615
+    ]
+   },
+   "average_precision": 0.7614285843073971,
+   "average_precision_ci95": [
+    0.6849480423610924,
+    0.8560133541331496
+   ],
+   "prevalence": 0.03717399857063374
+  }
+ },
+ "by_group_scaled": {
+  "naive": {
+   "n_recordings": 8,
+   "counts": {
+    "tp": 1125,
+    "fp": 730,
+    "fn": 154,
+    "tn": 136972,
+    "human_bouts": 8,
+    "human_bouts_detected": 7,
+    "pred_runs": 25,
+    "pred_runs_correct": 7
+   },
+   "scores": {
+    "precision": 0.6064690026954178,
+    "recall": 0.8795934323690383,
+    "f1": 0.7179323548181238,
+    "human_frac": 0.00920269677150114,
+    "pred_frac": 0.013347148171332772,
+    "bout_recall": 0.875,
+    "bout_precision": 0.28
+   }
+  },
+  "stress": {
+   "n_recordings": 14,
+   "counts": {
+    "tp": 5285,
+    "fp": 2660,
+    "fn": 1902,
+    "tn": 230669,
+    "human_bouts": 97,
+    "human_bouts_detected": 93,
+    "pred_runs": 90,
+    "pred_runs_correct": 78
+   },
+   "scores": {
+    "precision": 0.6651982378854625,
+    "recall": 0.7353555029915124,
+    "f1": 0.6985196933650542,
+    "human_frac": 0.029881587919306823,
+    "pred_frac": 0.03303314540404796,
+    "bout_recall": 0.9587628865979382,
+    "bout_precision": 0.8666666666666667
+   }
+  },
+  "isolation": {
+   "n_recordings": 14,
+   "counts": {
+    "tp": 5281,
+    "fp": 1048,
+    "fn": 715,
+    "tn": 232827,
+    "human_bouts": 75,
+    "human_bouts_detected": 69,
+    "pred_runs": 52,
+    "pred_runs_correct": 44
+   },
+   "scores": {
+    "precision": 0.8344130194343499,
+    "recall": 0.8807538358905938,
+    "f1": 0.8569574036511156,
+    "human_frac": 0.024996769096722823,
+    "pred_frac": 0.02638501527904582,
+    "bout_recall": 0.92,
+    "bout_precision": 0.8461538461538461
+   }
+  },
+  "mated": {
+   "n_recordings": 14,
+   "counts": {
+    "tp": 14422,
+    "fp": 4178,
+    "fn": 3053,
+    "tn": 218101,
+    "human_bouts": 237,
+    "human_bouts_detected": 224,
+    "pred_runs": 180,
+    "pred_runs_correct": 159
+   },
+   "scores": {
+    "precision": 0.7753763440860215,
+    "recall": 0.8252932761087267,
+    "f1": 0.7995564795564796,
+    "human_frac": 0.07288720938962437,
+    "pred_frac": 0.07757951900698215,
+    "bout_recall": 0.9451476793248945,
+    "bout_precision": 0.8833333333333333
+   }
+  }
+ },
+ "recording_level": {
+  "n": 50,
+  "spearman_human_vs_predicted_attack_fraction": 0.9431951143207284,
+  "human_attack_fraction_mean": 0.03729156505807774,
+  "predicted_attack_fraction_mean": 0.04054284420911439
+ },
+ "per_recording": [
+  {
+   "video_id": "1239915365",
+   "group": "isolation",
+   "time_shifted": false,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 17124,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 0,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "1342797750",
+   "group": "isolation",
+   "time_shifted": true,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 17115,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 0,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "1574549259",
+   "group": "isolation",
+   "time_shifted": false,
+   "tp": 427,
+   "fp": 53,
+   "fn": 44,
+   "tn": 16608,
+   "human_bouts": 6,
+   "human_bouts_detected": 4,
+   "pred_runs": 4,
+   "pred_runs_correct": 3
+  },
+  {
+   "video_id": "1613426084",
+   "group": "isolation",
+   "time_shifted": false,
+   "tp": 1761,
+   "fp": 504,
+   "fn": 62,
+   "tn": 14801,
+   "human_bouts": 32,
+   "human_bouts_detected": 31,
+   "pred_runs": 11,
+   "pred_runs_correct": 11
+  },
+  {
+   "video_id": "1633648033",
+   "group": "isolation",
+   "time_shifted": true,
+   "tp": 271,
+   "fp": 43,
+   "fn": 203,
+   "tn": 16602,
+   "human_bouts": 4,
+   "human_bouts_detected": 3,
+   "pred_runs": 3,
+   "pred_runs_correct": 3
+  },
+  {
+   "video_id": "1737795006",
+   "group": "isolation",
+   "time_shifted": false,
+   "tp": 625,
+   "fp": 83,
+   "fn": 13,
+   "tn": 16402,
+   "human_bouts": 6,
+   "human_bouts_detected": 6,
+   "pred_runs": 6,
+   "pred_runs_correct": 6
+  },
+  {
+   "video_id": "205341936",
+   "group": "isolation",
+   "time_shifted": true,
+   "tp": 0,
+   "fp": 19,
+   "fn": 0,
+   "tn": 17110,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 1,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "2116375223",
+   "group": "isolation",
+   "time_shifted": false,
+   "tp": 316,
+   "fp": 68,
+   "fn": 75,
+   "tn": 16781,
+   "human_bouts": 7,
+   "human_bouts_detected": 7,
+   "pred_runs": 4,
+   "pred_runs_correct": 3
+  },
+  {
+   "video_id": "262394522",
+   "group": "isolation",
+   "time_shifted": false,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 17120,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 0,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "415753207",
+   "group": "isolation",
+   "time_shifted": true,
+   "tp": 310,
+   "fp": 20,
+   "fn": 70,
+   "tn": 16717,
+   "human_bouts": 5,
+   "human_bouts_detected": 3,
+   "pred_runs": 3,
+   "pred_runs_correct": 3
+  },
+  {
+   "video_id": "495514130",
+   "group": "isolation",
+   "time_shifted": true,
+   "tp": 538,
+   "fp": 57,
+   "fn": 119,
+   "tn": 16445,
+   "human_bouts": 6,
+   "human_bouts_detected": 6,
+   "pred_runs": 7,
+   "pred_runs_correct": 7
+  },
+  {
+   "video_id": "620922286",
+   "group": "isolation",
+   "time_shifted": false,
+   "tp": 0,
+   "fp": 125,
+   "fn": 0,
+   "tn": 16993,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 4,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "663682885",
+   "group": "isolation",
+   "time_shifted": false,
+   "tp": 476,
+   "fp": 47,
+   "fn": 14,
+   "tn": 16589,
+   "human_bouts": 4,
+   "human_bouts_detected": 4,
+   "pred_runs": 3,
+   "pred_runs_correct": 3
+  },
+  {
+   "video_id": "911333935",
+   "group": "isolation",
+   "time_shifted": true,
+   "tp": 557,
+   "fp": 29,
+   "fn": 115,
+   "tn": 16420,
+   "human_bouts": 5,
+   "human_bouts_detected": 5,
+   "pred_runs": 6,
+   "pred_runs_correct": 5
+  },
+  {
+   "video_id": "1106234543",
+   "group": "mated",
+   "time_shifted": true,
+   "tp": 27,
+   "fp": 31,
+   "fn": 0,
+   "tn": 17060,
+   "human_bouts": 1,
+   "human_bouts_detected": 1,
+   "pred_runs": 2,
+   "pred_runs_correct": 1
+  },
+  {
+   "video_id": "1239781346",
+   "group": "mated",
+   "time_shifted": false,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 17129,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 0,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "1266015456",
+   "group": "mated",
+   "time_shifted": false,
+   "tp": 3027,
+   "fp": 1315,
+   "fn": 249,
+   "tn": 12544,
+   "human_bouts": 86,
+   "human_bouts_detected": 79,
+   "pred_runs": 39,
+   "pred_runs_correct": 38
+  },
+  {
+   "video_id": "1356022583",
+   "group": "mated",
+   "time_shifted": true,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 17116,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 0,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "1386249360",
+   "group": "mated",
+   "time_shifted": true,
+   "tp": 446,
+   "fp": 473,
+   "fn": 115,
+   "tn": 16086,
+   "human_bouts": 5,
+   "human_bouts_detected": 5,
+   "pred_runs": 12,
+   "pred_runs_correct": 5
+  },
+  {
+   "video_id": "1569549849",
+   "group": "mated",
+   "time_shifted": true,
+   "tp": 1130,
+   "fp": 63,
+   "fn": 533,
+   "tn": 15394,
+   "human_bouts": 8,
+   "human_bouts_detected": 8,
+   "pred_runs": 14,
+   "pred_runs_correct": 14
+  },
+  {
+   "video_id": "1622370886",
+   "group": "mated",
+   "time_shifted": false,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 17127,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 0,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "1700300193",
+   "group": "mated",
+   "time_shifted": false,
+   "tp": 2375,
+   "fp": 538,
+   "fn": 122,
+   "tn": 14096,
+   "human_bouts": 49,
+   "human_bouts_detected": 49,
+   "pred_runs": 21,
+   "pred_runs_correct": 21
+  },
+  {
+   "video_id": "1792494407",
+   "group": "mated",
+   "time_shifted": true,
+   "tp": 3496,
+   "fp": 93,
+   "fn": 1264,
+   "tn": 12266,
+   "human_bouts": 23,
+   "human_bouts_detected": 23,
+   "pred_runs": 33,
+   "pred_runs_correct": 32
+  },
+  {
+   "video_id": "193645959",
+   "group": "mated",
+   "time_shifted": false,
+   "tp": 660,
+   "fp": 182,
+   "fn": 142,
+   "tn": 16160,
+   "human_bouts": 10,
+   "human_bouts_detected": 9,
+   "pred_runs": 7,
+   "pred_runs_correct": 5
+  },
+  {
+   "video_id": "2071866786",
+   "group": "mated",
+   "time_shifted": true,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 17132,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 0,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "2120950784",
+   "group": "mated",
+   "time_shifted": true,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 17123,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 0,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "2161338",
+   "group": "mated",
+   "time_shifted": false,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 17118,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 0,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "329207849",
+   "group": "mated",
+   "time_shifted": false,
+   "tp": 3261,
+   "fp": 1483,
+   "fn": 628,
+   "tn": 11750,
+   "human_bouts": 55,
+   "human_bouts_detected": 50,
+   "pred_runs": 52,
+   "pred_runs_correct": 43
+  },
+  {
+   "video_id": "1108562754",
+   "group": "naive",
+   "time_shifted": true,
+   "tp": 0,
+   "fp": 232,
+   "fn": 12,
+   "tn": 16875,
+   "human_bouts": 1,
+   "human_bouts_detected": 0,
+   "pred_runs": 3,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "1171931756",
+   "group": "naive",
+   "time_shifted": true,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 17115,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 0,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "1205744881",
+   "group": "naive",
+   "time_shifted": true,
+   "tp": 729,
+   "fp": 42,
+   "fn": 85,
+   "tn": 16267,
+   "human_bouts": 4,
+   "human_bouts_detected": 4,
+   "pred_runs": 5,
+   "pred_runs_correct": 4
+  },
+  {
+   "video_id": "129177073",
+   "group": "naive",
+   "time_shifted": true,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 17122,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 0,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "1515302644",
+   "group": "naive",
+   "time_shifted": false,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 17125,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 0,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "1624285452",
+   "group": "naive",
+   "time_shifted": false,
+   "tp": 0,
+   "fp": 46,
+   "fn": 0,
+   "tn": 19046,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 1,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "1634074988",
+   "group": "naive",
+   "time_shifted": true,
+   "tp": 0,
+   "fp": 385,
+   "fn": 0,
+   "tn": 16780,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 13,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "671081773",
+   "group": "naive",
+   "time_shifted": true,
+   "tp": 396,
+   "fp": 25,
+   "fn": 57,
+   "tn": 16642,
+   "human_bouts": 3,
+   "human_bouts_detected": 3,
+   "pred_runs": 3,
+   "pred_runs_correct": 3
+  },
+  {
+   "video_id": "148382937",
+   "group": "stress",
+   "time_shifted": false,
+   "tp": 437,
+   "fp": 80,
+   "fn": 9,
+   "tn": 16722,
+   "human_bouts": 8,
+   "human_bouts_detected": 8,
+   "pred_runs": 6,
+   "pred_runs_correct": 6
+  },
+  {
+   "video_id": "1575593225",
+   "group": "stress",
+   "time_shifted": false,
+   "tp": 1944,
+   "fp": 2285,
+   "fn": 30,
+   "tn": 12868,
+   "human_bouts": 57,
+   "human_bouts_detected": 57,
+   "pred_runs": 41,
+   "pred_runs_correct": 32
+  },
+  {
+   "video_id": "1641568569",
+   "group": "stress",
+   "time_shifted": true,
+   "tp": 2128,
+   "fp": 76,
+   "fn": 1515,
+   "tn": 13398,
+   "human_bouts": 24,
+   "human_bouts_detected": 21,
+   "pred_runs": 30,
+   "pred_runs_correct": 30
+  },
+  {
+   "video_id": "1739671883",
+   "group": "stress",
+   "time_shifted": true,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 17142,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 0,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "1870368630",
+   "group": "stress",
+   "time_shifted": false,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 17188,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 0,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "2050517184",
+   "group": "stress",
+   "time_shifted": true,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 17117,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 0,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "29275550",
+   "group": "stress",
+   "time_shifted": false,
+   "tp": 0,
+   "fp": 27,
+   "fn": 0,
+   "tn": 17103,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 1,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "395110588",
+   "group": "stress",
+   "time_shifted": true,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 17115,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 0,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "53935139",
+   "group": "stress",
+   "time_shifted": false,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 17232,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 0,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "578654737",
+   "group": "stress",
+   "time_shifted": true,
+   "tp": 0,
+   "fp": 33,
+   "fn": 0,
+   "tn": 17085,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 1,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "639121386",
+   "group": "stress",
+   "time_shifted": true,
+   "tp": 725,
+   "fp": 15,
+   "fn": 348,
+   "tn": 16038,
+   "human_bouts": 7,
+   "human_bouts_detected": 6,
+   "pred_runs": 9,
+   "pred_runs_correct": 9
+  },
+  {
+   "video_id": "648966646",
+   "group": "stress",
+   "time_shifted": false,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 17116,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 0,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "764405255",
+   "group": "stress",
+   "time_shifted": false,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 17609,
+   "human_bouts": 0,
+   "human_bouts_detected": 0,
+   "pred_runs": 0,
+   "pred_runs_correct": 0
+  },
+  {
+   "video_id": "811519784",
+   "group": "stress",
+   "time_shifted": false,
+   "tp": 51,
+   "fp": 144,
+   "fn": 0,
+   "tn": 16936,
+   "human_bouts": 1,
+   "human_bouts_detected": 1,
+   "pred_runs": 2,
+   "pred_runs_correct": 1
+  }
+ ]
+}

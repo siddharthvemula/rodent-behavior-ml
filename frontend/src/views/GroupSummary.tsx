@@ -1,7 +1,9 @@
 import { CountUpOnView } from '../components/CountUpOnView'
 import { GroupStripChart } from '../components/GroupStripChart'
 import { Hero, HeroStat } from '../components/Hero'
+import type { ClassifierCheck } from '../lib/classifierCheck'
 import { GROUP_LABEL, familyOutcome, isSignificant, type GroupComparison } from '../lib/groupComparison'
+import { GeneralizationSummary } from './GeneralizationSummary'
 
 /**
  * The one behavior the Summary charts. It is a fixed choice (attacking is what a resident-intruder test is mainly
@@ -11,11 +13,12 @@ const SUMMARY_METRIC = 'attack_time_pct'
 
 interface Props {
   readonly stats: GroupComparison
+  readonly check: ClassifierCheck
   readonly onShowDetail?: () => void
 }
 
-/** One headline, one sentence, one chart, in everyday words. Everything else is in the Detail view. */
-export function GroupSummary({ stats, onShowDetail }: Props) {
+/** Two sections, one headline each, in everyday words; the tab keeps a single chart. Everything else is in the Detail view. */
+export function GroupSummary({ stats, check, onShowDetail }: Props) {
   const out = familyOutcome(stats)
   const sentence =
     out.significant === 0
@@ -62,6 +65,8 @@ export function GroupSummary({ stats, onShowDetail }: Props) {
           See Detail for the full analysis.
         </p>
       </section>
+
+      <GeneralizationSummary check={check} />
 
       {onShowDetail && (
         <button type="button" className="link-button" onClick={onShowDetail}>

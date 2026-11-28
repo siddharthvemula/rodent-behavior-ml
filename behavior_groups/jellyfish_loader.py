@@ -88,6 +88,34 @@ def read_frame_range(path: Path) -> Tuple[int, int]:
     return first, last + 1
 
 
+def read_keypoints(path: Path, window: Tuple[int, int]):
+    """Pose as the classifier's canonical array, float32 (T, 2, 7, 2) = (frame, mouse, body part, x/y), pixels.
+    mouse1 (the resident) is index 0 and mouse2 (the intruder) index 1, as in CalMS21. Body parts are put in the
+    classifier's order (nose, ear_left, ear_right, neck, hip_left, hip_right, tail_base). Frame 0 is the window's
+    first frame. Raises if any keypoint is missing or unexpected: the classifier cannot take NaNs and this loader
+    does not invent values."""
+    import numpy as np
+    import pyarrow.parquet as pq
+
+    parts = ["nose", "ear_left", "ear_right", "neck", "hip_left", "hip_right", "tail_base"]
+    t = pq.read_table(path).to_pydict()
+    n = window[1] - window[0]
+    kp = np.full((n, 2, len(parts), 2), np.nan, dtype=np.float32)
+    frame = np.asarray(t["video_frame"]) - window[0]
+    try:
+        mouse = np.array([{"mouse1": 0, "mouse2": 1}[m] for m in t["mouse_id"]])
+        part = np.array([parts.index(b) for b in t["bodypart"]])
+    except (KeyError, ValueError) as exc:
+        raise ValueError(f"{path.name}: unexpected mouse_id or bodypart {exc}") from exc
+    if frame.min() < 0 or frame.max() >= n:
+        raise ValueError(f"{path.name}: pose frames fall outside the window {window}")
+    kp[frame, mouse, part, 0] = t["x"]
+    kp[frame, mouse, part, 1] = t["y"]
+    if np.isnan(kp).any():
+        raise ValueError(f"{path.name}: {int(np.isnan(kp).sum())} missing keypoint values")
+    return kp
+
+
 def read_time_shift(path: Path) -> Optional[int]:
     """The correction the dataset applied to this video's bouts (frames), or None if none was applied."""
     import h5py

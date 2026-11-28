@@ -6,7 +6,7 @@ import type { ViewMode } from './useViewMode'
  * the app from it while the demo's data and wording are loaded only when the guide opens (see lib/demoBundle.ts).
  * That keeps a malformed data file from being able to take down the whole app, as with the lazy Pharmacology tab.
  */
-export type DemoTab = 'timeline' | 'compare' | 'pharmacology'
+export type DemoTab = 'timeline' | 'compare' | 'pharmacology' | 'groups'
 
 export interface DemoFlowStep {
   readonly id: string
@@ -30,5 +30,6 @@ export const DEMO_FLOW: readonly DemoFlowStep[] = [
   { id: 'compare', kind: 'screen', tab: 'compare', view: 'detail', clip: 'clip_a', target: 'compare-result', showAgreement: false },
   { id: 'trust', kind: 'screen', tab: 'timeline', view: 'detail', clip: 'clip_a', target: 'model-trust', showAgreement: false },
   { id: 'pharmacology', kind: 'screen', tab: 'pharmacology', view: 'detail', clip: 'clip_a', target: 'pharm-effects', showAgreement: false },
+  { id: 'groups', kind: 'screen', tab: 'groups', view: 'detail', clip: 'clip_a', target: 'grp-effects', showAgreement: false },
   { id: 'close', kind: 'interlude', tab: 'timeline', view: 'summary', clip: 'clip_a', target: null, showAgreement: false },
 ]

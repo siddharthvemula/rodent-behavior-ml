@@ -46,7 +46,7 @@ describe('GroupComparisonView caveats (must ship in the UI)', () => {
 
   it('keeps the caveats collapsed by default, one click away, right under the headline result', async () => {
     render(<GroupComparisonView />)
-    const method = screen.getByTestId('methodology') as HTMLDetailsElement
+    const method = screen.getAllByTestId('methodology')[0] as HTMLDetailsElement // the group comparison's own
     expect(method).toContainElement(screen.getByTestId('caveats'))
     expect(method.open).toBe(false)
     expect(screen.getByTestId('caveats')).not.toBeVisible()
@@ -101,7 +101,7 @@ describe('GroupComparisonView', () => {
     const text = container.textContent ?? ''
     expect(text).toMatch(/not a validated causal effect/)
     expect(text).not.toMatch(/\b(causes?|caused|induces?|increases?) (attack|aggression)/i)
-    expect(text).toMatch(/The behavior classifier is not used here/)
+    expect(text).toMatch(/The behavior classifier is not used in the group comparison/)
   })
 
   it('discloses the time-shift issue and why the sensitivity analysis is not shown', () => {
@@ -134,6 +134,49 @@ describe('GroupComparisonView', () => {
     render(<GroupComparisonView />)
     expect(screen.getAllByText(/CC-BY-NC-SA-4\.0/).length).toBeGreaterThan(0)
     expect(screen.getByRole('link', { name: /doi\.org\/10\.60533/ })).toBeInTheDocument()
+  })
+})
+
+describe('classifier check at another lab', () => {
+  it('Summary: one number and sentence, with the caveats that travel with it', () => {
+    render(<GroupComparisonView mode="summary" />)
+    const section = screen.getByTestId('generalization')
+    expect(within(section).getByRole('heading', { level: 2 }).textContent).toMatch(/0\.78 out of 1\.00, against 0\.83/)
+    const caveat = screen.getByTestId('generalization-caveat').textContent ?? ''
+    expect(caveat).toMatch(/isn’t fully independent, since the two labs are connected/)
+    expect(caveat).toMatch(/can’t rule out shared animals/)
+    expect(caveat).toMatch(/didn’t formally\s+pre-register/)
+    expect(caveat).toMatch(/See Detail for the other limits/)
+    expect(caveat.length).toBeLessThan(220) // a caveat line, not a methods section
+  })
+
+  it('Detail: headline, collapsed caveats, the chart and every slice', async () => {
+    render(<GroupComparisonView />)
+    const section = within(screen.getByTestId('generalization'))
+    // Visible without opening anything.
+    expect(section.getByText(/not a fully independent test: the two labs are connected\./i)).toBeVisible()
+    expect(section.getByRole('heading', { level: 2 }).textContent).toMatch(/attack F1 was 0\.78, against 0\.83/)
+    const method = section.getByTestId('methodology') as HTMLDetailsElement
+    expect(method.open).toBe(false)
+    const caveats = section.getByTestId('generalization-caveats').textContent ?? ''
+    for (const needed of [/Attack only/, /Small sample/, /camera scale differs/, /does\s+not do this to uploaded files/,
+      /not the 0\.89 macro-F1/, /not like for like/,
+      /labs are connected/, /trained as a postdoc with David Anderson/, /MARS tracking/, /nothing showing that Zelikowsky recorded or scored/,
+      /none found, within the limits of the search/, /does not rule out overlaps shorter than about 30 seconds/, /mirrored or re-timed/, /behavior_groups\/footage_search\.py/, /attack only|Attack only/,
+      /other parts of CalMS21/, /Shared animals are not ruled out/, /not formally pre-registered/, /rescaling\s+could be expected to help/])
+      expect(caveats).toMatch(needed)
+    expect(section.getAllByTestId('generalization-row')).toHaveLength(4)
+    expect(within(section.getByRole('table', { name: /for each slice/i })).getAllByRole('row')).toHaveLength(6)
+    await userEvent.click(section.getByText(/frame counts and results by group/i))
+    expect(within(section.getByRole('table', { name: /by group/i })).getAllByRole('row')).toHaveLength(5)
+  })
+
+  it('shows a slice’s interval on focus', async () => {
+    render(<GroupComparisonView />)
+    const row = screen.getAllByTestId('generalization-row')[0].querySelector('rect') as SVGRectElement
+    act(() => row.focus())
+    expect(await screen.findByRole('status')).toHaveTextContent('attack F1 0.78, 95% CI 0.74 to 0.82')
+    act(() => row.blur())
   })
 })
 
