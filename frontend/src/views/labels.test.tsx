@@ -26,6 +26,10 @@ function expectNoTwoGroupWords(root: HTMLElement, where: string) {
   }
 }
 
+// These two walk through the whole app (every tab and view, then every demo step). That takes several seconds, and more
+// on a CI runner, so they get a longer limit than the 5 s default, which the first one was exceeding there.
+const WHOLE_APP_TIMEOUT_MS = 30_000
+
 describe('no two-group wording anywhere in the UI', () => {
   it('holds in every tab, both result views, and after real results render', async () => {
     const { container } = render(<App mockMode />)
@@ -52,7 +56,7 @@ describe('no two-group wording anywhere in the UI', () => {
 
     await userEvent.click(screen.getByRole('tab', { name: /timeline/i }))
     expectNoTwoGroupWords(container, 'timeline results, detail view')
-  })
+  }, WHOLE_APP_TIMEOUT_MS)
 
   it('holds on every step of the guided demo, including the card text and the annotation panel', async () => {
     window.history.replaceState(null, '', '/#demo=1')
@@ -64,7 +68,7 @@ describe('no two-group wording anywhere in the UI', () => {
       expectNoTwoGroupWords(container, `guided demo step ${step}`)
     }
     window.history.replaceState(null, '', '/')
-  })
+  }, WHOLE_APP_TIMEOUT_MS)
 
   it('catches the words it is meant to catch', () => {
     for (const bad of ['a stand-in for control and treatment', 'Treated recording', 'the control group', 'controls']) {
