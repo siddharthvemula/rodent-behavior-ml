@@ -27,7 +27,7 @@ export function GeneralizationDetail({ check }: { readonly check: ClassifierChec
         color="var(--accent)"
         eyebrow="A separate check · does our classifier work at another lab?"
         headline={headline}
-        context={`Attack only, one other lab, with the pose coordinates rescaled first. On raw pixels, which is what the app’s upload path uses, the score is ${score(raw.scores.f1)}.`}
+        context={`Not a fully independent test: the two labs are connected. Attack only, one other lab, with the pose coordinates rescaled first. On raw pixels, which is what the app’s upload path uses, the score is ${score(raw.scores.f1)}.`}
         stat={
           <HeroStat
             label="Attack F1, other lab"
@@ -62,8 +62,27 @@ export function GeneralizationDetail({ check }: { readonly check: ClassifierChec
               does not do this to uploaded files. Without it the F1 is {score(raw.scores.f1)} (95% interval {range(raw.ci95.f1)}).
             </li>
             <li>
-              <strong>Overlap with the training animals is not ruled out.</strong> We have not verified that no mouse, strain stock or
-              scorer is shared between this lab’s recordings and CalMS21. If any are, this overstates how well the model carries over.
+              <strong>Not a fully independent test: the labs are connected.</strong> These recordings are from the Zelikowsky lab.
+              Moriel Zelikowsky, one of the two people credited for them, trained as a postdoc with David Anderson at Caltech, whose
+              lab recorded CalMS21, and co-authored the paper on the MARS tracking system, most of whose behavior-classifier videos
+              come from CalMS21 Task 1. Both datasets use MARS tracking with the same seven body points and a resident&ndash;intruder
+              test with C57Bl/6J-background residents and BALB/c intruders. We found nothing showing that Zelikowsky recorded or scored
+              any CalMS21 video. This does not show how the model would do at an unconnected lab or with a different tracker.
+            </li>
+            <li>
+              <strong>Shared footage: none found, within the limits of the search.</strong> We compared the tracked poses of CalMS21
+              Task 1 training and test recordings (the data that trained and tested the model) with all {main.n_recordings}{' '}
+              recordings here, in 30-second windows. For each window, we took the closest match in the distance between the two mice
+              and then overlaid every body point. The nearest was still off by 0.35 body lengths, against 0.07&ndash;0.08 for planted
+              copies with added noise. This does not rule out overlaps shorter than about 30 seconds (one shorter training recording
+              was skipped), mirrored or re-timed video, or footage in other parts of CalMS21, which did not train this model.
+            </li>
+            <li>
+              <strong>Shared animals are not ruled out.</strong> We found no way to match individual mice across the two datasets. The
+              archive dates 24 of these recordings to August 9&ndash;10, 2021, after CalMS21&rsquo;s June 2021 release, so those
+              recordings were not in it. That does not settle which mice they show. They also score{' '}
+              {score(check.variants.scaled_shifted.scores.f1)}, but they are among the time-shifted recordings described below. We
+              found no date for the rest.
             </li>
             <li>
               <strong>&ldquo;Attack&rdquo; may not mean the same thing.</strong> Each lab’s scorers decide where a bout starts and ends,
@@ -80,6 +99,13 @@ export function GeneralizationDetail({ check }: { readonly check: ClassifierChec
               {check.variants.scaled_shifted.n_recordings} recordings, with offsets fitted to when the resident’s nose reaches the other
               mouse. That uses the same pose signal the classifier reads, so the {check.variants.scaled_unshifted.n_recordings} unshifted
               recordings are the cleaner estimate ({score(check.variants.scaled_unshifted.scores.f1)}).
+            </li>
+            <li>
+              <strong>Fixed before scoring, not formally pre-registered.</strong> The analysis script,{' '}
+              <code>behavior_groups/classifier_check.py</code>, named the headline result in code before the model was scored on this
+              lab&rsquo;s data. Local session logs support that order, but there is no independent, time-stamped registration. The
+              difference in camera scale, the CalMS21 score and this lab&rsquo;s attack labels had already been looked at, and rescaling
+              could be expected to help.
             </li>
           </ul>
         </div>
@@ -99,10 +125,6 @@ export function GeneralizationDetail({ check }: { readonly check: ClassifierChec
             attack.
           </li>
           <li>A human bout is found if any predicted-attack frame falls inside it. A predicted run is correct if it overlaps any human attack.</li>
-          <li>
-            The analysis script, <code>behavior_groups/classifier_check.py</code>, states its protocol, including which result is the
-            headline, as fixed before any agreement was computed.
-          </li>
         </ul>
       </Methodology>
 

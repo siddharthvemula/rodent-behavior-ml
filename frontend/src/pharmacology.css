@@ -419,6 +419,10 @@
   font-weight: 600;
 }
 
+.generalization__caveat > p {
+  margin: 0 0 6px;
+}
+
 .gen-chart {
   margin-top: 12px;
 }
