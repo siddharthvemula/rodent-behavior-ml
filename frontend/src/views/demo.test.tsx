@@ -3,12 +3,13 @@ import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '../App'
 import { demoClips } from '../lib/demoData'
+import { classifierCheck } from '../lib/classifierCheck'
 import { buildDemoScript } from '../lib/demoScript'
 import { doseResponse } from '../lib/doseResponse'
 import { groupComparison } from '../lib/groupComparison'
 import { modelMetrics } from '../lib/modelMetrics'
 
-const script = buildDemoScript({ clips: demoClips, metrics: modelMetrics, stats: doseResponse, groups: groupComparison })
+const script = buildDemoScript({ clips: demoClips, metrics: modelMetrics, stats: doseResponse, groups: groupComparison, check: classifierCheck })
 
 afterEach(() => window.history.replaceState(null, '', '/'))
 
