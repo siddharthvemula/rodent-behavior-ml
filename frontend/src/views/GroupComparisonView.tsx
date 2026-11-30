@@ -126,7 +126,7 @@ export function GroupComparisonView({ stats = groupComparison, check = classifie
             Each row is one planned comparison against the naive group, shown as an effect size (Hedges&rsquo; g, in standard
             deviations) with its 95% interval. Both charts share one axis. Tests are exact permutation tests, Holm-adjusted across all{' '}
             {out.total} planned comparisons ({BEHAVIOR_SPECS.length} behaviors &times; {KINDS.length} metrics &times; {CONTRASTS.length}{' '}
-            groups), fixed before the groups were compared.
+            groups), a list set in the analysis code.
           </p>
           <p>
             Time in behavior is the share of the recording&rsquo;s observed window; bout frequency is bouts per minute of that window.
@@ -157,8 +157,8 @@ export function GroupComparisonView({ stats = groupComparison, check = classifie
               little too narrow with groups this small. The p-values are exact and do not have that problem.
             </li>
             <li>
-              <strong>Planned versus exploratory.</strong> The {out.total} planned comparisons were fixed before the groups were compared. The
-              table below compares the non-naive groups with each other as an exploratory extra: effect sizes and raw p only, never to be read
+              <strong>Planned versus exploratory.</strong> The {out.total} planned comparisons are a fixed list in the analysis code; this
+              repo can’t show that it was set before the groups were compared. The table below compares the non-naive groups with each other as an exploratory extra: effect sizes and raw p only, never to be read
               as findings.
             </li>
             <li>

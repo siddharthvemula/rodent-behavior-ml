@@ -233,9 +233,12 @@ def train_val_split(
     """Split by recording, never by frame or window.
 
     Neighbouring frames are near-duplicates, so a frame-level split would
-    leak and inflate validation scores. CalMS21's own train/test split is
-    already by animal identity; this keeps the same discipline inside train.
-    (Sequences are one video each; mouse ids differ between videos.)
+    leak and inflate validation scores. CalMS21's own train/test split keeps
+    whole sequences together; this does the same inside train. (Sequences are
+    one video each. The dataset readme says train/test are also split by
+    animal identity, which the released files don't let us check. The paper
+    says identities are unique to a sequence "in almost all cases" and are
+    not tracked, so this split is not verified to separate animals.)
     """
     if not 0 < val_fraction < 1:
         raise ValueError("val_fraction must be in (0, 1)")

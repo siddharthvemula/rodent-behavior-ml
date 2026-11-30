@@ -109,7 +109,7 @@ export function ChangeChart({ result, intervals = null, order = 'change', stando
       </div>
       {intervals && (
         <p className="change__note muted small">
-          Thin bars show the {Math.round(intervals.level * 100)}% range for each recording's own percentage, from resampling its ~10 s stretches. “Beyond noise” means the range for the A→B difference excludes zero. It does not show that two animals or groups differ.
+          Thin bars show the {Math.round(intervals.level * 100)}% range for each recording's own percentage, from resampling stretches of up to about 10 s. “Beyond noise” means the range for the A→B difference excludes zero. It does not show that two animals or groups differ.
         </p>
       )}
     </figure>

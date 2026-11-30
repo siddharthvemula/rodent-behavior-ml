@@ -15,8 +15,8 @@
   "scale_rule": "one global factor = CalMS21 median resident nose-tail / this lab's, from pose only"
  },
  "calms21_reference": {
-  "attack_f1_mean_over_seeds": 0.8251592687684606,
-  "n_seeds": 3,
+  "attack_f1_seed0": 0.8241815476190476,
+  "seed": 0,
   "attack_precision_seed0": 0.7773333333333333,
   "attack_recall_seed0": 0.8770387965162312,
   "source": "ml/metrics.json, held-out CalMS21 Task 1 test set"

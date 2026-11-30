@@ -32,6 +32,9 @@ describe('PharmacologyView', () => {
     expect(screen.getByRole('heading', { name: /how each dose compares with saline/i })).toBeVisible()
     const rows = screen.getAllByTestId('forest-row')
     expect(rows).toHaveLength(12)
+    // The list is in the code; no claim about when it was set relative to looking at the groups.
+    expect(document.body.textContent).toMatch(/fixed list in the\s+analysis code; this repo can’t show that it was set before the groups were compared/)
+    expect(document.body.textContent).not.toMatch(/were fixed before/)
     expect(rows.filter((r) => r.getAttribute('data-significant') === 'true').length).toBeGreaterThan(0)
     expect(rows.filter((r) => r.getAttribute('data-significant') === 'false').length).toBeGreaterThan(0)
     for (const r of rows) {

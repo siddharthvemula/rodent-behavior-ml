@@ -11,35 +11,40 @@ Done (baseline, `ml/baseline-model` PR):
 - `download_data.py`, `preprocess.py`: see below. 
 - `features.py`: 391 per-frame features (feature set `v2`, the default) from keypoints only (no tracker scores, since uploads don't have them): per-mouse body shape/speed/acceleration/turning/bend, dyad distances/facing/approach, where each mouse is in the other's body frame (forward/lateral), each with rolling mean/std at 0.17 s, 0.5 s and 1.5 s, plus 1 s past/future/trend and 3 s context for the key distance/speed/facing features. The original 210 are still available as `feature_set="v1"`. Rotation- and translation-invariant (tested); no absolute arena position.
 - `model.py`: `HistGradientBoostingClassifier` (class-balanced) + probability smoothing (31 frames ~1 s). The artifact (`model.joblib`, 1.8 MB) is loaded only by the exact scikit-learn version that trained it (1.7.1, pinned in `requirements.txt`; `load_model` refuses a mismatch).
-- `train.py`: grouped CV on train, 3-seed fit, one evaluation on the official test split, controls, writes `model.joblib` and `metrics.json`. Retrain with a Python 3.10+ venv matching `requirements.txt`.
-- `inference.py`: `predict_behaviors(keypoints, frame_rate)` and `compare_behaviors(control, treated, ...)`, same output shapes the backend already expects. Resamples any frame rate to 30 Hz; ~0.1 s for a 3,000-frame upload.
+- `train.py`: grouped CV on train and a 3-seed fit; each run scores the official test split for all 3 seeds, smoothed and unsmoothed, plus controls, and writes `model.joblib` (the seed-0 fit) and `metrics.json`. Retrain with a Python 3.10+ venv matching `requirements.txt`.
+- `inference.py`: `predict_behaviors(keypoints, frame_rate)` and `compare_behaviors(control, treated, ...)`, same output shapes the backend already expects. Resamples any frame rate to 30 Hz.
 - `cv_eval.py`: the development loop, repeated recording-level CV on train only with bootstrap CIs and paired comparisons (see "Improving the model" below). Never reads the test split.
-- `tests/` (88 tests, run in CI).
+- `tests/` (run in CI).
 
-## Baseline results (`metrics.json`, CalMS21 Task 1)
+## Current model results (v2; `metrics.json`, CalMS21 Task 1)
+`macro-F1` is the unweighted mean of F1 over all four classes, including `other`. The other columns are each class's own F1.
+
 | | macro-F1 | attack | investigation | mount | other |
 | --- | --- | --- | --- | --- | --- |
 | 5-fold grouped CV on train (pooled) | 0.858 (per fold 0.854 +- 0.011) | 0.752 | 0.862 | 0.873 | 0.942 |
-| **Test** (official split, 3 seeds) | **0.887** (95% CI over the 19 recordings 0.859-0.906) | 0.825 | 0.849 | 0.924 | 0.952 |
-| control: always predict `other` | 0.187 | | | | |
-| control: model trained on shuffled labels | 0.238 | | | | |
+| **Test, deployed model (seed 0)** | **0.887** | 0.824 | 0.849 | 0.924 | 0.952 |
+| Test, average of 3 seeds | 0.887 | 0.825 | 0.849 | 0.924 | 0.952 |
+| control: always predict `other` (no model) | 0.187 | | | | |
+| control: model trained on shuffled labels (one separate fit) | 0.238 | | | | |
 
-Mean F1 over the three behaviors excluding `other`: 0.866 on test. Frame-level F1, not segment-level.
+**CalMS21's Task 1 definition** (mean F1 of attack, investigation and mount; `other` left out; all test frames pooled): **0.866** for the deployed model (3-seed average: also 0.866). Use this, not 0.887, to compare with CalMS21's published scores. The paper's Task 1 results are averages over 5 runs; the deployed figure is one run. Frame-level F1, not segment-level.
 
 Caveats, read these before quoting a number:
-- Test (0.887) is higher than CV (0.858), probably because test has a different class mix (mount is 12% of test vs 5.6% of train and it is the easiest class). Don't assume test is "better"; quote both.
-- The 3 test seeds only vary which random half of the frames is used for training, so their spread (~0.001) understates real variance. The CV fold spread (+- 0.011) is the better error bar, and 19 test recordings is a small sample: a bootstrap over recordings gives a test macro-F1 95% CI of 0.859-0.906, and only 5 of the 19 test recordings contain any `attack`. Differences under about 0.02 on test are not distinguishable from noise.
-- Hyperparameters, feature set and the smoothing window were all chosen on train-only CV, never on test. Smoothing helps in CV (+0.003, paired CI excludes 0) but not on test (0.887 vs 0.894 unsmoothed, a difference inside the test noise); we kept it because the choice was made on CV and the test split is only looked at once.
-- `attack` is the weakest class (CV F1 0.75), confused mostly with `investigation` (attack precision 0.77 vs recall 0.88 on test: the model over-calls attack). About 44% of all test errors are within 5 frames of a true label boundary, so much of the remaining error is annotation-timing ambiguity, not something features will fix. A GRU variant was tried separately and did not beat this model, so no sequence model is planned.
-- Per-recording behavior frequencies (what the compare view diffs) track ground truth closely on test: Pearson r 0.98-0.99, mean abs error 1-3 points of time fraction.
+- Test (0.887, deployed model) is higher than CV (0.858, pooled), possibly because test has a different class mix (mount is 12% of test vs 5.6% of train, and it scores highest of the three behaviors). This explanation was not tested. Don't assume test is "better"; quote both.
+- The 3 test seeds change only the random seed (which random half of the frames is used for training, and scikit-learn's `random_state`), so their spread (about 0.0003) understates real variance. For comparison, the CV fold-to-fold spread is 0.011. 19 test recordings is a small sample, and only 5 of them contain any `attack`.
+- This repo can't show that test results played no part in choosing the feature set, the 31-frame smoothing window or the first hyperparameters. The later setting changes were compared with train-only CV (below; those outputs are not committed). Smoothing helps in that CV (+0.003 for the current features, paired CI excludes 0). On test the deployed model scores lower with it (0.887 smoothed vs 0.894 unsmoothed; that difference was not tested). We kept it. The test split has been scored for both the earlier 210-feature model and the current one.
+- `attack` is the weakest class (attack-class F1: 0.75 in pooled CV, 0.82 on test for the deployed model), confused mostly with `investigation` (deployed model on test: attack precision 0.77 vs recall 0.88, so it over-calls attack).
+- Per-recording behavior frequencies (what the compare view diffs) track ground truth closely on test for the deployed model: Pearson r 0.98-0.99, mean abs error 0.7-2.9 points of time fraction.
 - CalMS21 has no real treatment labels; the compare view diffs two arbitrary recordings.
 
 Per the plan, a GRU/1D-CNN is only warranted if this macro-F1 were bad. It is not, so this model ships.
 
+**GRU comparison (historical, not rerun).** These results are recorded on the unmerged `gru-exploration` branch (`ml_exploration/gru/`). The GRU was compared with the **earlier 210-feature model**, not the current one, and its output was **not smoothed**. Four-class macro-F1 on test, all averages of 3 seeds: GRU on 30 per-frame features 0.871 unsmoothed (0.873 on all 210 features); the 210-feature model 0.886 smoothed and 0.889 unsmoothed (the unsmoothed average comes from the per-seed values in `ml/metrics.json` at commit `93aef11`). In 5-fold CV on train, the four-class macro-F1 fold means (one run each, not 3-seed averages) were higher for the GRU: 0.852 (30 features, unsmoothed) vs 0.846 (210-feature model, smoothed). No smoothed GRU score is recorded.
+
 Backend and frontend are migrated to this model (`backend/ml_model/` is a copy, enforced by `backend/tests/test_ml_sync.py`).
 
 ### Improving the model (Nov 20): what was tried
-Goal was test macro-F1 above 0.90. Result: **0.887 test (was 0.886), CV 0.858 (was 0.850). Not reached.** Everything was chosen with `cv_eval.py` (3 repeats x 5 recording-level folds on train, same folds for every config, paired bootstrap over recordings) and the test split was evaluated once, at the end.
+Goal was test macro-F1 above 0.90. **Not reached.** As 3-seed test averages (four-class macro-F1), this round's 391-feature model scored **0.887**; the earlier 210-feature model's historical score was 0.886. That earlier result was already known when this round started. Repeated CV on train (3 repeats x 5 recording-level folds) went from 0.850 to 0.858; this is a different protocol from the single 5-fold CV in the table above. The changes below were compared with `cv_eval.py` on train only (same folds for both sides of each comparison, paired bootstrap over recordings; outputs not committed).
 
 | Change | CV macro-F1 vs previous | Kept? |
 | --- | --- | --- |
@@ -49,14 +54,14 @@ Goal was test macro-F1 above 0.90. Result: **0.887 test (was 0.886), CV 0.858 (w
 | 4 hyperparameter configs (leaves, regularization, learning rate) | -0.0018 to +0.0008, all within noise | no |
 | LightGBM / XGBoost | not tried (expected gain small, adds a backend dependency) | n/a |
 
-The v2 gain is mostly `attack` (CV F1 0.734 -> 0.756). Investigation<->other confusion (~13k and ~20k CV frames) did not move. Test moved only +0.001, inside the test noise (CI +-0.025), so the CV result is the better evidence that v2 is an improvement. A GRU variant was tried separately and lost to this model.
+The v2 gain is mostly `attack` (repeated-CV attack-class F1 0.734 -> 0.756). Investigation<->other confusion barely moved (investigation called other: about 12.8k -> 13.0k CV frames; other called investigation: about 20.5k -> 19.8k). On test, the 3-seed average of four-class macro-F1 moved +0.002 (seed 0: +0.001); a paired test-set comparison was not computed, so the CV result is the evidence for v2.
 
 Reproduce: `python ml/cv_eval.py run --name v2` (then `report`, `compare --a baseline --b v2`, `postproc --name v2`); `--feature-set v1` gives the baseline. Out-of-fold probabilities are cached in the gitignored `data/processed/cv/`.
 
 ### Quick start
 ```
 python ml/download_data.py          # ~457 MB download, needs ~6 GB free while extracting
-python ml/preprocess.py             # JSON (1.7 GB, ~2.5 GB RAM) -> data/processed/*.npz
+python ml/preprocess.py             # JSON (1.7 GB) -> data/processed/*.npz
 pytest ml/tests
 ```
 
@@ -66,7 +71,7 @@ pytest ml/tests
 | train | 70 | 507,738 | 2.8% | 28.9% | 5.6% | 62.7% |
 | test | 19 | 262,107 | 4.8% | 23.4% | 12.2% | 59.7% |
 
-30 Hz, 1024x570 px, 7 keypoints per mouse, mouse 0 = resident, mouse 1 = intruder. Report **macro-F1 and per-class F1**, never plain accuracy (`other` is ~60%). Note the train/test class balance differs (mount 5.6% -> 12.2%, attack 2.8% -> 4.8%), so validation scores from a split of train will not exactly predict test. Train/test are split by animal identity, so always split by recording, never by frame.
+30 Hz, 1024x570 px, 7 keypoints per mouse, mouse 0 = resident, mouse 1 = intruder. Report **macro-F1 and per-class F1**, never plain accuracy (`other` is ~60%). Note the train/test class balance differs (mount 5.6% -> 12.2%, attack 2.8% -> 4.8%), so validation scores from a split of train will not exactly predict test. The dataset readme says train and test are split by animal identity. The paper says animal identities are unique to a sequence "in almost all cases" and are not tracked in the dataset, so we could not check that claim from the released files. What we verified is that the split keeps whole sequences, with no exact matches between train and test under the checks run (sequence IDs, whole sequences, single frames, and windows of 2, 30 and 150 frames; one-off checks, not committed code). Always split by recording, never by frame.
 
 ### Updating the backend after retraining
 1. Keep `predict_behaviors` / `compare_behaviors` signatures in `inference.py` (the backend calls them).

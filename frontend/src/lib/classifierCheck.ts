@@ -8,7 +8,7 @@ export const VARIANTS: readonly { readonly key: VariantId; readonly title: strin
   { key: 'primary_scaled_all', title: 'All recordings', note: 'rescaled (headline)' },
   { key: 'scaled_unshifted', title: 'Unshifted only', note: 'rescaled' },
   { key: 'scaled_shifted', title: 'Time-shifted only', note: 'rescaled' },
-  { key: 'unscaled_all', title: 'All recordings', note: 'raw pixels' },
+  { key: 'unscaled_all', title: 'All recordings', note: 'unrescaled (raw pixels)' },
 ]
 
 export interface Counts {
@@ -55,9 +55,9 @@ export interface ClassifierCheck {
     readonly jellyfish_resident_body_length_px: number
   }
   readonly calms21_reference: {
-    /** Attack-class F1 (not macro-F1) on CalMS21's held-out test set. */
-    readonly attack_f1_mean_over_seeds: number
-    readonly n_seeds: number
+    /** Attack-class F1 (not macro-F1) of the deployed seed-0 model on CalMS21's held-out test set. */
+    readonly attack_f1_seed0: number
+    readonly seed: number
     readonly attack_precision_seed0: number
     readonly attack_recall_seed0: number
   }
@@ -85,7 +85,12 @@ export function parseClassifierCheck(input: unknown): ClassifierCheck {
   const d = input as ClassifierCheck
   if (!d?.variants || !d.calms21_reference || !d.protocol || !d.by_group_scaled || !d.recording_level)
     bad('', 'is malformed (missing sections)')
-  share(d.calms21_reference.attack_f1_mean_over_seeds, 'calms21_reference.attack_f1_mean_over_seeds')
+  const ref = d.calms21_reference
+  const f1 = share(ref.attack_f1_seed0, 'calms21_reference.attack_f1_seed0')
+  const p = share(ref.attack_precision_seed0, 'calms21_reference.attack_precision_seed0')
+  const r = share(ref.attack_recall_seed0, 'calms21_reference.attack_recall_seed0')
+  // The three reference figures must come from one run.
+  if (!(Math.abs((2 * p * r) / (p + r) - f1) <= 1e-9)) bad('calms21_reference', 'F1 does not match its precision and recall')
   for (const { key } of VARIANTS) {
     const v = d.variants[key]
     if (!v) bad(key, 'is missing')
