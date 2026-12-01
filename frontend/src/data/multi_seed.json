@@ -1,0 +1,25 @@
+{
+  "_source": "ml/multi_seed_results.json via ml/multi_seed_eval.py; do not edit by hand",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "deployed_seed": 0,
+  "summary": {
+    "macro_f1_4class": {
+      "mean": 0.8876,
+      "sd": 0.0002
+    },
+    "macro_f1_calms21_3class": {
+      "mean": 0.8661,
+      "sd": 0.0004
+    },
+    "attack_f1": {
+      "mean": 0.8257,
+      "sd": 0.002
+    }
+  }
+}

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import statsRaw from '../data/group_comparison.json'
+import multiSeed from '../data/multi_seed.json'
 import { GroupComparisonView } from './GroupComparisonView'
 import { groupComparison, parseGroupComparison } from '../lib/groupComparison'
 import App from '../App'
@@ -195,6 +196,18 @@ describe('classifier check at another lab', () => {
     expect(within(section.getByRole('table', { name: /for each slice/i })).getAllByRole('row')).toHaveLength(6)
     await userEvent.click(section.getByText(/frame counts and attack results by group \(rescaled\)/i))
     expect(within(section.getByRole('table', { name: /by group/i })).getAllByRole('row')).toHaveLength(5)
+  })
+
+  it('Methodology: names the deployed seed and the five-seed spread, each metric labelled', () => {
+    render(<GroupComparisonView />)
+    const note = screen.getByTestId('seed-spread')
+    expect(note.closest('[data-testid="methodology"]')).not.toBeNull()
+    expect(note.textContent).toMatch(/deployed model is the seed 0 fit\. Across\s+5 training seeds, mean ± sample standard deviation/)
+    const spread = (s: { mean: number; sd: number }) => `${s.mean.toFixed(4)} ± ${s.sd.toFixed(4)}`
+    const { macro_f1_4class: four, macro_f1_calms21_3class: three, attack_f1: attack } = multiSeed.summary
+    expect(note.textContent).toContain(`including “other”, ${spread(four)}`)
+    expect(note.textContent).toContain(`without “other”, ${spread(three)}`)
+    expect(note.textContent).toContain(`attack-class F1 (not macro-F1) ${spread(attack)}`)
   })
 
   it('shows a slice’s interval on focus', async () => {

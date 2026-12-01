@@ -2,6 +2,7 @@ import { CountUpOnView } from '../components/CountUpOnView'
 import { GeneralizationChart } from '../components/GeneralizationChart'
 import { Hero, HeroStat } from '../components/Hero'
 import { Methodology } from '../components/Methodology'
+import multiSeed from '../data/multi_seed.json'
 import { VARIANTS, score, type ClassifierCheck } from '../lib/classifierCheck'
 import { GROUPS, GROUP_LABEL } from '../lib/groupComparison'
 import { modelMetrics } from '../lib/modelMetrics'
@@ -10,6 +11,7 @@ const count = (n: number) => n.toLocaleString('en-US')
 const pct = (x: number, digits = 0) => `${(x * 100).toFixed(digits)}%`
 const range = (ci: readonly number[]) => `${score(ci[0])}–${score(ci[1])}`
 const of = (hit: number, total: number) => `${count(hit)} of ${count(total)}`
+const spread = (s: { readonly mean: number; readonly sd: number }) => `${s.mean.toFixed(4)} ± ${s.sd.toFixed(4)}`
 
 /** The classifier-generalization section of the Detail view: full numbers, one chart, collapsed method and caveats. */
 export function GeneralizationDetail({ check }: { readonly check: ClassifierCheck }) {
@@ -136,6 +138,14 @@ export function GeneralizationDetail({ check }: { readonly check: ClassifierChec
             attack.
           </li>
           <li>A human bout is found if any predicted-attack frame falls inside it. A predicted run is correct if it overlaps any human attack.</li>
+          <li data-testid="seed-spread">
+            On CalMS21’s test set, not this lab’s data: the deployed model is the seed {multiSeed.deployed_seed} fit. Across{' '}
+            {multiSeed.seeds.length} training seeds, mean ± sample standard deviation: macro-F1 over all four labels, including “other”,{' '}
+            {spread(multiSeed.summary.macro_f1_4class)}; CalMS21’s three-class macro-F1, without “other”,{' '}
+            {spread(multiSeed.summary.macro_f1_calms21_3class)}; attack-class F1 (not macro-F1){' '}
+            {spread(multiSeed.summary.attack_f1)}. This shows only how much the training seed changes the scores, not how they would
+            change with other recordings or labs.
+          </li>
         </ul>
       </Methodology>
 
