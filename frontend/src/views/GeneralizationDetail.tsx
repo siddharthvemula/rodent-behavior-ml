@@ -4,6 +4,7 @@ import { Hero, HeroStat } from '../components/Hero'
 import { Methodology } from '../components/Methodology'
 import { VARIANTS, score, type ClassifierCheck } from '../lib/classifierCheck'
 import { GROUPS, GROUP_LABEL } from '../lib/groupComparison'
+import { modelMetrics } from '../lib/modelMetrics'
 
 const count = (n: number) => n.toLocaleString('en-US')
 const pct = (x: number, digits = 0) => `${(x * 100).toFixed(digits)}%`
@@ -16,8 +17,8 @@ export function GeneralizationDetail({ check }: { readonly check: ClassifierChec
   const raw = check.variants.unscaled_all
   const reference = check.calms21_reference
   const other = score(main.scores.f1)
-  const home = score(reference.attack_f1_mean_over_seeds)
-  const headline = `At another lab, the classifier’s attack F1 was ${other}, against ${home} on CalMS21’s own held-out test set`
+  const home = score(reference.attack_f1_seed0)
+  const headline = `At another lab, attack F1 (not macro-F1) was ${other} with rescaling, against ${home} for the same model on CalMS21’s test set`
   const bodyRatio = check.protocol.jellyfish_resident_body_length_px / check.protocol.reference_resident_body_length_px
 
   return (
@@ -27,12 +28,12 @@ export function GeneralizationDetail({ check }: { readonly check: ClassifierChec
         color="var(--accent)"
         eyebrow="A separate check · does our classifier work at another lab?"
         headline={headline}
-        context={`Attack only, one other lab, with the pose coordinates rescaled first. On raw pixels, which is what the app’s upload path uses, the score is ${score(raw.scores.f1)}.`}
+        context={`Attack only, one other lab. ${other} is with rescaling. Unrescaled (raw pixels, which is what the app’s upload path uses), attack F1 is ${score(raw.scores.f1)}. That ${score(raw.scores.f1)} was scored offline on whole recordings, not through the upload path.`}
         stat={
           <HeroStat
-            label="Attack F1, other lab"
-            caption={`95% interval ${range(main.ci95.f1)}`}
-            spoken={`Attack F1 ${other} at the other lab`}
+            label="Attack F1, rescaled"
+            caption={`other lab · 95% interval ${range(main.ci95.f1)}`}
+            spoken={`Rescaled attack F1 ${other} at the other lab`}
           >
             <CountUpOnView value={main.scores.f1} format={(x) => x.toFixed(2)} />
           </HeroStat>
@@ -63,7 +64,8 @@ export function GeneralizationDetail({ check }: { readonly check: ClassifierChec
               mouse is about {bodyRatio.toFixed(1)}&times; longer in pixels here ({Math.round(check.protocol.jellyfish_resident_body_length_px)}{' '}
               px against {Math.round(check.protocol.reference_resident_body_length_px)} px, nose to tail base). The headline multiplies
               every coordinate by one factor, {check.protocol.scale_factor.toFixed(3)}, computed from pose only with no labels. The app
-              does not do this to uploaded files. Without it the F1 is {score(raw.scores.f1)} (95% interval {range(raw.ci95.f1)}).
+              does not do this to uploaded files. Without it the attack F1 is {score(raw.scores.f1)} (95% interval {range(raw.ci95.f1)}),
+              scored offline on whole recordings, not through the upload path.
             </li>
             <li>
               <strong>Not a fully independent test: the labs are connected.</strong> These recordings are from the Zelikowsky lab.
@@ -79,38 +81,41 @@ export function GeneralizationDetail({ check }: { readonly check: ClassifierChec
               recordings here, in 30-second windows. For each window, we took the closest match in the distance between the two mice
               and then overlaid every body point. The nearest was still off by 0.35 body lengths, against 0.07&ndash;0.08 for planted
               copies with added noise. This does not rule out overlaps shorter than about 30 seconds (one shorter training recording
-              was skipped), mirrored or re-timed video, or footage in other parts of CalMS21, which did not train this model. The search is{' '}
+              was skipped), mirrored or re-timed video, or footage in other parts of CalMS21, which did not train this model. It overlays
+              only that one candidate for each window, so another true match could be missed, as could a tracker run that differs much
+              more than the added noise. The search is{' '}
               <code>behavior_groups/footage_search.py</code>.
             </li>
             <li>
-              <strong>Shared animals are not ruled out.</strong> We found no way to match individual mice across the two datasets. The
-              archive dates 24 of these recordings to August 9&ndash;10, 2021, after CalMS21&rsquo;s June 2021 release, so those
-              recordings were not in it. That does not settle which mice they show. They also score{' '}
-              {score(check.variants.scaled_shifted.scores.f1)}, but they are among the time-shifted recordings described below. We
-              found no date for the rest.
+              <strong>Shared animals are not ruled out.</strong> We found no way to match individual mice across the two datasets.
             </li>
             <li>
               <strong>&ldquo;Attack&rdquo; may not mean the same thing.</strong> Each lab’s scorers decide where a bout starts and ends,
               and their conventions may differ. Some disagreement here could be between the two labeling schemes rather than model error.
             </li>
             <li>
-              <strong>The two scores are not like for like.</strong> {home} is attack-class F1 (not the 0.89 macro-F1 over all four
-              behaviors) on CalMS21’s held-out test set, averaged over {reference.n_seeds} training seeds. The test sets differ in
-              recordings, scorers and how common attack is, and the gap between them was not tested, so do not read it as an exact
-              measure of what is lost at a new lab.
+              <strong>The two scores are not like for like.</strong> {home} is the deployed model’s attack-class F1 on CalMS21’s held-out
+              test set (not its {modelMetrics.macroF1.toFixed(3)} macro-F1 over all four labels, or{' '}
+              {modelMetrics.meanF1ExcludingOther.toFixed(3)} without “other”). {other} (rescaled) and {score(raw.scores.f1)} (unrescaled)
+              use that same model and smoothing. The test sets differ in recordings, scorers and how common attack is, and the gap between
+              them was not tested, so do not read it as an exact measure of what is lost at a new lab.
             </li>
             <li>
               <strong>Time-shifted recordings may flatter the result.</strong> The archive moved the scored bouts of{' '}
-              {check.variants.scaled_shifted.n_recordings} recordings, with offsets fitted to when the resident’s nose reaches the other
-              mouse. That uses the same pose signal the classifier reads, so the {check.variants.scaled_unshifted.n_recordings} unshifted
-              recordings are the cleaner estimate ({score(check.variants.scaled_unshifted.scores.f1)}).
+              {check.variants.scaled_shifted.n_recordings} recordings earlier, noting that they were late relative to the video and pose.
+              This repo can’t verify how the offsets were chosen. The analysis script’s notes say they were fitted to when the resident’s
+              nose reaches the other mouse; if so, they use the same pose signal the classifier reads. We therefore treat the{' '}
+              {check.variants.scaled_unshifted.n_recordings} unshifted recordings as the cleaner estimate (rescaled attack F1{' '}
+              {score(check.variants.scaled_unshifted.scores.f1)}). The{' '}
+              {check.variants.scaled_shifted.n_recordings} time-shifted ones together have a rescaled attack F1 of{' '}
+              {score(check.variants.scaled_shifted.scores.f1)}.
             </li>
             <li>
-              <strong>Fixed before scoring, not formally pre-registered.</strong> The analysis script,{' '}
-              <code>behavior_groups/classifier_check.py</code>, named the headline result in code before the model was scored on this
-              lab&rsquo;s data. Local session logs support that order, but there is no independent, time-stamped registration. The
-              difference in camera scale, the CalMS21 score and this lab&rsquo;s attack labels had already been looked at, and rescaling
-              could be expected to help.
+              <strong>Not formally pre-registered.</strong> The analysis was not formally pre-registered, and there is no independent,
+              time-stamped registration. The analysis script, <code>behavior_groups/classifier_check.py</code>, names the headline result in
+              code. This repo can’t show that it was written before the model was scored on this lab&rsquo;s data: the script and its
+              results first appear in the same commit. By our own account, the difference in camera scale, the CalMS21 score and this
+              lab&rsquo;s attack labels had already been looked at, and rescaling could be expected to help.
             </li>
           </ul>
         </div>
@@ -118,8 +123,9 @@ export function GeneralizationDetail({ check }: { readonly check: ClassifierChec
         <h3>How these were computed</h3>
         <ul>
           <li>
-            The shipped classifier is run unchanged. Nothing is fitted, tuned or thresholded on this lab’s data. A frame counts as a
-            predicted attack when attack is the model’s most likely class after its usual smoothing.
+            The shipped classifier is run unchanged, and no model is fitted to this lab’s labels. A frame counts as a predicted attack
+            when attack is the model’s most likely class after its usual smoothing, so the code sets no cutoff, and it searches over no
+            settings. The rescaling factor is derived from this lab’s pose data, without its labels.
           </li>
           <li>
             The human label is this lab’s scored attack by the resident on the intruder. Frame counts are pooled over all recordings,
@@ -136,8 +142,9 @@ export function GeneralizationDetail({ check }: { readonly check: ClassifierChec
       <section className="card support" aria-labelledby="gen-heading">
         <h3 id="gen-heading">Agreement with the other lab’s human scoring</h3>
         <p className="muted small">
-          F1 combines how many human-scored attack frames the model found with how many of its attack calls were right (1.00 is perfect).
-          Each line is a 95% interval; the dashed line is the score on CalMS21.
+          Attack F1 (not macro-F1) combines how many human-scored attack frames the model found with how many of its attack calls were
+          right (1.00 is perfect). Each line is a 95% interval, and each row says whether it is rescaled or raw pixels. The dashed line is
+          the same model’s attack F1 on CalMS21’s test set, not rescaled.
         </p>
         <GeneralizationChart check={check} />
 
@@ -148,12 +155,12 @@ export function GeneralizationDetail({ check }: { readonly check: ClassifierChec
               <tr>
                 <th scope="col">Slice</th>
                 <th scope="col">Recordings (with attack)</th>
-                <th scope="col">F1 (95% CI)</th>
-                <th scope="col">Precision</th>
-                <th scope="col">Recall</th>
-                <th scope="col">Human bouts found</th>
-                <th scope="col">Predicted runs correct</th>
-                <th scope="col">Average precision (95% CI)</th>
+                <th scope="col">Attack F1 (95% CI)</th>
+                <th scope="col">Attack precision</th>
+                <th scope="col">Attack recall</th>
+                <th scope="col">Human attack bouts found</th>
+                <th scope="col">Predicted attack runs correct</th>
+                <th scope="col">Attack average precision (95% CI)</th>
               </tr>
             </thead>
             <tbody>
@@ -185,11 +192,11 @@ export function GeneralizationDetail({ check }: { readonly check: ClassifierChec
                 )
               })}
               <tr>
-                <th scope="row">CalMS21 held-out test, for reference</th>
+                <th scope="row">CalMS21 held-out test, same model, for reference</th>
                 <td>&ndash;</td>
                 <td>{home}</td>
-                <td>{score(reference.attack_precision_seed0)} (one seed)</td>
-                <td>{score(reference.attack_recall_seed0)} (one seed)</td>
+                <td>{score(reference.attack_precision_seed0)}</td>
+                <td>{score(reference.attack_recall_seed0)}</td>
                 <td>&ndash;</td>
                 <td>&ndash;</td>
                 <td>&ndash;</td>
@@ -198,14 +205,14 @@ export function GeneralizationDetail({ check }: { readonly check: ClassifierChec
           </table>
         </div>
         <p className="small muted">
-          Average precision does not depend on the attack/not-attack cutoff. A ranking with no skill would score about the share of
+          For all recordings, rescaled: average precision does not depend on the attack/not-attack cutoff. A ranking with no skill would score about the share of
           frames that are attack, {score(main.prevalence)}. Across the {check.recording_level.n} recordings, the rank correlation between
           human and predicted time attacking is {score(check.recording_level.spearman_human_vs_predicted_attack_fraction)}; telling
           recordings with no attack from those with some accounts for part of that.
         </p>
 
         <details>
-          <summary>Frame counts and results by group</summary>
+          <summary>Frame counts and attack results by group (rescaled)</summary>
           <p className="small">
             All recordings, rescaled: {count(main.counts.tp)} frames both called attack, {count(main.counts.fp)} only the model did,{' '}
             {count(main.counts.fn)} only the human did, and {count(main.counts.tn)} neither did.
@@ -217,9 +224,9 @@ export function GeneralizationDetail({ check }: { readonly check: ClassifierChec
                 <tr>
                   <th scope="col">Group</th>
                   <th scope="col">Recordings</th>
-                  <th scope="col">F1</th>
-                  <th scope="col">Human bouts found</th>
-                  <th scope="col">Predicted runs correct</th>
+                  <th scope="col">Attack F1 (rescaled)</th>
+                  <th scope="col">Human attack bouts found</th>
+                  <th scope="col">Predicted attack runs correct</th>
                 </tr>
               </thead>
               <tbody>

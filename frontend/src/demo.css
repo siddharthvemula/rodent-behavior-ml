@@ -319,3 +319,17 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Narrow screens: stop the last column of the clip table stacking one word per line. */
+@media (max-width: 520px) {
+  .agree__table th,
+  .agree__table td {
+    padding-inline: 4px;
+  }
+}
+@media (min-width: 361px) and (max-width: 520px) {
+  .agree__table th:last-child,
+  .agree__table td:last-child {
+    min-width: 5.5em;
+  }
+}

@@ -85,13 +85,13 @@ export function ClipAgreement({ clip, attribution }: Props) {
         <strong>{pct(a.accuracy)}</strong> of frames agree · <strong>{pct(disagree)}</strong> disagree
       </p>
 
-      <table className="data-table" aria-label={`${clip.label}: annotated and predicted time and score per behavior`}>
+      <table className="data-table agree__table" aria-label={`${clip.label}: annotated and predicted time and score per behavior`}>
         <thead>
           <tr>
             <th scope="col">Behavior</th>
             <th scope="col" className="num">Annotated</th>
             <th scope="col" className="num">Predicted</th>
-            <th scope="col" className="num">Score (F1)</th>
+            <th scope="col" className="num">F1 on this clip</th>
           </tr>
         </thead>
         <tbody>

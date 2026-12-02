@@ -436,3 +436,11 @@
   stroke-width: 1.5;
   stroke-dasharray: 5 4;
 }
+
+/* Wide tables scroll inside their disclosure; the page itself never scrolls sideways. */
+.pharm {
+  grid-template-columns: minmax(0, 1fr);
+}
+details:has(> .pharm-table) {
+  overflow-x: auto;
+}

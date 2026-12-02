@@ -63,6 +63,8 @@ export function buildDemoScript({ clips, metrics, stats, groups, check }: DemoIn
   const f1 = (c: DemoClip, label: string) => c.agreement.per_class_f1[label] ?? null
   const bInvF1 = f1(b, 'investigation')
   const bAtkF1 = f1(b, 'attack')
+  // Said only if this clip's own scores support it; the numbers themselves are in the clip panel.
+  const attackBetter = bAtkF1 !== null && bInvF1 !== null && bAtkF1 > bInvF1
   const weakest = weakestBehavior(metrics) ?? 'attack'
   const confused = mostConfusedWith(metrics, weakest)
   // The comparison step narrates the same "biggest change" the screen's headline shows (same function), not a
@@ -90,7 +92,7 @@ export function buildDemoScript({ clips, metrics, stats, groups, check }: DemoIn
         `The model spends ${pct(aSlot('investigation'))} of it on investigation and ${pct(aSlot('mount'))} on mount. The human annotators had ${pct(aTrue('investigation'))} and ${pct(aTrue('mount'))}.`,
         'Hover the strip to see each bout and how confident the model was.',
       ],
-      caveat: 'One short clip, shown as an example. The overall accuracy is on the “How much to trust it” step.',
+      caveat: 'One short clip, shown as an example. The overall test score is on the “How much to trust it” step.',
     },
     confidence: {
       title: 'It shows where it is unsure',
@@ -104,10 +106,10 @@ export function buildDemoScript({ clips, metrics, stats, groups, check }: DemoIn
       title: 'Checked against human annotators',
       say: [
         `Clip B is the attack-heavy clip: ${pct(b.agreement.time_share_annotated.attack ?? 0)} of it is annotated as attack.`,
-        `Frame accuracy is ${pct(b.agreement.accuracy)}. Attack scores ${bAtkF1 === null ? 'n/a' : bAtkF1.toFixed(2)}, but investigation only ${bInvF1 === null ? 'n/a' : bInvF1.toFixed(2)}.`,
+        `On this clip alone, the model agrees with the human annotator on ${pct(b.agreement.accuracy)} of video frames.${attackBetter ? ' It does better on attack than on investigation.' : ''} The panel shows a score for each behavior.`,
         `The striped lane marks the ${pct(bDisagree)} of the clip where the model and the annotators disagree.`,
       ],
-      caveat: 'Mount never occurs in this clip, so it has no score. One 100 second clip says little about overall accuracy.',
+      caveat: 'Mount never occurs in this clip, so it has no score. One 100 second clip says little about performance on the full test set.',
     },
     compare: {
       title: 'Comparing two recordings',
@@ -123,10 +125,10 @@ export function buildDemoScript({ clips, metrics, stats, groups, check }: DemoIn
     trust: {
       title: 'How much to trust it',
       say: [
-        `On ${metrics.nTest} recordings never used for training, the overall score is ${metrics.macroF1.toFixed(2)} out of 1.00.`,
-        `The weakest behavior is ${title(weakest)} (${metrics.f1[weakest].toFixed(2)})${confused ? `, which the model mixes up mostly with ${title(confused)}` : ''}.`,
+        `On ${metrics.nTest} recordings never used for training, the deployed model’s macro-F1 over all four labels, including “other”, is ${metrics.macroF1.toFixed(3)}. Leaving out “other”, as CalMS21 does, it is ${metrics.meanF1ExcludingOther.toFixed(3)}.`,
+        `The weakest behavior is ${title(weakest)} (${title(weakest)} F1 ${metrics.f1[weakest].toFixed(2)}, not the overall score)${confused ? `, which the model mixes up mostly with ${title(confused)}` : ''}.`,
       ],
-      caveat: `With only ${metrics.nTest} test recordings, the true score could plausibly be a few points higher or lower.`,
+      caveat: `These scores come from ${metrics.nTest} test recordings from one lab’s setup. They don’t show how the model would do on other cameras or arenas.`,
     },
     pharmacology: {
       title: 'A separate dataset: dose and movement',
@@ -141,9 +143,9 @@ export function buildDemoScript({ clips, metrics, stats, groups, check }: DemoIn
       title: 'A third dataset: groups of mice',
       say: [
         `Another lab’s recordings of ${groupMice} mice in four groups: ${GROUPS.map((g) => GROUP_LABEL[g].toLowerCase()).join(', ')}. Its own scorers marked the behaviors, and our classifier is not used in this comparison.`,
-        `We planned ${outcome.total} comparisons of the other ${CONTRASTS.length} groups with naive mice. After correcting for that many tests, ${outcome.significant === 0 ? 'none' : outcome.significant} held up.`,
+        `The analysis code lists ${outcome.total} comparisons of the other ${CONTRASTS.length} groups with naive mice. After correcting for that many tests, ${outcome.significant === 0 ? 'none' : outcome.significant} held up.`,
         `Before correction, ${outcome.rawBelowAlpha} had a p-value below ${groups.design.alpha}. About ${outcome.expectedByChance.toFixed(1)} would be expected by chance alone.`,
-        'Separately, to check whether our classifier works beyond its home dataset, we compared its attack calls on these recordings with this lab’s human scoring.',
+        'Separately, we compared our classifier’s attack calls on these recordings with this lab’s human scoring. The lab is connected to CalMS21’s, so this isn’t a fully independent test.',
       ],
       caveat: `Observed group differences, not proof of what stress, isolation or mating cause. With only ${groups.design.groups.naive} naive mice, finding nothing does not show the groups are the same.`,
     },
@@ -151,9 +153,9 @@ export function buildDemoScript({ clips, metrics, stats, groups, check }: DemoIn
       title: 'What to take away',
       say: [
         'Automated behavior scoring that shows its confidence and its mistakes.',
-        'Richer features improved cross-validation by about 0.01. Tuning, class weights, smoothing variants and a sequence model did not help.',
+        'In repeated checks on the training data, richer movement measurements helped a little. The other model settings, attack weightings and smoothing methods we compared showed no clear gain.',
         `${title(weakest)[0].toUpperCase()}${title(weakest).slice(1)} is the weakest behavior and the place to improve first.`,
-        `Tested on attack against human scoring from another, connected lab: F1 ${score(check.variants.primary_scaled_all.scores.f1)} (${score(check.variants.unscaled_all.scores.f1)} without rescaling), reported with its limits.`,
+        `Attack spotting only, not the overall score: against human scoring from a connected lab, the model scored ${score(check.variants.primary_scaled_all.scores.f1)} with rescaling (positions resized so mouse size matches the training videos) and ${score(check.variants.unscaled_all.scores.f1)} without. It isn’t a fully independent test.`,
       ],
       caveat: `Research output on public data: CalMS21 for the classifier and the yohimbine open-field set for the dose groups (both CC BY 4.0), and DANDI 000564 for the mouse groups (${groups.dataset.license}).`,
     },

@@ -20,6 +20,7 @@ describe('ClipAgreement', () => {
     render(<ClipAgreement clip={b} attribution={demoClips.attribution} />)
     const table = screen.getByRole('table', { name: /Clip B: annotated and predicted time/ })
     const row = (name: RegExp) => within(table).getByRole('row', { name })
+    expect(within(table).getByRole('columnheader', { name: 'F1 on this clip' })).toBeInTheDocument()
     expect(within(row(/^Attack/)).getByText('0.88')).toBeInTheDocument()
     expect(within(row(/^Investigation/)).getByText('0.56')).toBeInTheDocument()
     expect(within(row(/^Mounting/)).getByText('not in this clip')).toBeInTheDocument()

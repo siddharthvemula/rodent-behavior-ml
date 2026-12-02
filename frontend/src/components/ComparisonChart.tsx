@@ -56,7 +56,7 @@ export function ComparisonChart({ result, intervals = null }: ComparisonChartPro
           ))}
         </tbody>
       </table>
-      <p className="muted footnote">Difference = {lower(names.b)} − {lower(names.a)}, as reported by the backend. This compares behavior between two recordings; it does not measure a treatment effect.</p>
+      <p className="muted footnote">Difference = {lower(names.b)} − {lower(names.a)}, as reported by the backend. Table values are each behavior’s share of that recording (0–1). This compares behavior between two recordings; it does not measure a treatment effect.</p>
       <ModelTrust highlight={focus} />
     </section>
   )

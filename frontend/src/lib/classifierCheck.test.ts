@@ -7,9 +7,15 @@ const clone = () => JSON.parse(JSON.stringify(checkRaw))
 
 describe('committed classifier_check.json', () => {
   it('compares against attack-class F1 on CalMS21, the same number the trust panel shows, not macro-F1', () => {
-    const reference = classifierCheck.calms21_reference.attack_f1_mean_over_seeds
+    const reference = classifierCheck.calms21_reference.attack_f1_seed0
+    expect(classifierCheck.calms21_reference.seed).toBe(0)
     expect(reference).toBeCloseTo(modelMetrics.f1.attack, 4)
+    expect(score(reference)).toBe('0.82')
     expect(score(reference)).not.toBe(score(modelMetrics.macroF1))
+    // A reference whose F1 comes from a different run than its precision and recall is rejected.
+    const mixed = clone()
+    mixed.calms21_reference.attack_f1_seed0 = 0.8251592687684606
+    expect(() => parseClassifierCheck(mixed)).toThrow(/does not match its precision and recall/)
   })
 
   it('keeps the headline numbers the page quotes', () => {

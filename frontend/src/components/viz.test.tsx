@@ -113,7 +113,7 @@ describe('bootstrap ranges', () => {
 
   it('is honest that the ranges do not show two groups differ', () => {
     render(<ChangeChart result={compare} intervals={intervals} />)
-    expect(screen.getByText(/does not show that two animals or groups differ/i)).toBeInTheDocument()
+    expect(screen.getByText(/does not show that two animals or groups differ/i)).toHaveTextContent(/stretches of up to about 10 s\./)
   })
 
   it('draws nothing extra without intervals', () => {
@@ -124,6 +124,7 @@ describe('bootstrap ranges', () => {
   it('adds a range column to the Detail table', () => {
     render(<ComparisonChart result={compare} intervals={intervals} />)
     expect(screen.getByRole('columnheader', { name: '95% range of difference' })).toBeInTheDocument()
+    expect(screen.getByText(/table values are each behavior’s share of that recording \(0–1\)/i)).toBeInTheDocument()
     expect(screen.getByText('+2 to +28 pts')).toBeInTheDocument()
   })
 })
@@ -131,7 +132,7 @@ describe('bootstrap ranges', () => {
 describe('ModelTrust', () => {
   it('is collapsed by default but states the headline in its summary', () => {
     render(<ModelTrust />)
-    expect(screen.getByText(/tested on 19 recordings the model never saw/i)).toBeInTheDocument()
+    expect(screen.getByText(/tested on 19 recordings the model never saw/i)).toHaveTextContent(/macro-F1 over all four labels, including “other”: 0\.887/)
     expect(document.querySelector('details')).not.toHaveAttribute('open')
   })
 
@@ -140,10 +141,16 @@ describe('ModelTrust', () => {
     const rows = within(screen.getByRole('region', { name: /score and time-share error/i })).getAllByRole('row')
     expect(rows).toHaveLength(5)
     expect(within(rows[1]).getByRole('rowheader')).toHaveTextContent('Attack')
-    expect(rows[1].textContent).toMatch(/0\.83/)
-    const matrix = screen.getByRole('table', { name: /confusion matrix/i })
+    expect(rows[1].textContent).toMatch(/0\.82±0\.7 pts/)
+    // investigation, mount, other: score and time-share error of the same deployed run
+    expect(rows.slice(2).map((r) => r.textContent?.replace(/^\D+/, ''))).toEqual(['0.85±2.9 pts', '0.92±1.1 pts', '0.95±2.5 pts'])
+    expect(screen.getByTestId('overall-definition').textContent).toMatch(
+      /0\.887 is the deployed model.*about 1-second smoothing \(31 frames at 30 fps\).*leaves out “other”: 0\.866\. Use 0\.866 to compare/,
+    )
+    expect(screen.getByText(/same four-label macro-F1/).textContent).toMatch(/guessing “other” scores 0\.19 and one model trained on shuffled labels scores 0\.24/)
+    const matrix = screen.getByRole('table', { name: /confusion matrix for the deployed model/i })
     expect(within(matrix).getAllByRole('row')).toHaveLength(6) // 2 header rows + 4
-    // attack row: 11098 of 12630 frames were called attack
+    // attack row: 11077 of 12630 frames were called attack
     expect(within(matrix).getAllByRole('row')[2]).toHaveTextContent('88%')
   })
 
@@ -166,7 +173,9 @@ describe('ModelTrust', () => {
 
   it('calls out the highlighted behavior and admits its limits', () => {
     render(<ModelTrust highlight="attack" />)
-    expect(screen.getByText(/this result is about/i)).toHaveTextContent(/attack\. The model scored 0\.83/)
+    expect(screen.getByText(/this result is about/i)).toHaveTextContent(
+      /attack\. On the test set, the deployed model’s F1 for it was 0\.82.*off by about ±1 point on average/,
+    )
     expect(screen.getByText(/one lab's setup/i)).toBeInTheDocument()
   })
 

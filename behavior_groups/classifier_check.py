@@ -172,9 +172,10 @@ def predict_attack(kp: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
 
 def calms21_reference() -> Dict:
     m = json.loads(METRICS_JSON.read_text())
-    f1s = [r["per_class_f1"]["attack"] for r in m["test"]["runs"]]
+    # seed 0 is the saved model this check runs, so every reference figure comes from that one run
+    run = next(r for r in m["test"]["runs"] if r["seed"] == 0)
     cm = np.array(m["test_confusion_matrix_seed0"]["rows_true_cols_pred"], dtype=float)
-    return {"attack_f1_mean_over_seeds": float(np.mean(f1s)), "n_seeds": len(f1s),
+    return {"attack_f1_seed0": float(run["per_class_f1"]["attack"]), "seed": 0,
             "attack_precision_seed0": float(cm[0, 0] / cm[:, 0].sum()), "attack_recall_seed0": float(cm[0, 0] / cm[0].sum()),
             "source": "ml/metrics.json, held-out CalMS21 Task 1 test set"}
 

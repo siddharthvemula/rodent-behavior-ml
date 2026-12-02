@@ -149,8 +149,21 @@ describe('classifier check at another lab', () => {
     render(<GroupComparisonView />)
     const section = within(screen.getByTestId('generalization'))
     // Visible without opening anything.
-    expect(section.getByRole('heading', { level: 2 }).textContent).toMatch(/attack F1 was 0\.78, against 0\.83/)
-    expect(section.getByText(/on raw pixels.*the score is 0\.75/i)).toBeVisible()
+    expect(section.getByRole('heading', { level: 2 }).textContent).toMatch(
+      /attack F1 \(not macro-F1\) was 0\.78 with rescaling, against 0\.82 for the same model on CalMS21’s test set/,
+    )
+    expect(section.getByText(/unrescaled \(raw pixels, which is what the app’s upload path uses\), attack F1 is 0\.75\. That 0\.75 was scored offline on whole recordings, not through the upload path\./i)).toBeVisible()
+    const detailText = screen.getByTestId('generalization').textContent ?? ''
+    expect(detailText).toMatch(/no model is fitted to this lab’s labels.*sets no cutoff, and it searches over no\s+settings.*derived from this lab’s pose data, without its labels/)
+    expect(detailText).not.toMatch(/fitted, tuned or thresholded/)
+    expect(detailText).toMatch(/attack F1 is 0\.75 \(95% interval 0\.68–0\.80\),\s+scored offline on whole recordings/)
+    // The reference row is one model: its F1, precision and recall together.
+    const reference = section.getByRole('row', { name: /same model, for reference/ })
+    expect(within(reference).getAllByRole('cell').slice(1, 4).map((c) => c.textContent)).toEqual(['0.82', '0.78', '0.88'])
+    for (const name of ['Attack F1 (95% CI)', 'Attack precision', 'Attack recall', 'Human attack bouts found', 'Predicted attack runs correct', 'Attack average precision (95% CI)'])
+      expect(section.getAllByRole('columnheader', { name }).length).toBeGreaterThan(0)
+    // The unverified recording dates and what depended on them are gone.
+    expect(screen.getByTestId('generalization').textContent).not.toMatch(/August|2021, after|were not in it|which mice they show/)
     const caveat = section.getByTestId('generalization-caveat')
     expect(caveat).toBeVisible()
     expect(caveat).toHaveTextContent(
@@ -163,14 +176,24 @@ describe('classifier check at another lab', () => {
     expect(method.open).toBe(false)
     const caveats = section.getByTestId('generalization-caveats').textContent ?? ''
     for (const needed of [/Attack only/, /Small sample/, /camera scale differs/, /does\s+not do this to uploaded files/,
-      /not the 0\.89 macro-F1/, /not like for like/,
+      /not its 0\.887 macro-F1 over all four labels, or\s+0\.866 without “other”/, /not like for like/,
+      /0\.78 \(rescaled\) and 0\.75 \(unrescaled\)\s+use that same model and smoothing/,
+      /We therefore treat the\s+25 unshifted recordings as the cleaner estimate \(rescaled attack F1\s+0\.79\)/, /The\s+25 time-shifted ones together have a rescaled attack F1 of\s+0\.78/,
+      /overlays\s+only that one candidate for each window/, /tracker run that differs much\s+more than the added noise/,
       /labs are connected/, /trained as a postdoc with David Anderson/, /MARS tracking/, /nothing showing that Zelikowsky recorded or scored/,
       /none found, within the limits of the search/, /does not rule out overlaps shorter than about 30 seconds/, /mirrored or re-timed/, /behavior_groups\/footage_search\.py/, /attack only|Attack only/,
-      /other parts of CalMS21/, /Shared animals are not ruled out/, /not formally pre-registered/, /rescaling\s+could be expected to help/])
+      /other parts of CalMS21/, /Shared animals are not ruled out/, /not formally pre-registered/, /rescaling\s+could be expected to help/,
+      /can’t show that it was written before the model was scored/, /first appear in the same commit/, /By our own account/,
+      /can’t verify how the offsets were chosen/])
       expect(caveats).toMatch(needed)
+    expect(caveats).not.toMatch(/session logs|Fixed before scoring/i)
+    // The same rule for the group comparison's own "planned" list: no claim about order.
+    const groupText = screen.getByTestId('caveats').parentElement?.textContent ?? ''
+    expect(groupText).toMatch(/can’t show that it was set before the groups were compared/)
+    expect(groupText).not.toMatch(/were fixed before/)
     expect(section.getAllByTestId('generalization-row')).toHaveLength(4)
     expect(within(section.getByRole('table', { name: /for each slice/i })).getAllByRole('row')).toHaveLength(6)
-    await userEvent.click(section.getByText(/frame counts and results by group/i))
+    await userEvent.click(section.getByText(/frame counts and attack results by group \(rescaled\)/i))
     expect(within(section.getByRole('table', { name: /by group/i })).getAllByRole('row')).toHaveLength(5)
   })
 

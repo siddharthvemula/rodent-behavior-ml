@@ -1,6 +1,7 @@
-// Held-out test results of the bundled classifier, for the "How much to trust
-// this" panel. The JSON is a trimmed copy of ml/metrics.json written by
-// ml/export_frontend_metrics.py (a test keeps it current).
+// Held-out test results of the bundled classifier (the deployed seed-0 model),
+// for the "How much to trust this" panel. The JSON is a trimmed copy of
+// ml/metrics.json written by ml/export_frontend_metrics.py (a test keeps it
+// current).
 import raw from '../data/model_metrics.json'
 
 export interface ModelMetrics {
@@ -9,7 +10,12 @@ export interface ModelMetrics {
   readonly nTest: number
   readonly labels: readonly string[]
   readonly f1: Readonly<Record<string, number>>
+  /** Mean F1 over all four labels, including `other`. */
   readonly macroF1: number
+  /** CalMS21's Task 1 definition: mean F1 without `other`. */
+  readonly meanF1ExcludingOther: number
+  /** Probability smoothing, in frames at 30 fps. */
+  readonly smoothingWindowFrames: number
   /** Mean absolute error of each behavior's fraction of recording time (0-1). */
   readonly timeShareError: Readonly<Record<string, number>>
   /** Rows = true label, columns = predicted label, as frame counts. */
@@ -30,6 +36,8 @@ export function loadModelMetrics(data: typeof raw = raw): ModelMetrics {
     labels,
     f1: data.test_f1,
     macroF1: data.test_macro_f1,
+    meanF1ExcludingOther: data.test_mean_f1_excluding_other,
+    smoothingWindowFrames: data.smoothing_window_frames,
     timeShareError: data.test_time_share_mae,
     confusion: data.confusion_rows_true_cols_pred,
     baselines: { alwaysOther: data.baseline_macro_f1.always_other, shuffled: data.baseline_macro_f1.shuffled_labels },

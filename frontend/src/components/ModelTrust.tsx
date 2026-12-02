@@ -11,6 +11,9 @@ interface ModelTrustProps {
 }
 
 const f1 = (v: number) => v.toFixed(2)
+/** The two overall scores are shown to three decimals. */
+const overall = (v: number) => v.toFixed(3)
+const FRAME_RATE = 30
 const pct = (v: number) => `${Math.round(v * 100)}%`
 const count = (n: number) => n.toLocaleString('en-US')
 const share = (part: number, whole: number) => pct(whole > 0 ? part / whole : 0)
@@ -35,7 +38,8 @@ export function ModelTrust({ highlight = null, metrics = modelMetrics }: ModelTr
       <summary>
         <span className="trust__title">How much to trust this</span>
         <span className="muted small">
-          Tested on {metrics.nTest} recordings the model never saw · overall score {f1(metrics.macroF1)} out of 1.00
+          Tested on {metrics.nTest} recordings the model never saw · macro-F1 over all four labels, including “other”:{' '}
+          {overall(metrics.macroF1)}
           {weak && ' · can confuse attack with investigation'}
         </span>
       </summary>
@@ -43,15 +47,16 @@ export function ModelTrust({ highlight = null, metrics = modelMetrics }: ModelTr
       <div className="trust__body">
         {info && highlighted && (
           <p className="trust__callout">
-            This result is about <strong>{info.title.toLowerCase()}</strong>. The model scored {f1(metrics.f1[highlighted])} on it (1.00 is perfect), and its
-            “percent of recording” for it is typically off by about ±{Math.max(1, Math.round(metrics.timeShareError[highlighted] * 100))} {Math.round(metrics.timeShareError[highlighted] * 100) <= 1 ? 'point' : 'points'}.
+            This result is about <strong>{info.title.toLowerCase()}</strong>. On the test set, the deployed model’s F1 for it was {f1(metrics.f1[highlighted])} (1.00 is perfect). Its
+            “percent of recording” was off by about ±{Math.max(1, Math.round(metrics.timeShareError[highlighted] * 100))} {Math.round(metrics.timeShareError[highlighted] * 100) <= 1 ? 'point' : 'points'} on average.
           </p>
         )}
 
         <section aria-label="Score and time-share error by behavior">
           <h4 className="viz-heading">By behavior</h4>
           <p className="muted small viz-sub">
-            Score = F1 (1.00 is perfect). Time-share error = how far off the model's “percent of recording” was, on average, per held-out recording.
+            Score = F1 for that behavior alone, not the overall macro-F1 (1.00 is perfect). Time-share error = mean absolute error of the “percent of
+            recording” per test recording. Scores, errors and counts on this card are from the deployed model, except the two reference baselines at the bottom.
           </p>
           <table className="data-table trust__table">
             <thead>
@@ -86,7 +91,8 @@ export function ModelTrust({ highlight = null, metrics = modelMetrics }: ModelTr
         <section aria-label="What the model mixes up">
           <h4 className="viz-heading">What it mixes up</h4>
           <p className="muted small viz-sub">
-            Each row: of the frames that truly were that behavior, the share the model labeled as each column. The diagonal is correct.
+            Each row: of the frames that truly were that behavior, the share the model labeled as each column. The diagonal is correct. Counts are from
+            the deployed model on all {metrics.nTest} test recordings.
           </p>
           {weak && (
             <div className="weak-spot" data-testid="weak-spot">
@@ -109,12 +115,12 @@ export function ModelTrust({ highlight = null, metrics = modelMetrics }: ModelTr
               </ul>
               <p className="muted small">
                 <span className="weak-spot__key" aria-hidden="true" /> Outlined squares in the table: attack and investigation mistaken
-                for each other, with the number of frames. Counts are from one training run over all {metrics.nTest} test recordings.
+                for each other, with the number of frames.
               </p>
             </div>
           )}
           <div className="matrix-wrap">
-            <table className="matrix" aria-label="Confusion matrix, percent of true frames">
+            <table className="matrix" aria-label="Confusion matrix for the deployed model, percent of true frames">
               <thead>
                 <tr>
                   <td />
@@ -157,8 +163,16 @@ export function ModelTrust({ highlight = null, metrics = modelMetrics }: ModelTr
           </div>
         </section>
 
+        <p className="muted small trust__foot" data-testid="overall-definition">
+          {overall(metrics.macroF1)} is the deployed model (one training run), with all test frames pooled and about{' '}
+          {Math.round(metrics.smoothingWindowFrames / FRAME_RATE)}-second smoothing ({metrics.smoothingWindowFrames} frames at {FRAME_RATE} fps). It
+          averages F1 over attack, investigation, mount and “other”. CalMS21’s own Task 1 score leaves out “other”:{' '}
+          {overall(metrics.meanF1ExcludingOther)}. Use {overall(metrics.meanF1ExcludingOther)} to compare with CalMS21’s published scores.
+        </p>
+
         <p className="muted small trust__foot">
-          For reference, always guessing “other” scores {f1(metrics.baselines.alwaysOther)} and shuffled labels {f1(metrics.baselines.shuffled)}.
+          For reference, on the same four-label macro-F1, always guessing “other” scores {f1(metrics.baselines.alwaysOther)} and one model trained on
+          shuffled labels scores {f1(metrics.baselines.shuffled)}.
           These results come from {metrics.dataset} (trained on {metrics.nTrain} recordings, tested on {metrics.nTest}) in one lab's setup, so
           accuracy on other cameras or arenas may be lower.
         </p>

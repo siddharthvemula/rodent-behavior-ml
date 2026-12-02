@@ -3,7 +3,7 @@ import { VARIANTS, score, type ClassifierCheck } from '../lib/classifierCheck'
 
 const W = 460
 const ROW_H = 40
-const M = { top: 28, right: 46, bottom: 46, left: 156 }
+const M = { top: 28, right: 46, bottom: 46, left: 164 }
 const PLOT_W = W - M.left - M.right
 
 /**
@@ -13,7 +13,7 @@ const PLOT_W = W - M.left - M.right
 export function GeneralizationChart({ check }: { readonly check: ClassifierCheck }) {
   const [active, setActive] = useState<number | null>(null)
   const rows = VARIANTS.map((v) => ({ ...v, f1: check.variants[v.key].scores.f1, ci: check.variants[v.key].ci95.f1 }))
-  const reference = check.calms21_reference.attack_f1_mean_over_seeds
+  const reference = check.calms21_reference.attack_f1_seed0
   const lo = Math.min(0.6, Math.floor(Math.min(reference, ...rows.map((r) => r.ci[0])) * 10) / 10)
   const ticks = Array.from({ length: Math.round((1 - lo) * 10) + 1 }, (_, i) => lo + i / 10)
   const x = (v: number) => M.left + ((v - lo) / (1 - lo)) * PLOT_W
@@ -26,7 +26,7 @@ export function GeneralizationChart({ check }: { readonly check: ClassifierCheck
     <figure className="pharm-chart pharm-chart--wide gen-chart">
       <figcaption className="pharm-chart__title">Attack F1 at the other lab</figcaption>
       <div className="pharm-chart__plot">
-        <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Attack F1 at the other lab, with 95% intervals, against the CalMS21 test score">
+        <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Attack F1 at the other lab, with 95% intervals, against the same model’s attack F1 on the CalMS21 test set">
           {ticks.map((t) => (
             <g key={t}>
               <line className="pharm-grid" x1={x(t)} x2={x(t)} y1={M.top} y2={H - M.bottom} />
@@ -37,10 +37,10 @@ export function GeneralizationChart({ check }: { readonly check: ClassifierCheck
           ))}
           <line className="gen-chart__reference" x1={x(reference)} x2={x(reference)} y1={M.top - 6} y2={H - M.bottom} />
           <text className="pharm-axis pharm-axis--ink" x={x(reference)} y={M.top - 12} textAnchor="middle">
-            CalMS21 test {score(reference)}
+            CalMS21 attack F1 {score(reference)}
           </text>
           <text className="pharm-axis pharm-axis--muted" x={M.left + PLOT_W / 2} y={H - 6} textAnchor="middle">
-            F1 (axis starts at {lo.toFixed(1)})
+            Attack F1 (axis starts at {lo.toFixed(1)})
           </text>
           {rows.map((r, i) => (
             <g key={r.key} data-testid="generalization-row">

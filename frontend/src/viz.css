@@ -617,3 +617,36 @@
     white-space: normal;
   }
 }
+
+/* Narrow screens: with ranges shown the plot is too narrow for every axis label, so label every other gridline. */
+@media (max-width: 560px) {
+  .change--ranges .change__axis-ticks span:nth-child(even) {
+    display: none;
+  }
+}
+
+/* Smaller phones: even every other label collides, so keep every third (0%, 60% on a 0-100% axis). */
+@media (max-width: 380px) {
+  .change--ranges .change__axis-ticks span:not(:nth-child(3n + 1)) {
+    display: none;
+  }
+  .change--ranges .change__axis-ticks span:nth-child(3n + 1) {
+    display: block;
+  }
+}
+
+/* Narrow screens: keep the comparison table (five columns with ranges) inside its card. */
+@media (max-width: 520px) {
+  .result > .compare-table {
+    font-size: 0.78rem;
+  }
+  .result > .compare-table th,
+  .result > .compare-table td {
+    padding-inline: 2px;
+  }
+}
+
+/* A time-share error such as "±0.7 pts" reads as one value. */
+.trust__table tbody td.num {
+  white-space: nowrap;
+}

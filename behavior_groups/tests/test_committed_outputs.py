@@ -29,7 +29,12 @@ def test_classifier_check_reference_matches_the_shipped_metrics():
     ref = json.loads(cc.DEST.read_text())["calms21_reference"]
     assert ref == cc.calms21_reference()
     metrics = json.loads(cc.METRICS_JSON.read_text())
-    assert ref["attack_f1_mean_over_seeds"] == pytest.approx(metrics["test"]["per_class_f1_mean"]["attack"])
+    # one run (seed 0, the saved model) for all three figures, never an average over seeds
+    run = next(r for r in metrics["test"]["runs"] if r["seed"] == 0)
+    assert ref["seed"] == 0
+    assert ref["attack_f1_seed0"] == run["per_class_f1"]["attack"]
+    p, r = ref["attack_precision_seed0"], ref["attack_recall_seed0"]
+    assert 2 * p * r / (p + r) == pytest.approx(ref["attack_f1_seed0"])
 
 
 def test_classifier_check_json_is_internally_consistent():

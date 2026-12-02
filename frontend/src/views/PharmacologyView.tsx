@@ -106,9 +106,9 @@ export function PharmacologyView({ data = openField, stats = doseResponse, mice 
               problem.
             </li>
             <li>
-              <strong>Planned versus exploratory.</strong> The four planned metrics (the effect-size charts) were fixed before
-              the groups were compared. The time course and any extra metric are exploratory: effect sizes only, never to be read as
-              findings.
+              <strong>Planned versus exploratory.</strong> The four planned metrics (the effect-size charts) are a fixed list in the
+              analysis code; this repo can’t show that it was set before the groups were compared. The time course and any extra metric
+              are exploratory: effect sizes only, never to be read as findings.
             </li>
             <li>
               <strong>Choices that could matter.</strong> &ldquo;Immobile&rdquo; means a smoothed speed under 1 pixel per
