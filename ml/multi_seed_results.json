@@ -1,0 +1,90 @@
+{
+  "dataset": "CalMS21 Task 1, official train/test split",
+  "n_train_recordings": 70,
+  "n_test_recordings": 19,
+  "n_test_frames": 262107,
+  "n_features": 391,
+  "classifier": "HistGradientBoostingClassifier",
+  "params_except_random_state": {
+    "max_iter": 200,
+    "learning_rate": 0.1,
+    "max_leaf_nodes": 31,
+    "class_weight": "balanced",
+    "early_stopping": false
+  },
+  "train_frame_fraction": 0.5,
+  "smoothing_window_frames": 31,
+  "metric_notes": "frame-level F1, all test frames pooled; sd is the sample standard deviation (n - 1)",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "deployed_seed": 0,
+  "runs": [
+    {
+      "seed": 0,
+      "macro_f1_4class": 0.8872771027466563,
+      "macro_f1_calms21_3class": 0.8656807827637344,
+      "attack_f1": 0.8241815476190476
+    },
+    {
+      "seed": 1,
+      "macro_f1_4class": 0.8875568648600389,
+      "macro_f1_calms21_3class": 0.8657162189043778,
+      "attack_f1": 0.8231899265477439
+    },
+    {
+      "seed": 2,
+      "macro_f1_4class": 0.8875638174807564,
+      "macro_f1_calms21_3class": 0.8661366378976014,
+      "attack_f1": 0.8281063321385902
+    },
+    {
+      "seed": 3,
+      "macro_f1_4class": 0.8878365597846886,
+      "macro_f1_calms21_3class": 0.866341412618627,
+      "attack_f1": 0.8264925373134329
+    },
+    {
+      "seed": 4,
+      "macro_f1_4class": 0.8878907135559269,
+      "macro_f1_calms21_3class": 0.8664599050549212,
+      "attack_f1": 0.8267666354264293
+    }
+  ],
+  "summary": {
+    "macro_f1_4class": {
+      "mean": 0.8876250116856135,
+      "sd": 0.00024737594489996994
+    },
+    "macro_f1_calms21_3class": {
+      "mean": 0.8660669914478524,
+      "sd": 0.00035592739234834356
+    },
+    "attack_f1": {
+      "mean": 0.8257473958090488,
+      "sd": 0.0020094274957480527
+    }
+  },
+  "checks": {
+    "seeds_matching_metrics_json": [
+      0,
+      1,
+      2
+    ],
+    "seed0_matches_deployed_probabilities": true
+  },
+  "input_sha256": {
+    "train_npz": "5f4c565c4978ff0d44a5de578f983ef53c85af15701388b101a863419370cf61",
+    "test_npz": "1cb528195ef2a90f935c5436876351eb6ff8eb47114950629181cc4271c5bded",
+    "deployed_model": "010f8770e7e0daa46e7802db35d7d2c0f120aea675ee53ce155845973edfcf92"
+  },
+  "versions": {
+    "scikit-learn": "1.7.1",
+    "numpy": "2.2.6",
+    "python": "3.12.15"
+  }
+}

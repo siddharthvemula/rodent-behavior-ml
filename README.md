@@ -16,6 +16,17 @@ Built by a 3-person team, due Nov 28, 2026.
 - [`/frontend`](./frontend) — React (Vite) app
 - Deployed on Vercel, auto-deploys from `main`
 
+## Classifier results across training seeds (CalMS21 Task 1)
+The deployed model is the **seed 0** fit. To show how much the training seed matters, [`ml/multi_seed_eval.py`](ml/multi_seed_eval.py) refits the current model with seeds 0-4 (same features, settings, smoothing and official train/test split; the seed picks the random half of training frames and sets scikit-learn's `random_state`). All values are frame-level, on all 19 test recordings pooled.
+
+| Test score | Deployed (seed 0) | Mean ± sd, seeds 0-4 |
+| --- | --- | --- |
+| Four-class macro-F1, including `other` | 0.8873 | 0.8876 ± 0.0002 |
+| CalMS21 three-class macro-F1, without `other` | 0.8657 | 0.8661 ± 0.0004 |
+| Attack-class F1 (not macro-F1) | 0.8242 | 0.8257 ± 0.0020 |
+
+sd is the sample standard deviation (n - 1). It covers only the training seed, not how scores would change with other recordings or labs. No model was chosen from these results. Per-seed values, versions and input hashes are in [`ml/multi_seed_results.json`](ml/multi_seed_results.json). To reproduce: `pip install -r ml/requirements.txt`, then `python ml/download_data.py && python ml/preprocess.py && python ml/multi_seed_eval.py`. The last script does not overwrite the model or `ml/metrics.json`, and stops without writing results if it can't reproduce the committed seeds 0-2 and the deployed model.
+
 ## Data
 Built on [CalMS21](https://data.caltech.edu/records/s0vdx-0k302) Task 1 (Sun et al., 2021, "The Multi-Agent Behavior Dataset: Mouse Dyadic Social Interactions"), listed as CC BY 4.0 on CaltechDATA; we stay non-commercial and cite it regardless. The raw data is not committed to this repo, `python ml/download_data.py` fetches it. The one exception is [`frontend/src/data/demo_clips.json`](frontend/src/data/demo_clips.json): CalMS21's own annotations for the first 100 s of two **test-split** recordings (shown in the guided demo as Clip A and Clip B), stored next to this project's model predictions for the same frames. The annotations are CalMS21's, used under CC BY 4.0 (Sun et al., 2021) and only changed by being run-length encoded; the file records the license, the source and what was changed, and anything that displays them must show that attribution. The predictions and agreement numbers are ours. `python ml/export_demo_clips.py <clip A> <clip B>` regenerates the file and refuses any clip that is not a verbatim slice of a test-split recording, so the demo can never show predictions on training data. A test fails if the model is retrained without regenerating it.
 
