@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="725" viewBox="0 0 800 725" font-family="Helvetica, Arial, sans-serif">
+<rect width="800" height="725" fill="#fcfcfb"/>
+<text x="30" y="42" font-size="26" fill="#0b0b0b" text-anchor="start" font-weight="bold">Where the classifier gets confused</text>
+<text x="30" y="70" font-size="16" fill="#52514e" text-anchor="start" font-weight="normal">CalMS21 Task 1 test set: 19 recordings, 262,107 frames. Each row adds to 100%.</text>
+<text x="480" y="105" font-size="16" fill="#52514e" text-anchor="middle" font-weight="normal">Model predicted</text>
+<text x="285.0" y="136" font-size="18" fill="#0b0b0b" text-anchor="middle" font-weight="normal">attack</text>
+<text x="204" y="217.0" font-size="18" fill="#0b0b0b" text-anchor="end" font-weight="normal">attack</text>
+<text x="204" y="237.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="normal">12,630 frames</text>
+<rect x="221" y="151" width="128" height="128" rx="4" fill="#184f96"/>
+<text x="285.0" y="217.0" font-size="22" fill="#ffffff" text-anchor="middle" font-weight="bold">87.7%</text>
+<text x="285.0" y="239.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="normal">11,077</text>
+<rect x="351" y="151" width="128" height="128" rx="4" fill="#97c1f3"/>
+<text x="415.0" y="217.0" font-size="22" fill="#0b0b0b" text-anchor="middle" font-weight="normal">9.8%</text>
+<text x="415.0" y="239.0" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="normal">1,235</text>
+<rect x="481" y="151" width="128" height="128" rx="4" fill="#e0edfc"/>
+<text x="545.0" y="217.0" font-size="22" fill="#0b0b0b" text-anchor="middle" font-weight="normal">1.0%</text>
+<text x="545.0" y="239.0" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="normal">131</text>
+<rect x="611" y="151" width="128" height="128" rx="4" fill="#d7e8fc"/>
+<text x="675.0" y="217.0" font-size="22" fill="#0b0b0b" text-anchor="middle" font-weight="normal">1.5%</text>
+<text x="675.0" y="239.0" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="normal">187</text>
+<text x="415.0" y="136" font-size="18" fill="#0b0b0b" text-anchor="middle" font-weight="normal">investigation</text>
+<text x="204" y="347.0" font-size="18" fill="#0b0b0b" text-anchor="end" font-weight="normal">investigation</text>
+<text x="204" y="367.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="normal">61,275 frames</text>
+<rect x="221" y="281" width="128" height="128" rx="4" fill="#bfdaf9"/>
+<text x="285.0" y="347.0" font-size="22" fill="#0b0b0b" text-anchor="middle" font-weight="normal">3.7%</text>
+<text x="285.0" y="369.0" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="normal">2,287</text>
+<rect x="351" y="281" width="128" height="128" rx="4" fill="#1a549d"/>
+<text x="415.0" y="347.0" font-size="22" fill="#ffffff" text-anchor="middle" font-weight="bold">84.6%</text>
+<text x="415.0" y="369.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="normal">51,823</text>
+<rect x="481" y="281" width="128" height="128" rx="4" fill="#d0e4fb"/>
+<text x="545.0" y="347.0" font-size="22" fill="#0b0b0b" text-anchor="middle" font-weight="normal">1.8%</text>
+<text x="545.0" y="369.0" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="normal">1,123</text>
+<rect x="611" y="281" width="128" height="128" rx="4" fill="#96c0f3"/>
+<text x="675.0" y="347.0" font-size="22" fill="#0b0b0b" text-anchor="middle" font-weight="normal">9.9%</text>
+<text x="675.0" y="369.0" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="normal">6,042</text>
+<text x="545.0" y="136" font-size="18" fill="#0b0b0b" text-anchor="middle" font-weight="normal">mount</text>
+<text x="204" y="477.0" font-size="18" fill="#0b0b0b" text-anchor="end" font-weight="normal">mount</text>
+<text x="204" y="497.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="normal">31,848 frames</text>
+<rect x="221" y="411" width="128" height="128" rx="4" fill="#f4f8fd"/>
+<text x="285.0" y="477.0" font-size="22" fill="#0b0b0b" text-anchor="middle" font-weight="normal">0.0%</text>
+<text x="285.0" y="499.0" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="normal">0</text>
+<rect x="351" y="411" width="128" height="128" rx="4" fill="#b2d1f7"/>
+<text x="415.0" y="477.0" font-size="22" fill="#0b0b0b" text-anchor="middle" font-weight="normal">5.5%</text>
+<text x="415.0" y="499.0" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="normal">1,752</text>
+<rect x="481" y="411" width="128" height="128" rx="4" fill="#144787"/>
+<text x="545.0" y="477.0" font-size="22" fill="#ffffff" text-anchor="middle" font-weight="bold">92.0%</text>
+<text x="545.0" y="499.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="normal">29,293</text>
+<rect x="611" y="411" width="128" height="128" rx="4" fill="#c9dffa"/>
+<text x="675.0" y="477.0" font-size="22" fill="#0b0b0b" text-anchor="middle" font-weight="normal">2.5%</text>
+<text x="675.0" y="499.0" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="normal">803</text>
+<text x="675.0" y="136" font-size="18" fill="#0b0b0b" text-anchor="middle" font-weight="normal">other</text>
+<text x="204" y="607.0" font-size="18" fill="#0b0b0b" text-anchor="end" font-weight="normal">other</text>
+<text x="204" y="627.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="normal">156,354 frames</text>
+<rect x="221" y="541" width="128" height="128" rx="4" fill="#e9f2fc"/>
+<text x="285.0" y="607.0" font-size="22" fill="#0b0b0b" text-anchor="middle" font-weight="normal">0.6%</text>
+<text x="285.0" y="629.0" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="normal">886</text>
+<rect x="351" y="541" width="128" height="128" rx="4" fill="#bed9f9"/>
+<text x="415.0" y="607.0" font-size="22" fill="#0b0b0b" text-anchor="middle" font-weight="normal">3.9%</text>
+<text x="415.0" y="629.0" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="normal">6,023</text>
+<rect x="481" y="541" width="128" height="128" rx="4" fill="#e7f1fc"/>
+<text x="545.0" y="607.0" font-size="22" fill="#0b0b0b" text-anchor="middle" font-weight="normal">0.6%</text>
+<text x="545.0" y="629.0" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="normal">1,006</text>
+<rect x="611" y="541" width="128" height="128" rx="4" fill="#12417d"/>
+<text x="675.0" y="607.0" font-size="22" fill="#ffffff" text-anchor="middle" font-weight="bold">94.9%</text>
+<text x="675.0" y="629.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="normal">148,439</text>
+<text x="30" y="136" font-size="16" fill="#52514e" text-anchor="start" font-weight="normal">Human label</text>
+<text x="30" y="705" font-size="13" fill="#52514e" text-anchor="start" font-weight="normal">Frames within a recording are correlated, so these are not independent samples.</text>
+</svg>
