@@ -170,3 +170,24 @@ h1, h2, h3 { letter-spacing: -0.022em; text-wrap: balance; }
   .tabs__tab { padding: 9px 8px; }
   .tabs__tab:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
+
+/* ---------- neon chart markers: a glow in each mark's own color ---------- */
+.change__dot--control, .change__dot--treated { box-shadow: 0 0 0 2px var(--surface), 0 0 10px 3px color-mix(in srgb, var(--dot-glow) 75%, transparent); }
+.change__dot--control { --dot-glow: var(--control); }
+.change__dot--treated { --dot-glow: var(--treated); }
+.donut-key__dot, .change__dot:not(.change__dot--abs) { filter: saturate(1.15); }
+.pharm-chart circle[style*='--dose-0'] { filter: drop-shadow(0 0 4px var(--dose-0)); }
+.pharm-chart circle[style*='--dose-1'] { filter: drop-shadow(0 0 4px var(--dose-1)); }
+.pharm-chart circle[style*='--dose-2'] { filter: drop-shadow(0 0 4px var(--dose-2)); }
+.pharm-chart circle[style*='--dose-3'] { filter: drop-shadow(0 0 4px var(--dose-3)); }
+.pharm-chart circle[style*='--grp-0'] { filter: drop-shadow(0 0 4px var(--grp-0)); }
+.pharm-chart circle[style*='--grp-1'] { filter: drop-shadow(0 0 4px var(--grp-1)); }
+.pharm-chart circle[style*='--grp-2'] { filter: drop-shadow(0 0 4px var(--grp-2)); }
+.pharm-chart circle[style*='--grp-3'] { filter: drop-shadow(0 0 4px var(--grp-3)); }
+.gen-chart__dot { fill: var(--treated); }
+.app__headline span { margin-left: 0.1em; }
+
+/* ---------- wider page: bigger chart columns so the grids stay balanced ---------- */
+.pharm-grid-charts { grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); }
+.pharm-grid-charts--forest { grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr)); }
+.pharm-chart--wide { max-width: 760px; width: 100%; margin-inline: auto; }

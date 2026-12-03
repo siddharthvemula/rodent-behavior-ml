@@ -1,7 +1,7 @@
 .app {
-  max-width: 1040px;
+  max-width: 1600px;
   margin: 0 auto;
-  padding: 28px 16px 56px;
+  padding: 28px clamp(16px, 4vw, 64px) 56px;
 }
 
 .app__header {
@@ -31,7 +31,7 @@
   height: 46px;
   border-radius: 14px;
   color: #fff;
-  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #8b5cf6));
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
   box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
