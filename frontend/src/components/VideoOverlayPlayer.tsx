@@ -136,7 +136,7 @@ export function VideoOverlayPlayer({
             <span>
               Model predicts: <strong>{label}</strong>
             </span>
-            <span className="muted">model score {data.confidence[frame].toFixed(2)}</span>
+            <span className="muted">model score {Math.round(data.confidence[frame] * 100)}%</span>
           </>
         ) : (
           <span className="muted">Loading predictions…</span>
