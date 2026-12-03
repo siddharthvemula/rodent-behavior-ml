@@ -125,7 +125,7 @@ d['preprocessing']['ensure_grayscale'] = True
 d['preprocessing']['scale'] = 1.0   # see "Input scale" below
 d['augmentation_config']['geometric']['rotation_min'] = -180.0
 d['augmentation_config']['geometric']['rotation_max'] = 180.0
-m['backbone_config']['unet']['max_stride'] = 16
+m['backbone_config']['unet']['max_stride'] = 32   # 16 only with the 0.5 fallback
 m['head_configs']['multi_class_bottomup']['class_maps']['loss_weight'] = 0.001
 t['ckpt_dir'] = f'{ROOT}/runs'
 t['run_name'] = 'fold1'
@@ -135,11 +135,13 @@ yaml.safe_dump(cfg, open(f'{ROOT}/fold1_config.yaml', 'w'))
 
     !sleap-nn train --config /content/drive/MyDrive/rodent_spike/fold1_config.yaml
 
-**Input scale (fixed on 2026-12-03, before any run):** train at 1.0, full resolution. Use 0.5 only if
-the T4 runs out of memory at 1.0, and record that in the notebook before re-running. If fold 1 uses
-0.5, folds 2 to 4 use 0.5 too, because the gates require the same settings in all folds.
+**Input scale and max stride (this pairing was fixed on 2026-12-03, before any run):** train at scale
+1.0 (full resolution) with max stride 32, so the network sees the same part of the mouse as scale 0.5
+with max stride 16. Use the fallback pair (scale 0.5, max stride 16) only if the T4 runs out of memory
+at 1.0, and record that in the notebook before re-running. If fold 1 uses the fallback, folds 2 to 4
+must use it too, because the gates require the same settings in all folds.
 
-The changes to the sample config (grayscale, full rotation, max stride 16, identity loss
+The changes to the sample config (grayscale, full rotation, identity loss
 weight 0.001) are untested starting choices. The gates require the same settings in all four folds
 and no changes after a held-out result. Debug using training and validation output only. Save the
 config file with the results.
