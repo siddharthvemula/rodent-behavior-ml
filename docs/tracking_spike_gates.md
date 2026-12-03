@@ -23,6 +23,9 @@ it will.
 
 Four folds. Each fold trains on three videos and tests on the fourth.
 
+Fold 1 holds out video 1575593225 (stress) and is trained on the other three. Folds 2 to 4 hold out
+the remaining videos, in any order. This choice was fixed on 2026-12-03, before any run.
+
 - No frame from the held-out video is used for training, early stopping or choosing settings.
 - Any validation frames come from the three training videos.
 - Training frames are chosen without reading the human behavior labels.
