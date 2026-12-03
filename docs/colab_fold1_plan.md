@@ -70,8 +70,12 @@ orders nodes alphabetically when it infers them, and the documentation did not s
 creates user instances, which are the only ones training uses. Saving with `embed="user"` stores
 only the labelled frames.
 
+This bug was found and fixed on 2026-12-03 during the first run, before any training: `sio.Skeleton`
+changed the `NODES` list in place. It is a code bug, not a model setting.
+
 ```python
-skeleton = sio.Skeleton(nodes=NODES, edges=[('nose', 'neck'), ('ear_left', 'neck'),
+NODES = ['nose', 'ear_left', 'ear_right', 'neck', 'hip_left', 'hip_right', 'tail_base']
+skeleton = sio.Skeleton(nodes=list(NODES), edges=[('nose', 'neck'), ('ear_left', 'neck'),
     ('ear_right', 'neck'), ('neck', 'hip_left'), ('neck', 'hip_right'),
     ('hip_left', 'tail_base'), ('hip_right', 'tail_base')])
 tracks = {n: sio.Track(name=n) for n in ['resident', 'intruder']}
