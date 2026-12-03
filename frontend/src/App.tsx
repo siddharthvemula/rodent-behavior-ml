@@ -76,8 +76,22 @@ function App({ mockMode = apiConfig.useMock }: AppProps) {
       <header className="app__header">
         <div className="app__brand">
           <span className="app__logo" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="3 12 7 12 10 5 14 19 17 12 21 12" />
+            {/* mouse face: round ears with pink insides, tapered head, eyes and nose */}
+            <svg width="32" height="32" viewBox="0 0 24 24">
+              <g fill="#fff">
+                <circle cx="6" cy="7.5" r="5" />
+                <circle cx="18" cy="7.5" r="5" />
+                <path d="M12 7.5c4 0 6.5 2.8 6 6-.5 3.500-4 8-6 8s-5.500-4.500-6-8c-.5-3.200 2-6 6-6z" />
+              </g>
+              <g fill="#ff8fd6">
+                <circle cx="5.2" cy="6.8" r="2.4" />
+                <circle cx="18.8" cy="6.8" r="2.4" />
+                <circle cx="12" cy="19.8" r="1.5" />
+              </g>
+              <g fill="#2a1570">
+                <circle cx="9.5" cy="13.5" r="1.2" />
+                <circle cx="14.5" cy="13.5" r="1.2" />
+              </g>
             </svg>
           </span>
           <div>
