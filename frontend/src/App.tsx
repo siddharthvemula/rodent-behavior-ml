@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState, type CSSProperties } from 'react'
 import { apiConfig } from './api/client'
+import logo from './assets/logo-mouse.svg'
 import { ClipAgreement } from './components/ClipAgreement'
 import { DemoGuide } from './components/DemoGuide'
 import { ErrorBoundary } from './components/ErrorBoundary'
@@ -75,15 +76,7 @@ function App({ mockMode = apiConfig.useMock }: AppProps) {
     <div className={`app${flow ? ' app--demo' : ''}`}>
       <header className="app__header">
         <div className="app__brand">
-          <span className="app__logo" aria-hidden="true">
-            {/* mouse in profile, facing left: body with pointed ear, curved tail, legs, eye */}
-            <svg width="36" height="27" viewBox="0 0 32 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M2.5 17C4 13.5 6.5 11.5 9.5 11L11 5.5l3.5 5.3C20 9.5 25 13 25 18H14c-4 1-9 .5-11.5-1z" />
-              <path d="M25 18c5 .5 6.5-4.500 3.500-7s-4-3-2-6" />
-              <path d="M11.5 18.7 10.5 21.5h-2M21 18l1.5 3.500H20" />
-              <path d="M7.3 14.7h.01" />
-            </svg>
-          </span>
+          <img className="app__logo" src={logo} alt="" width="56" height="56" />
           <div>
             <h1>Rodent Behavior Analysis</h1>
             <p>Automatic behavior analysis from pose tracking</p>

@@ -10,6 +10,11 @@ type Load =
   | { readonly status: 'error'; readonly message: string }
   | { readonly status: 'ready'; readonly data: VideoPredictions }
 
+export interface SeekRequest {
+  /** Seconds into the video. */
+  readonly time: number
+}
+
 function drawKeypoints(canvas: HTMLCanvasElement, data: VideoPredictions, frame: number) {
   const context = canvas.getContext('2d')
   if (!context) return
@@ -31,7 +36,13 @@ function drawKeypoints(canvas: HTMLCanvasElement, data: VideoPredictions, frame:
  * One recording: native video controls, with the stored keypoints drawn over it and the stored label above it.
  * Self-contained (own data, own clock), so several can sit side by side. Give it `key={recording.id}`.
  */
-export function VideoOverlayPlayer({ recording }: { readonly recording: VideoRecording }) {
+export function VideoOverlayPlayer({
+  recording,
+  seek,
+}: {
+  readonly recording: VideoRecording
+  readonly seek?: SeekRequest
+}) {
   const [load, setLoad] = useState<Load>({ status: 'loading' })
   const [videoFailed, setVideoFailed] = useState(false)
   const [frame, setFrame] = useState(0)
@@ -62,6 +73,22 @@ export function VideoOverlayPlayer({ recording }: { readonly recording: VideoRec
     },
     [data],
   )
+
+  // Pause at the requested time. Before the metadata arrives the video cannot seek, so wait for it.
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video || !seek) return
+    const apply = () => {
+      video.pause()
+      video.currentTime = seek.time
+    }
+    if (video.readyState >= HTMLMediaElement.HAVE_METADATA) {
+      apply()
+      return
+    }
+    video.addEventListener('loadedmetadata', apply, { once: true })
+    return () => video.removeEventListener('loadedmetadata', apply)
+  }, [seek])
 
   // Follow the video. requestVideoFrameCallback reports the timestamp of the frame actually on screen (also
   // after a seek while paused); where it is missing, poll currentTime on every animation frame.

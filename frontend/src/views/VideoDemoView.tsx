@@ -1,7 +1,15 @@
 import { useState } from 'react'
-import { VideoOverlayPlayer } from '../components/VideoOverlayPlayer'
+import { VideoOverlayPlayer, type SeekRequest } from '../components/VideoOverlayPlayer'
 import { VIDEO_RECORDINGS, type VideoRecording } from '../lib/videoDemo'
 import '../video.css'
+
+/** Times are seconds into the stress recording. */
+const MOMENTS = [
+  { label: 'Correct attack (Stress 7:57)', time: 7 * 60 + 57.33 },
+  { label: 'Model mistake (Stress 8:26)', time: 8 * 60 + 26 },
+] as const
+
+const STRESS = VIDEO_RECORDINGS.find((r) => r.condition === 'stress')!
 
 interface PickerProps {
   readonly label: string
@@ -30,6 +38,12 @@ export function VideoDemoView() {
   const [compare, setCompare] = useState(false)
   const [left, setLeft] = useState<VideoRecording>(VIDEO_RECORDINGS[0])
   const [right, setRight] = useState<VideoRecording>(VIDEO_RECORDINGS[1])
+  const [seek, setSeek] = useState<SeekRequest>()
+  // Any other change of player drops the last jump, so it is not replayed on a newly mounted video.
+  const pickLeft = (recording: VideoRecording) => {
+    setSeek(undefined)
+    setLeft(recording)
+  }
 
   return (
     <div className="card vdemo">
@@ -47,6 +61,7 @@ export function VideoDemoView() {
             aria-pressed={compare === mode}
             onClick={() => {
               if (mode && left.id === right.id) setRight(VIDEO_RECORDINGS.find((r) => r.id !== left.id)!)
+              setSeek(undefined)
               setCompare(mode)
             }}
           >
@@ -62,7 +77,7 @@ export function VideoDemoView() {
           </p>
           <div className="vdemo__pair">
             <div className="vdemo__side">
-              <RecordingPicker label="Left recording" value={left} onChange={setLeft} taken={right} />
+              <RecordingPicker label="Left recording" value={left} onChange={pickLeft} taken={right} />
               <VideoOverlayPlayer key={left.id} recording={left} />
             </div>
             <div className="vdemo__side">
@@ -73,8 +88,23 @@ export function VideoDemoView() {
         </>
       ) : (
         <>
-          <RecordingPicker label="Recording" value={left} onChange={setLeft} />
-          <VideoOverlayPlayer key={left.id} recording={left} />
+          <RecordingPicker label="Recording" value={left} onChange={pickLeft} />
+          <div className="vdemo__moments" role="group" aria-label="Jump to moment">
+            {MOMENTS.map((moment) => (
+              <button
+                key={moment.label}
+                type="button"
+                className="vdemo__moment"
+                onClick={() => {
+                  setLeft(STRESS)
+                  setSeek({ time: moment.time }) // a new object each click, so a repeat click seeks again
+                }}
+              >
+                {moment.label}
+              </button>
+            ))}
+          </div>
+          <VideoOverlayPlayer key={left.id} recording={left} seek={seek} />
         </>
       )}
       <p className="muted vdemo__note">
