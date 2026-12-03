@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" viewBox="0 0 900 620" font-family="Helvetica, Arial, sans-serif">
+<rect width="900" height="620" fill="#ffffff"/>
+<text x="24.0" y="36.0" font-size="24" fill="#191919" text-anchor="start" font-weight="bold">F1 as synthetic keypoint noise increases</text>
+<text x="24.0" y="62.0" font-size="14" fill="#666666" text-anchor="start" font-weight="normal">Deployed model, CalMS21 Task 1 test set, features recomputed at each level (mean of 3 noise draws)</text>
+<circle cx="30.0" cy="86.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="44.0" y="91.0" font-size="14" fill="#191919" text-anchor="start" font-weight="normal">attack</text>
+<rect x="174.5" y="80.5" width="11" height="11" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="194.0" y="91.0" font-size="14" fill="#191919" text-anchor="start" font-weight="normal">investigation</text>
+<polygon points="330.0,78.5 337.0,91.0 323.0,91.0" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="344.0" y="91.0" font-size="14" fill="#191919" text-anchor="start" font-weight="normal">mount</text>
+<polygon points="480.0,78.0 488.0,86.0 480.0,94.0 472.0,86.0" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<text x="494.0" y="91.0" font-size="14" fill="#191919" text-anchor="start" font-weight="normal">other</text>
+<line x1="80" x2="710" y1="500.0" y2="500.0" stroke="#e6e6e6"/>
+<text x="70.0" y="505.0" font-size="13" fill="#666666" text-anchor="end" font-weight="normal">0.0</text>
+<line x1="80" x2="710" y1="426.0" y2="426.0" stroke="#e6e6e6"/>
+<text x="70.0" y="431.0" font-size="13" fill="#666666" text-anchor="end" font-weight="normal">0.2</text>
+<line x1="80" x2="710" y1="352.0" y2="352.0" stroke="#e6e6e6"/>
+<text x="70.0" y="357.0" font-size="13" fill="#666666" text-anchor="end" font-weight="normal">0.4</text>
+<line x1="80" x2="710" y1="278.0" y2="278.0" stroke="#e6e6e6"/>
+<text x="70.0" y="283.0" font-size="13" fill="#666666" text-anchor="end" font-weight="normal">0.6</text>
+<line x1="80" x2="710" y1="204.0" y2="204.0" stroke="#e6e6e6"/>
+<text x="70.0" y="209.0" font-size="13" fill="#666666" text-anchor="end" font-weight="normal">0.8</text>
+<line x1="80" x2="710" y1="130.0" y2="130.0" stroke="#e6e6e6"/>
+<text x="70.0" y="135.0" font-size="13" fill="#666666" text-anchor="end" font-weight="normal">1.0</text>
+<text x="24.0" y="122.0" font-size="13" fill="#666666" text-anchor="start" font-weight="normal">F1</text>
+<text x="80.0" y="524.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="normal">none</text>
+<text x="80.0" y="542.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal">0.0 px</text>
+<text x="158.8" y="524.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="normal">5%</text>
+<text x="158.8" y="542.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal">0.2 px</text>
+<text x="237.5" y="524.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="normal">10%</text>
+<text x="237.5" y="542.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal">0.3 px</text>
+<text x="316.2" y="524.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="normal">20%</text>
+<text x="316.2" y="542.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal">0.7 px</text>
+<text x="395.0" y="524.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="normal">30%</text>
+<text x="395.0" y="542.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal">1.0 px</text>
+<text x="473.8" y="524.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="normal">50%</text>
+<text x="473.8" y="542.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal">1.7 px</text>
+<text x="552.5" y="524.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="normal">100%</text>
+<text x="552.5" y="542.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal">3.4 px</text>
+<text x="631.2" y="524.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="normal">200%</text>
+<text x="631.2" y="542.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal">6.8 px</text>
+<text x="710.0" y="524.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="normal">500%</text>
+<text x="710.0" y="542.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal">17.0 px</text>
+<text x="395.0" y="566.0" font-size="13" fill="#666666" text-anchor="middle" font-weight="normal">Noise standard deviation (share of median per-frame keypoint movement)</text>
+<polyline points="80.0,195.0 158.8,195.3 237.5,195.4 316.2,195.7 395.0,195.8 473.8,196.2 552.5,197.3 631.2,232.5 710.0,413.1" fill="none" stroke="#257de0" stroke-width="2"/>
+<circle cx="80.0" cy="195.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="158.8" cy="195.3" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="237.5" cy="195.4" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="316.2" cy="195.7" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="395.0" cy="195.8" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="473.8" cy="196.2" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="552.5" cy="197.3" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="631.2" cy="232.5" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="710.0" cy="413.1" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="726.0" y="418.1" font-size="14" fill="#191919" text-anchor="start" font-weight="normal">attack 0.23</text>
+<polyline points="80.0,185.9 158.8,185.9 237.5,185.8 316.2,186.1 395.0,186.2 473.8,186.4 552.5,187.4 631.2,202.6 710.0,486.4" fill="none" stroke="#f47230" stroke-width="2"/>
+<rect x="74.5" y="180.4" width="11" height="11" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<rect x="153.2" y="180.4" width="11" height="11" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<rect x="232.0" y="180.3" width="11" height="11" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<rect x="310.8" y="180.6" width="11" height="11" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<rect x="389.5" y="180.7" width="11" height="11" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<rect x="468.2" y="180.9" width="11" height="11" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<rect x="547.0" y="181.9" width="11" height="11" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<rect x="625.8" y="197.1" width="11" height="11" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<rect x="704.5" y="480.9" width="11" height="11" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="726.0" y="491.4" font-size="14" fill="#191919" text-anchor="start" font-weight="normal">investigation 0.04</text>
+<polyline points="80.0,158.1 158.8,158.2 237.5,158.3 316.2,158.3 395.0,158.3 473.8,158.3 552.5,158.7 631.2,163.8 710.0,202.6" fill="none" stroke="#00b894" stroke-width="2"/>
+<polygon points="80.0,150.6 87.0,163.1 73.0,163.1" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<polygon points="158.8,150.7 165.8,163.2 151.8,163.2" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<polygon points="237.5,150.8 244.5,163.3 230.5,163.3" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<polygon points="316.2,150.8 323.2,163.3 309.2,163.3" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<polygon points="395.0,150.8 402.0,163.3 388.0,163.3" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<polygon points="473.8,150.8 480.8,163.3 466.8,163.3" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<polygon points="552.5,151.2 559.5,163.7 545.5,163.7" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<polygon points="631.2,156.3 638.2,168.8 624.2,168.8" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<polygon points="710.0,195.1 717.0,207.6 703.0,207.6" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="726.0" y="207.6" font-size="14" fill="#191919" text-anchor="start" font-weight="normal">mount 0.80</text>
+<polyline points="80.0,147.7 158.8,147.8 237.5,147.8 316.2,147.8 395.0,147.8 473.8,147.8 552.5,148.2 631.2,149.0 710.0,158.1" fill="none" stroke="#f2a600" stroke-width="2"/>
+<polygon points="80.0,139.7 88.0,147.7 80.0,155.7 72.0,147.7" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<polygon points="158.8,139.8 166.8,147.8 158.8,155.8 150.8,147.8" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<polygon points="237.5,139.8 245.5,147.8 237.5,155.8 229.5,147.8" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<polygon points="316.2,139.8 324.2,147.8 316.2,155.8 308.2,147.8" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<polygon points="395.0,139.8 403.0,147.8 395.0,155.8 387.0,147.8" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<polygon points="473.8,139.8 481.8,147.8 473.8,155.8 465.8,147.8" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<polygon points="552.5,140.2 560.5,148.2 552.5,156.2 544.5,148.2" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<polygon points="631.2,141.0 639.2,149.0 631.2,157.0 623.2,149.0" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<polygon points="710.0,150.1 718.0,158.1 710.0,166.1 702.0,158.1" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<text x="726.0" y="163.1" font-size="14" fill="#191919" text-anchor="start" font-weight="normal">other 0.92</text>
+<text x="24.0" y="600.0" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">Levels are evenly spaced, not to scale. Independent jitter only: no identity swaps, jumps or occlusion.</text>
+</svg>
