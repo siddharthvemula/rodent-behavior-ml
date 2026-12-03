@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { api as defaultApi, type ApiClient } from '../api/client'
-import type { PredictOutcome } from '../api/types'
+import type { FramePredictions, PredictOutcome } from '../api/types'
 import { BehaviorTimeline } from '../components/BehaviorTimeline'
 import { TimelineSummary } from '../components/TimelineSummary'
 import { FilePicker } from '../components/FilePicker'
 import { Notices } from '../components/Notices'
 import { StatusMessage } from '../components/StatusMessage'
+import { csvName, downloadCsv, framesToCsv } from '../lib/exportCsv'
 import { useHeldLoading } from '../lib/useHeldLoading'
 import { useAsyncTask, type TaskState } from '../lib/useAsyncTask'
 import type { ViewMode } from '../lib/useViewMode'
@@ -36,6 +37,10 @@ export function TimelineView({ api = defaultApi, mode = 'detail', onShowDetail, 
     if (file) void run(() => api.predict(file))
   }
 
+  function exportCsv(frames: FramePredictions) {
+    downloadCsv(csvName(file?.name), framesToCsv(frames))
+  }
+
   return (
     <div className="view">
       <header className="view__header">
@@ -61,6 +66,14 @@ export function TimelineView({ api = defaultApi, mode = 'detail', onShowDetail, 
       {state.status === 'success' && !loader.mounted && (
         <div key={mode} className="mode-enter">
           <Notices notes={state.data.warnings} />
+          {state.data.frames && (
+            <div className="export-row">
+              <button type="button" className="button" onClick={() => exportCsv(state.data.frames!)}>
+                Export CSV
+              </button>
+              <span className="muted">One row per frame at 30 fps, with the model’s score for each behavior.</span>
+            </div>
+          )}
           {mode === 'summary' ? (
             <TimelineSummary segments={state.data.segments} onShowDetail={onShowDetail} />
           ) : (

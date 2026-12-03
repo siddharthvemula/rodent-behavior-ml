@@ -419,3 +419,11 @@
 
 /* The video tab hides the Summary/Detail bar; its own display rule would otherwise win over `hidden`. */
 .view-bar[hidden] { display: none; }
+
+.export-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}

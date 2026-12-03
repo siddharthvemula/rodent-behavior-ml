@@ -21,6 +21,7 @@ ARCHITECTURE.md
 
 ## API contract (lock before writing feature code, edit this instead of redebating it elsewhere)
 - `POST /api/predict` — input: a pre-extracted keypoints JSON file (see Data schema; raw video is not supported, there is no pose-extraction step yet). Output: `{job_id, status, result}`, result is an ordered list of `{start_time, end_time, behavior_label, confidence}` once `status` is `done`.
+  A finished predict job also carries `frames: {frame_rate, classes, probabilities}` (additive; used by the CSV export): one row of smoothed class probabilities per frame on the model's 30 fps clock.
 - `POST /api/compare` — input: two keypoints JSON files (`control`, `treated` multipart fields). Output: same job envelope, result is `{control, treated, difference}` per-behavior frequency dicts.
 - `GET /api/jobs/{job_id}` — poll until `status` is `done` or `failed`.
 - Inference runs as a background job, not inline in the request (Vercel functions time out on long-running work).
