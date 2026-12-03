@@ -5,6 +5,7 @@ import { BehaviorTimeline } from '../components/BehaviorTimeline'
 import { TimelineSummary } from '../components/TimelineSummary'
 import { FilePicker } from '../components/FilePicker'
 import { Notices } from '../components/Notices'
+import { SampleHint } from '../components/SampleHint'
 import { StatusMessage } from '../components/StatusMessage'
 import { csvName, downloadCsv, framesToCsv } from '../lib/exportCsv'
 import { useHeldLoading } from '../lib/useHeldLoading'
@@ -50,6 +51,7 @@ export function TimelineView({ api = defaultApi, mode = 'detail', onShowDetail, 
 
       {!preloaded && (
       <form className="card form" onSubmit={handleSubmit}>
+        <SampleHint />
         <FilePicker
           label="Keypoints file (JSON)"
           hint="Pose keypoints of the two mice as JSON, at least 3 s long, up to about 3.5 minutes (4 MB). Raw video and CSV are not supported."

@@ -6,6 +6,7 @@ import { CompareSummary } from '../components/CompareSummary'
 import { ComparisonChart } from '../components/ComparisonChart'
 import { FilePicker } from '../components/FilePicker'
 import { Notices } from '../components/Notices'
+import { SampleHint } from '../components/SampleHint'
 import { StatusMessage } from '../components/StatusMessage'
 import { describeDurations } from '../lib/compareNotes'
 import { checkFilePair, isSameFile } from '../lib/fileChecks'
@@ -72,6 +73,7 @@ export function CompareView({ api = defaultApi, mode = 'detail', onShowDetail, p
 
       {!preloaded && (
       <form className="card form" onSubmit={handleSubmit}>
+        <SampleHint comparing />
         <div className="form__pair">
           <FilePicker label="Recording A keypoints (JSON)" onChange={selectFile(setControl)} disabled={isLoading} />
           <FilePicker label="Recording B keypoints (JSON)" onChange={selectFile(setTreated)} disabled={isLoading} />
