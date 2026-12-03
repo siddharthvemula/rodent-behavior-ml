@@ -4,3 +4,4 @@ pyarrow>=17
 h5py>=3.11
 scikit-learn==1.7.1
 joblib==1.4.2
+imageio-ffmpeg>=0.5

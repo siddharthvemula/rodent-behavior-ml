@@ -50,6 +50,19 @@ Licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We use only 
 The "Behavior groups" tab compares four groups of resident mice (naive n=8, stress n=14, social isolation n=14, mated n=14) in the **InvincibleJellyfish** lab's recordings from DANDI 000564 (Days of our Mice, DooM, EMBER-DANDI version 0.261015.2324, CC-BY-NC-SA-4.0, non-commercial). The group comparison uses that lab's own human-scored bouts directly; the CalMS21 classifier is not used in it, because its classes do not match this lab's vocabulary (it is tested separately on the one shared behavior, see the generalization check below). Only the six behaviors scored in every recording of every group are used (attack, dominancegroom, sniff, sniffgenital, dig, selfgroom); allogroom and escape are excluded because coverage is uneven.
 `python behavior_groups/download_data.py` fetches the files (annotations, pose for the frame range, and `.slp` for the provenance of bout-time corrections, never the videos), `python behavior_groups/group_metrics.py` writes `frontend/src/data/jellyfish_videos.json`, and `python behavior_groups/group_comparison.py` writes `frontend/src/data/group_comparison.json`. The design (12 metrics: time in behavior and bouts per minute for six behaviors; 3 groups vs naive; 36 planned comparisons; exact permutation tests; Holm across all 36) is fixed in code (this repo's history can't show it was set before any group comparison was run: the code and its results first appear in the same commit). Findings in the data that shape the page: frame numbers start near 4950 rather than 0, so the observation window is the tracked frame range; the archive time-shifted the bouts of 25 of 50 recordings (6 of 8 naive), so a re-run without them is not possible; most of these behaviors are rare. With these groups none of the 36 comparisons is significant after correction. Tests: `pytest behavior_groups/tests`. These are observed group differences, not validated causal effects, and "stress" is foot-shock stress per a dataset contributor.
 
+## Video demo
+Four InvincibleJellyfish test-split recordings (naive, stress, social isolation, mated) with the CalMS21-trained model's per-frame predictions and the archive's MARS keypoints drawn over the video. Predictions are computed offline; nothing is inferred during playback. Inputs are rescaled by the same factor as the headline generalization check. Only "attack" has been compared with this lab's labels.
+
+```bash
+pip install -r ml/requirements.txt -r behavior_groups/requirements.txt
+python behavior_groups/download_data.py      # pose and metadata
+# download InvincibleJellyfish/<id>.mp4 for the four IDs in export_video_demo.py into behavior_groups/data/videos/
+python behavior_groups/export_video_demo.py  # predictions -> frontend/public/video-demo/
+python behavior_groups/prepare_video_demo.py # trimmed, re-encoded videos -> the same folder
+```
+
+The media and JSON are git-ignored. The "Video demo" tab appears under `npm run dev`, or in a build with `VITE_VIDEO_DEMO_BASE_URL` set (see `behavior_groups/upload_video_demo.py`). Data: Zelikowsky/Conoscenti, DANDI 000564 (EMBER-DANDI), CC-BY-NC-SA-4.0.
+
 ## License
 Code in this repo is MIT licensed (see `LICENSE`). This does not apply to the third-party dataset referenced above, which remains under its own license (CC BY 4.0, attribution required).
 

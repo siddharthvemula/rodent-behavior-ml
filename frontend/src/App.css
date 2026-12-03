@@ -416,3 +416,6 @@
     animation: none;
   }
 }
+
+/* The video tab hides the Summary/Detail bar; its own display rule would otherwise win over `hidden`. */
+.view-bar[hidden] { display: none; }

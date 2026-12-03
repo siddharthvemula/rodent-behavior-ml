@@ -128,7 +128,7 @@ describe('Pharmacology tab', () => {
   it('is a separate tab that does not disturb the existing ones', async () => {
     render(<App mockMode />)
     const tabs = screen.getAllByRole('tab').map((t) => t.textContent)
-    expect(tabs).toEqual(['Timeline', 'Compare recordings', 'Pharmacology demo', 'Behavior groups'])
+    expect(tabs).toEqual(['Timeline', 'Compare recordings', 'Pharmacology demo', 'Behavior groups', 'Video demo'])
     await userEvent.click(screen.getByRole('tab', { name: 'Pharmacology demo' }))
     expect(await screen.findByRole('heading', { name: /each dose compared with saline/i })).toBeVisible() // Summary is the default
     await userEvent.click(screen.getByRole('button', { name: 'Detail' }))
