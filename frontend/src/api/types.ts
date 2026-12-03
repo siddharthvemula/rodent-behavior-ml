@@ -35,12 +35,22 @@ export interface JobStatus<TResult> {
   readonly durations: RecordingDurations | null
   /** Compare jobs only; null when the backend does not send them. */
   readonly intervals: CompareIntervals | null
+  /** Predict jobs only; absent when the backend does not send them. */
+  readonly frames?: FramePredictions
+}
+
+/** Per-frame class probabilities. Row i is time i / frame_rate; columns follow `classes`. */
+export interface FramePredictions {
+  readonly frame_rate: number
+  readonly classes: readonly string[]
+  readonly probabilities: readonly (readonly number[])[]
 }
 
 /** What predict()/compare() hand to the views: the result plus the backend's notes about the input. */
 export interface PredictOutcome {
   readonly segments: readonly BehaviorSegment[]
   readonly warnings: readonly string[]
+  readonly frames?: FramePredictions
 }
 
 export interface CompareOutcome {

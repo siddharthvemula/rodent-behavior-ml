@@ -45,7 +45,8 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 sys.path.insert(0, str(Path(__file__).parent))
-from ml_model.inference import _get_model, compare_with_intervals, predict_behaviors
+from ml_model.inference import _get_model, compare_with_intervals, predict_with_frames
+from ml_model.preprocess import BEHAVIOR_LABELS, FRAME_RATE
 from validation import Recording, UploadRejected, oversized_hint, validate_recording
 
 logger = logging.getLogger("rodent-api")
@@ -132,6 +133,15 @@ class CompareIntervals(BaseModel):
     difference: Dict[str, List[float]]
 
 
+class FramePredictions(BaseModel):
+    """Per-frame class probabilities behind the segments. Row i is time i / frame_rate;
+    columns follow `classes`; the predicted class of a row is its largest column."""
+
+    frame_rate: float
+    classes: List[str]
+    probabilities: List[List[float]]
+
+
 class JobStatus(BaseModel):
     job_id: str
     status: Literal["queued", "running", "done", "failed"]
@@ -140,6 +150,7 @@ class JobStatus(BaseModel):
     warnings: List[str] = []
     durations: Optional[Dict[str, float]] = None  # compare only: {"control": s, "treated": s}
     intervals: Optional[CompareIntervals] = None  # compare only (viz Phase 2)
+    frames: Optional[FramePredictions] = None  # predict only (CSV export)
 
 
 def _new_job() -> str:
@@ -150,11 +161,19 @@ def _new_job() -> str:
         "warnings": [],
         "durations": None,
         "intervals": None,
+        "probabilities": None,  # float32 array, far smaller to keep than nested lists
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     while len(jobs) > MAX_JOBS:
         jobs.popitem(last=False)
     return job_id
+
+
+def _frames(probabilities) -> Optional[FramePredictions]:
+    if probabilities is None:
+        return None
+    rows = [[round(float(p), 4) for p in row] for row in probabilities]
+    return FramePredictions(frame_rate=FRAME_RATE, classes=list(BEHAVIOR_LABELS), probabilities=rows)
 
 
 def _status(job_id: str) -> JobStatus:
@@ -166,6 +185,7 @@ def _status(job_id: str) -> JobStatus:
         warnings=job["warnings"],
         durations=job["durations"],
         intervals=job["intervals"],
+        frames=_frames(job["probabilities"]),
     )
 
 
@@ -185,6 +205,12 @@ def _run_job(job_id: str, fn, *args):
     jobs[job_id]["status"] = "done"
 
 
+def _predict_job(job_id: str, rec: Recording) -> list:
+    segments, probabilities = predict_with_frames(rec.keypoints, rec.frame_rate)
+    jobs[job_id]["probabilities"] = probabilities.astype("float32")
+    return segments
+
+
 # Plain `def` (not async): inference is CPU-bound and synchronous, so FastAPI
 # runs these in its threadpool instead of blocking the event loop.
 @api.post("/predict", response_model=JobStatus)
@@ -192,7 +218,7 @@ def predict(file: UploadFile = File(...)):
     rec = _validate(file, "file")
     job_id = _new_job()
     jobs[job_id]["warnings"] = rec.warnings
-    _run_job(job_id, predict_behaviors, rec.keypoints, rec.frame_rate)
+    _run_job(job_id, _predict_job, job_id, rec)
     return _status(job_id)
 
 

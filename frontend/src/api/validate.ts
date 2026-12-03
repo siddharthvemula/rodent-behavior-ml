@@ -3,6 +3,7 @@ import type {
   BehaviorSegment,
   CompareIntervals,
   CompareResult,
+  FramePredictions,
   Interval,
   JobState,
   JobStatus,
@@ -32,6 +33,7 @@ function isFiniteNumber(value: unknown): value is number {
 export function parseJobStatus(raw: unknown): JobStatus<unknown> {
   if (!isRecord(raw)) throw new ContractError('job status is not an object')
   const { job_id, status, result, warnings, durations, intervals } = raw
+  const frames = parseFrames(raw.frames)
   if (typeof job_id !== 'string' || job_id.length === 0) throw new ContractError('missing job_id')
   if (!JOB_STATES.includes(status as JobState)) throw new ContractError(`unknown job status "${String(status)}"`)
   return {
@@ -41,6 +43,7 @@ export function parseJobStatus(raw: unknown): JobStatus<unknown> {
     warnings: parseWarnings(warnings),
     durations: parseDurations(durations),
     intervals: parseIntervals(intervals),
+    ...(frames && { frames }),
   }
 }
 
@@ -73,6 +76,16 @@ function parseIntervals(raw: unknown): CompareIntervals | null {
   const difference = parseIntervalMap(raw.difference)
   if (!control || !treated || !difference) return null
   return { level: raw.level, control, treated, difference }
+}
+
+// Additive, only used for the CSV export: anything malformed means "nothing to export", not a failed job.
+function parseFrames(raw: unknown): FramePredictions | null {
+  if (!isRecord(raw) || !isFiniteNumber(raw.frame_rate) || raw.frame_rate <= 0) return null
+  const { classes, probabilities } = raw
+  if (!Array.isArray(classes) || !classes.length || !classes.every((c) => typeof c === 'string')) return null
+  if (!Array.isArray(probabilities) || !probabilities.length) return null
+  const valid = probabilities.every((row) => Array.isArray(row) && row.length === classes.length && row.every(isFiniteNumber))
+  return valid ? { frame_rate: raw.frame_rate, classes, probabilities } : null
 }
 
 function parseSegment(raw: unknown, index: number): BehaviorSegment {

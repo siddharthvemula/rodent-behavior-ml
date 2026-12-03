@@ -43,9 +43,17 @@ def predict_frames(keypoints: np.ndarray, frame_rate: float = FRAME_RATE) -> Tup
 
 
 def predict_behaviors(keypoints: np.ndarray, frame_rate: float = FRAME_RATE) -> List[dict]:
+    """Segments only; see predict_with_frames."""
+    return predict_with_frames(keypoints, frame_rate)[0]
+
+
+def predict_with_frames(keypoints: np.ndarray, frame_rate: float = FRAME_RATE) -> Tuple[List[dict], np.ndarray]:
     """Classify a recording into ordered {start_time, end_time, behavior_label,
     confidence} segments covering the whole recording. confidence is the mean
-    smoothed probability of the chosen label over the segment."""
+    smoothed probability of the chosen label over the segment.
+
+    Also returns the (T, n_classes) smoothed probabilities on the 30 Hz clock
+    that the segments were cut from (row i is time i / 30)."""
     labels, probs = predict_frames(keypoints, frame_rate)
     duration = len(keypoints) / frame_rate
 
@@ -68,7 +76,7 @@ def predict_behaviors(keypoints: np.ndarray, frame_rate: float = FRAME_RATE) -> 
                 "confidence": round(float(probs[a:b, label].mean()), 2),
             }
         )
-    return segments
+    return segments, probs
 
 
 def _frequencies_from_labels(labels: np.ndarray) -> Dict[str, float]:

@@ -139,7 +139,7 @@ export function createApiClient(config: ApiConfig): ApiClient {
       const form = new FormData()
       form.append('file', file)
       const job = await submit('/predict', form, predictMock)
-      return { segments: parseSegments(job.result), warnings: job.warnings }
+      return { segments: parseSegments(job.result), warnings: job.warnings, ...(job.frames && { frames: job.frames }) }
     },
     async compare(control, treated) {
       const form = new FormData()

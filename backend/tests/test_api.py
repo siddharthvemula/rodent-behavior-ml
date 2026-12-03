@@ -369,7 +369,7 @@ def test_inference_failure_returns_json_500_and_marks_job_failed(monkeypatch):
     def boom(*_a, **_k):
         raise ValueError("non-finite values in features")
 
-    monkeypatch.setattr(main, "predict_behaviors", boom)
+    monkeypatch.setattr(main, "predict_with_frames", boom)
     before = set(jobs)
     resp = _post_predict(_keypoints_json(120))
     assert resp.status_code == 500
@@ -412,3 +412,22 @@ def test_compare_reports_bootstrap_intervals_and_predict_does_not():
 
     predicted = client.post("/api/predict", files={"file": ("a.json", _keypoints_json(300), "application/json")})
     assert predicted.json()["intervals"] is None
+
+
+def test_predict_returns_per_frame_probabilities_that_match_the_segments():
+    body = _post_predict(_keypoints_json(300, frame_rate=60.0)).json()
+    frames = body["frames"]
+    assert frames["frame_rate"] == 30.0                       # the model's clock, not the upload's
+    assert frames["classes"] == ["attack", "investigation", "mount", "other"]
+    rows = frames["probabilities"]
+    assert len(rows) == 150
+    assert all(abs(sum(row) - 1) < 1e-3 for row in rows)
+    for seg in body["result"]:
+        mid = int((seg["start_time"] + seg["end_time"]) / 2 * 30)
+        row = rows[min(mid, len(rows) - 1)]
+        assert frames["classes"][row.index(max(row))] == seg["behavior_label"]
+    assert client.get(f"/api/jobs/{body['job_id']}").json()["frames"] == frames
+
+
+def test_compare_has_no_per_frame_probabilities():
+    assert _compare(_keypoints_json(120, seed=1), _keypoints_json(120, seed=2)).json()["frames"] is None
