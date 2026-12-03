@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useState, type CSSProperties } from 'react'
 import { apiConfig } from './api/client'
 import { ClipAgreement } from './components/ClipAgreement'
 import { DemoGuide } from './components/DemoGuide'
@@ -17,6 +17,7 @@ import './summary.css'
 import './pharmacology.css'
 import './viz.css'
 import './demo.css'
+import './polish.css'
 
 // Loaded on demand so that, if its committed data file were ever malformed, only this tab fails
 // (caught by its ErrorBoundary) instead of the import error taking down the whole app.
@@ -81,7 +82,7 @@ function App({ mockMode = apiConfig.useMock }: AppProps) {
           </span>
           <div>
             <h1>Rodent Behavior Analysis</h1>
-            <p className="muted">Automatic behavior analysis from pose tracking</p>
+            <p>Automatic behavior analysis from pose tracking</p>
           </div>
         </div>
         <div className="app__actions">
@@ -90,6 +91,18 @@ function App({ mockMode = apiConfig.useMock }: AppProps) {
               Guided demo
             </button>
           )}
+        </div>
+        <div className="app__pitch">
+          <p className="app__headline">
+            See what mice are doing. <span>No stopwatch needed.</span>
+          </p>
+          <p className="app__lede">A model reads how two mice move and labels their behavior over time.</p>
+          <ul className="app__labels" aria-label="Behaviors the model labels">
+            <li style={{ '--dot': 'var(--beh-attack)' } as CSSProperties}>Attack</li>
+            <li style={{ '--dot': 'var(--beh-investigation)' } as CSSProperties}>Investigation</li>
+            <li style={{ '--dot': 'var(--beh-mount)' } as CSSProperties}>Mounting</li>
+            <li style={{ '--dot': 'var(--beh-other)' } as CSSProperties}>Other</li>
+          </ul>
         </div>
       </header>
 

@@ -1,10 +1,11 @@
 :root {
-  --bg: #f7f8fa;
+  --bg: #f5f5fd;
   --surface: #ffffff;
-  --border: #e2e5ea;
-  --text: #1c2430;
-  --text-muted: #5b6573;
-  --accent: #2563eb;
+  --border: #e1e0f0;
+  --text: #14132b;
+  --text-muted: #514f70;
+  --accent: #5b3df5;
+  --accent-2: #c026a8;
   --accent-text: #ffffff;
   --control: #64748b;
   --treated: #2563eb;
@@ -12,9 +13,9 @@
   --error-text: #991b1b;
   --warn-bg: #fffbeb;
   --warn-text: #92400e;
-  --radius: 10px;
-  --radius-lg: 16px;
-  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 16px rgba(16, 24, 40, 0.05);
+  --radius: 12px;
+  --radius-lg: 20px;
+  --shadow-card: 0 1px 2px rgba(30, 20, 90, 0.05), 0 10px 30px rgba(30, 20, 90, 0.08);
 
   /* One color per behavior, used identically in the Summary and Detail views.
      Picked from the dataviz palette and run through its validator
@@ -41,13 +42,14 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #0f141b;
-    --surface: #171e27;
-    --border: #2a3441;
-    --text: #e6eaf0;
-    --text-muted: #9aa5b4;
-    --accent: #60a5fa;
-    --accent-text: #0b1220;
+    --bg: #0c0b17;
+    --surface: #171529;
+    --border: #2e2b4a;
+    --text: #edecfa;
+    --text-muted: #a9a6c6;
+    --accent: #a493ff;
+    --accent-2: #f08ad8;
+    --accent-text: #0e0b22;
     --control: #94a3b8;
     --treated: #60a5fa;
         --error-bg: #2a1215;
@@ -77,7 +79,8 @@ body {
   margin: 0;
   min-width: 320px;
   background:
-    radial-gradient(1100px 420px at 50% -180px, color-mix(in srgb, var(--accent) 9%, transparent), transparent),
+    radial-gradient(900px 520px at 0% -120px, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    radial-gradient(900px 520px at 100% -60px, color-mix(in srgb, var(--accent-2) 12%, transparent), transparent 70%),
     var(--bg);
   color: var(--text);
 }
