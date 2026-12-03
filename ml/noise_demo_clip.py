@@ -91,7 +91,8 @@ def panel(frame, keypoints, title, behavior, score):
     draw = ImageDraw.Draw(out)
     draw.text((12, HEADER_H // 2), title, font=font(21), fill="#ffffff", anchor="lm")
     color = BEHAVIOR_COLORS[behavior]
-    text = f"{behavior}  {score:.2f}"
+    # as the site shows it: the score at the demo files' 2 decimals, as a whole percentage
+    text = f"{behavior}  model score {round(round(float(score), 2) * 100)}%"
     width = draw.textlength(text, font=font(21))
     draw.rounded_rectangle([PANEL_W - width - 32, 6, PANEL_W - 8, HEADER_H - 6], radius=6, fill=color)
     draw.text((PANEL_W - 20, HEADER_H // 2), text, font=font(21), fill="#000000", anchor="rm")
