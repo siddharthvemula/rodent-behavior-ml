@@ -1,0 +1,695 @@
+{
+ "dataset": "CalMS21 Task 1",
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "smoothing_window": 31,
+ "seed0_reproduces_metrics_json": true,
+ "all_features": {
+  "attack": {
+   "mean": 0.8251592687684606,
+   "seed_std": 0.0025999451855631853,
+   "by_seed": [
+    0.8241815476190476,
+    0.8231899265477439,
+    0.8281063321385902
+   ]
+  },
+  "investigation": {
+   "mean": 0.8487738876375888,
+   "seed_std": 0.00027934085530782125,
+   "by_seed": [
+    0.8488059750384905,
+    0.849035799171792,
+    0.8484798887024837
+   ]
+  },
+  "mount": {
+   "mean": 0.9236004831596641,
+   "seed_std": 0.001598793162908139,
+   "by_seed": [
+    0.924054825633665,
+    0.9249229309935973,
+    0.9218236928517303
+   ]
+  },
+  "other": {
+   "mean": 0.9523300738842219,
+   "seed_std": 0.0006577415875372268,
+   "by_seed": [
+    0.9520660626954222,
+    0.9530788027270221,
+    0.9518453562302215
+   ]
+  },
+  "mean_f1_excluding_other": {
+   "mean": 0.8658445465219046,
+   "seed_std": 0.00025357830907493336,
+   "by_seed": [
+    0.8656807827637344,
+    0.8657162189043778,
+    0.8661366378976014
+   ]
+  }
+ },
+ "features": [
+  {
+   "name": "res_centre_accel_mean45",
+   "n_removed": 1,
+   "f1_drop": {
+    "attack": -0.00325,
+    "investigation": -0.00091,
+    "mount": -0.00041,
+    "other": 0.00034,
+    "mean_f1_excluding_other": -0.00153
+   },
+   "f1_drop_by_seed": {
+    "attack": [
+     -0.00121,
+     -0.00664,
+     -0.00189
+    ],
+    "investigation": [
+     0.00068,
+     -0.00084,
+     -0.00258
+    ],
+    "mount": [
+     0.00042,
+     0.00146,
+     -0.00312
+    ],
+    "other": [
+     8e-05,
+     0.0013,
+     -0.00037
+    ],
+    "mean_f1_excluding_other": [
+     -4e-05,
+     -0.00201,
+     -0.00253
+    ]
+   },
+   "permutation": {
+    "drop": 0.02581,
+    "attack_f1_drop": 0.07176
+   }
+  },
+  {
+   "name": "d_resnose_min_int_mean15",
+   "n_removed": 1,
+   "f1_drop": {
+    "attack": 0.00062,
+    "investigation": -0.00084,
+    "mount": 0.0,
+    "other": 7e-05,
+    "mean_f1_excluding_other": -7e-05
+   },
+   "f1_drop_by_seed": {
+    "attack": [
+     0.00464,
+     -0.00254,
+     -0.00024
+    ],
+    "investigation": [
+     -0.00083,
+     0.00037,
+     -0.00207
+    ],
+    "mount": [
+     0.00085,
+     0.0015,
+     -0.00235
+    ],
+    "other": [
+     -0.00029,
+     0.00082,
+     -0.00034
+    ],
+    "mean_f1_excluding_other": [
+     0.00155,
+     -0.00022,
+     -0.00155
+    ]
+   },
+   "permutation": {
+    "drop": 0.02208,
+    "attack_f1_drop": -0.00262
+   }
+  },
+  {
+   "name": "d_resnose_min_int_mean45",
+   "n_removed": 1,
+   "f1_drop": {
+    "attack": -0.00118,
+    "investigation": -0.00023,
+    "mount": -0.00026,
+    "other": 0.00055,
+    "mean_f1_excluding_other": -0.00055
+   },
+   "f1_drop_by_seed": {
+    "attack": [
+     0.00218,
+     -0.0041,
+     -0.00161
+    ],
+    "investigation": [
+     -0.00058,
+     0.00183,
+     -0.00193
+    ],
+    "mount": [
+     -0.00036,
+     0.00173,
+     -0.00214
+    ],
+    "other": [
+     0.00015,
+     0.00163,
+     -0.00012
+    ],
+    "mean_f1_excluding_other": [
+     0.00042,
+     -0.00018,
+     -0.0019
+    ]
+   },
+   "permutation": {
+    "drop": 0.01579,
+    "attack_f1_drop": -0.00157
+   }
+  },
+  {
+   "name": "res_nose_speed_std91",
+   "n_removed": 1,
+   "f1_drop": {
+    "attack": -0.00389,
+    "investigation": -0.00112,
+    "mount": -0.00011,
+    "other": 0.00042,
+    "mean_f1_excluding_other": -0.0017
+   },
+   "f1_drop_by_seed": {
+    "attack": [
+     -0.00151,
+     -0.00778,
+     -0.00237
+    ],
+    "investigation": [
+     -0.00155,
+     0.00017,
+     -0.00198
+    ],
+    "mount": [
+     0.00055,
+     0.00142,
+     -0.0023
+    ],
+    "other": [
+     0.0002,
+     0.00102,
+     3e-05
+    ],
+    "mean_f1_excluding_other": [
+     -0.00084,
+     -0.00206,
+     -0.00222
+    ]
+   },
+   "permutation": {
+    "drop": 0.01074,
+    "attack_f1_drop": 0.02805
+   }
+  },
+  {
+   "name": "d_min_any_rate_mean5",
+   "n_removed": 1,
+   "f1_drop": {
+    "attack": -0.00065,
+    "investigation": -0.0007,
+    "mount": 0.00041,
+    "other": -0.00036,
+    "mean_f1_excluding_other": -0.00031
+   },
+   "f1_drop_by_seed": {
+    "attack": [
+     -0.00102,
+     -0.00197,
+     0.00103
+    ],
+    "investigation": [
+     0.00049,
+     -0.00025,
+     -0.00234
+    ],
+    "mount": [
+     0.00227,
+     0.00106,
+     -0.00209
+    ],
+    "other": [
+     -0.00042,
+     0.00029,
+     -0.00096
+    ],
+    "mean_f1_excluding_other": [
+     0.00058,
+     -0.00039,
+     -0.00113
+    ]
+   },
+   "permutation": {
+    "drop": 0.00672,
+    "attack_f1_drop": 0.00067
+   }
+  },
+  {
+   "name": "int_in_res_lat_mean45",
+   "n_removed": 1,
+   "f1_drop": {
+    "attack": -0.00053,
+    "investigation": -0.00095,
+    "mount": -0.00052,
+    "other": 2e-05,
+    "mean_f1_excluding_other": -0.00066
+   },
+   "f1_drop_by_seed": {
+    "attack": [
+     0.00102,
+     -0.00328,
+     0.00068
+    ],
+    "investigation": [
+     -0.00144,
+     -0.00048,
+     -0.00093
+    ],
+    "mount": [
+     -0.0008,
+     -0.00028,
+     -0.00046
+    ],
+    "other": [
+     -0.00013,
+     0.00049,
+     -0.00028
+    ],
+    "mean_f1_excluding_other": [
+     -0.0004,
+     -0.00135,
+     -0.00024
+    ]
+   },
+   "permutation": {
+    "drop": 0.00645,
+    "attack_f1_drop": -0.00189
+   }
+  },
+  {
+   "name": "int_centre_speed_past30",
+   "n_removed": 1,
+   "f1_drop": {
+    "attack": 0.00213,
+    "investigation": -0.00126,
+    "mount": -4e-05,
+    "other": -0.00028,
+    "mean_f1_excluding_other": 0.00027
+   },
+   "f1_drop_by_seed": {
+    "attack": [
+     0.00103,
+     0.00038,
+     0.00497
+    ],
+    "investigation": [
+     -0.00156,
+     4e-05,
+     -0.00228
+    ],
+    "mount": [
+     -0.00016,
+     0.00215,
+     -0.00212
+    ],
+    "other": [
+     -0.00053,
+     0.00037,
+     -0.00069
+    ],
+    "mean_f1_excluding_other": [
+     -0.00023,
+     0.00086,
+     0.00019
+    ]
+   },
+   "permutation": {
+    "drop": 0.00597,
+    "attack_f1_drop": 0.01451
+   }
+  },
+  {
+   "name": "d_centre_centre_std91",
+   "n_removed": 1,
+   "f1_drop": {
+    "attack": -0.00052,
+    "investigation": -0.00085,
+    "mount": -0.00011,
+    "other": 0.00036,
+    "mean_f1_excluding_other": -0.00049
+   },
+   "f1_drop_by_seed": {
+    "attack": [
+     0.00055,
+     -0.00227,
+     0.00017
+    ],
+    "investigation": [
+     -0.00045,
+     -0.00017,
+     -0.00192
+    ],
+    "mount": [
+     -0.00091,
+     0.0017,
+     -0.00112
+    ],
+    "other": [
+     0.00047,
+     0.00113,
+     -0.00051
+    ],
+    "mean_f1_excluding_other": [
+     -0.00027,
+     -0.00025,
+     -0.00096
+    ]
+   },
+   "permutation": {
+    "drop": 0.00515,
+    "attack_f1_drop": 0.01448
+   }
+  },
+  {
+   "name": "int_head_len_mean45",
+   "n_removed": 1,
+   "f1_drop": {
+    "attack": -0.00099,
+    "investigation": -0.00239,
+    "mount": 0.00014,
+    "other": 4e-05,
+    "mean_f1_excluding_other": -0.00108
+   },
+   "f1_drop_by_seed": {
+    "attack": [
+     0.00178,
+     -0.00353,
+     -0.00121
+    ],
+    "investigation": [
+     -0.00232,
+     -0.00197,
+     -0.00288
+    ],
+    "mount": [
+     0.0016,
+     0.00046,
+     -0.00164
+    ],
+    "other": [
+     5e-05,
+     0.00046,
+     -0.00038
+    ],
+    "mean_f1_excluding_other": [
+     0.00036,
+     -0.00168,
+     -0.00191
+    ]
+   },
+   "permutation": {
+    "drop": 0.00427,
+    "attack_f1_drop": 0.01091
+   }
+  },
+  {
+   "name": "d_resnose_intcentre_std91",
+   "n_removed": 1,
+   "f1_drop": {
+    "attack": -0.00076,
+    "investigation": 5e-05,
+    "mount": 0.00084,
+    "other": 0.00037,
+    "mean_f1_excluding_other": 5e-05
+   },
+   "f1_drop_by_seed": {
+    "attack": [
+     0.00086,
+     -0.00505,
+     0.00192
+    ],
+    "investigation": [
+     0.00133,
+     0.00108,
+     -0.00226
+    ],
+    "mount": [
+     0.00165,
+     0.0031,
+     -0.00223
+    ],
+    "other": [
+     0.00086,
+     0.00148,
+     -0.00123
+    ],
+    "mean_f1_excluding_other": [
+     0.00128,
+     -0.00029,
+     -0.00085
+    ]
+   },
+   "permutation": {
+    "drop": 0.00407,
+    "attack_f1_drop": 0.01159
+   }
+  }
+ ],
+ "quantities": [
+  {
+   "name": "d_centre_centre",
+   "n_removed": 12,
+   "f1_drop": {
+    "attack": -0.00271,
+    "investigation": -0.00138,
+    "mount": -0.00132,
+    "other": 8e-05,
+    "mean_f1_excluding_other": -0.00181
+   },
+   "f1_drop_by_seed": {
+    "attack": [
+     -0.00367,
+     -0.00024,
+     -0.00422
+    ],
+    "investigation": [
+     -0.00054,
+     0.0007,
+     -0.00432
+    ],
+    "mount": [
+     -0.00163,
+     0.00144,
+     -0.00378
+    ],
+    "other": [
+     -0.00014,
+     0.00119,
+     -0.00079
+    ],
+    "mean_f1_excluding_other": [
+     -0.00195,
+     0.00063,
+     -0.00411
+    ]
+   },
+   "permutation": {
+    "drop": 0.0609,
+    "attack_f1_drop": 0.00836
+   }
+  },
+  {
+   "name": "res_centre_accel",
+   "n_removed": 7,
+   "f1_drop": {
+    "attack": -0.00047,
+    "investigation": -0.00054,
+    "mount": 0.00067,
+    "other": 5e-05,
+    "mean_f1_excluding_other": -0.00011
+   },
+   "f1_drop_by_seed": {
+    "attack": [
+     0.00295,
+     -0.00445,
+     9e-05
+    ],
+    "investigation": [
+     -0.00189,
+     0.00042,
+     -0.00014
+    ],
+    "mount": [
+     -0.0002,
+     0.00203,
+     0.00017
+    ],
+    "other": [
+     -0.00065,
+     0.00083,
+     -4e-05
+    ],
+    "mean_f1_excluding_other": [
+     0.00029,
+     -0.00067,
+     4e-05
+    ]
+   },
+   "permutation": {
+    "drop": 0.04373,
+    "attack_f1_drop": 0.11984
+   }
+  },
+  {
+   "name": "d_resnose_min_int",
+   "n_removed": 7,
+   "f1_drop": {
+    "attack": -0.00049,
+    "investigation": 0.00024,
+    "mount": 0.00045,
+    "other": 0.0005,
+    "mean_f1_excluding_other": 7e-05
+   },
+   "f1_drop_by_seed": {
+    "attack": [
+     -0.00492,
+     0.00151,
+     0.00195
+    ],
+    "investigation": [
+     6e-05,
+     6e-05,
+     0.00061
+    ],
+    "mount": [
+     0.00179,
+     0.0009,
+     -0.00136
+    ],
+    "other": [
+     -7e-05,
+     0.0006,
+     0.00098
+    ],
+    "mean_f1_excluding_other": [
+     -0.00102,
+     0.00082,
+     0.0004
+    ]
+   },
+   "permutation": {
+    "drop": 0.04122,
+    "attack_f1_drop": -0.00684
+   }
+  },
+  {
+   "name": "res_nose_speed",
+   "n_removed": 12,
+   "f1_drop": {
+    "attack": -0.0043,
+    "investigation": -0.00179,
+    "mount": -0.00067,
+    "other": 0.00016,
+    "mean_f1_excluding_other": -0.00225
+   },
+   "f1_drop_by_seed": {
+    "attack": [
+     -0.00459,
+     -0.00707,
+     -0.00125
+    ],
+    "investigation": [
+     -0.00239,
+     -0.00016,
+     -0.00283
+    ],
+    "mount": [
+     -0.0013,
+     0.0008,
+     -0.00151
+    ],
+    "other": [
+     -0.00021,
+     0.00123,
+     -0.00055
+    ],
+    "mean_f1_excluding_other": [
+     -0.00276,
+     -0.00214,
+     -0.00186
+    ]
+   },
+   "permutation": {
+    "drop": 0.03127,
+    "attack_f1_drop": 0.08564
+   }
+  },
+  {
+   "name": "int_centre_speed",
+   "n_removed": 12,
+   "f1_drop": {
+    "attack": -0.00206,
+    "investigation": -0.00072,
+    "mount": -0.00116,
+    "other": -0.00049,
+    "mean_f1_excluding_other": -0.00131
+   },
+   "f1_drop_by_seed": {
+    "attack": [
+     -0.00243,
+     -0.00465,
+     0.00091
+    ],
+    "investigation": [
+     -0.00223,
+     0.00084,
+     -0.00076
+    ],
+    "mount": [
+     -0.00049,
+     0.00049,
+     -0.00347
+    ],
+    "other": [
+     -0.00114,
+     0.00067,
+     -0.00101
+    ],
+    "mean_f1_excluding_other": [
+     -0.00172,
+     -0.00111,
+     -0.00111
+    ]
+   },
+   "permutation": {
+    "drop": 0.02578,
+    "attack_f1_drop": 0.07267
+   }
+  }
+ ],
+ "versions": {
+  "scikit-learn": "1.7.1",
+  "numpy": "2.2.6"
+ }
+}
