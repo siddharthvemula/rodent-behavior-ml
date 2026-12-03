@@ -76,22 +76,12 @@ function App({ mockMode = apiConfig.useMock }: AppProps) {
       <header className="app__header">
         <div className="app__brand">
           <span className="app__logo" aria-hidden="true">
-            {/* mouse face: round ears with pink insides, tapered head, eyes and nose */}
-            <svg width="32" height="32" viewBox="0 0 24 24">
-              <g fill="#fff">
-                <circle cx="6" cy="7.5" r="5" />
-                <circle cx="18" cy="7.5" r="5" />
-                <path d="M12 7.5c4 0 6.5 2.8 6 6-.5 3.500-4 8-6 8s-5.500-4.500-6-8c-.5-3.200 2-6 6-6z" />
-              </g>
-              <g fill="#ff8fd6">
-                <circle cx="5.2" cy="6.8" r="2.4" />
-                <circle cx="18.8" cy="6.8" r="2.4" />
-                <circle cx="12" cy="19.8" r="1.5" />
-              </g>
-              <g fill="#2a1570">
-                <circle cx="9.5" cy="13.5" r="1.2" />
-                <circle cx="14.5" cy="13.5" r="1.2" />
-              </g>
+            {/* mouse in profile, facing left: body with pointed ear, curved tail, legs, eye */}
+            <svg width="36" height="27" viewBox="0 0 32 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M2.5 17C4 13.5 6.5 11.5 9.5 11L11 5.5l3.5 5.3C20 9.5 25 13 25 18H14c-4 1-9 .5-11.5-1z" />
+              <path d="M25 18c5 .5 6.5-4.500 3.500-7s-4-3-2-6" />
+              <path d="M11.5 18.7 10.5 21.5h-2M21 18l1.5 3.500H20" />
+              <path d="M7.3 14.7h.01" />
             </svg>
           </span>
           <div>
