@@ -403,20 +403,20 @@
 
 .key__swatch {
   display: inline-block;
-  width: 22px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   margin-right: 7px;
-  border-radius: 0 4px 4px 0;
-  vertical-align: 0;
+  border-radius: 50%;
+  vertical-align: -1px;
 }
 
-/* control = a light tint of each behavior's color, treated = the full color */
+/* the same tokens as the chart's dots (.change__dot--*), so legend and chart cannot drift apart */
 .key__swatch--control {
-  background: color-mix(in srgb, var(--text-muted) 32%, var(--surface));
+  background: var(--control);
 }
 
 .key__swatch--treated {
-  background: var(--text-muted);
+  background: var(--treated);
 }
 
 .pairs {
