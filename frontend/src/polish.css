@@ -1,0 +1,172 @@
+/* Visual polish layer: look and motion only. Loaded after the other stylesheets; the layout fixes in
+   those files are left alone. Reduced motion is handled globally at the end of summary.css. */
+
+:root {
+  --grad: linear-gradient(120deg, var(--accent), var(--accent-2));
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---------- typography ---------- */
+h1, h2, h3 { letter-spacing: -0.022em; text-wrap: balance; }
+.view__header { gap: 6px; margin-top: 4px; }
+.view__header h2 { font-size: clamp(1.5rem, 3vw, 1.9rem); font-weight: 800; }
+.view__header p { max-width: 68ch; font-size: 1.02rem; }
+.chart-card__header h3 { font-size: 1.25rem; font-weight: 750; }
+.tile__value { font-weight: 800; }
+
+/* ---------- masthead: the first thing people see (dark in both themes) ---------- */
+.app__header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 28px 16px;
+  padding: 24px 32px 32px;
+  margin-bottom: 22px;
+  border-radius: 28px;
+  color: #fff;
+  background:
+    radial-gradient(520px 300px at 92% 8%, rgba(236, 72, 190, 0.55), transparent 70%),
+    radial-gradient(600px 340px at 62% 120%, rgba(56, 130, 246, 0.45), transparent 70%),
+    linear-gradient(135deg, #1b1240 0%, #34198a 55%, #4a1d78 100%);
+  box-shadow: 0 24px 50px -24px rgba(52, 25, 138, 0.65);
+  animation: rise 0.7s var(--ease) backwards;
+}
+
+/* faint dot grid, like tracked keypoints */
+.app__header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1.5px) 0 0 / 22px 22px;
+  -webkit-mask-image: linear-gradient(105deg, transparent 40%, #000);
+  mask-image: linear-gradient(105deg, transparent 40%, #000);
+}
+
+.app__brand { min-width: 0; }
+.app__brand p { color: rgba(255, 255, 255, 0.76); }
+.app__header h1 { font-size: 1.15rem; font-weight: 750; }
+.app__logo { background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
+.app__actions { align-self: center; }
+
+.app__header .button {
+  background: #fff;
+  color: #2a1570;
+  border-radius: 999px;
+  padding: 11px 22px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+}
+.app__header .button:focus-visible { outline-color: #fff; }
+
+.app__pitch { grid-column: 1 / -1; display: grid; gap: 12px; }
+.app__pitch p { margin: 0; }
+.app__headline {
+  font-size: clamp(2rem, 5.4vw, 3.4rem);
+  font-weight: 850;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.app__headline span { color: #ffb3e6; }
+.app__lede { max-width: 56ch; font-size: 1.08rem; color: rgba(255, 255, 255, 0.84); }
+.app__labels { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; }
+.app__labels li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+.app__labels li::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--dot); }
+
+/* the guided demo needs the room: brand row only */
+.app--demo .app__header { padding-block: 14px; gap: 0; }
+.app--demo .app__pitch { display: none; }
+
+@media (max-width: 560px) {
+  .app__header { grid-template-columns: minmax(0, 1fr); padding: 20px 18px 24px; gap: 20px; border-radius: 22px; }
+  .app__actions { grid-row: 3; justify-self: start; }
+  .app__actions:empty { display: none; }
+}
+
+/* ---------- tabs and toggle ---------- */
+.tabs {
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  margin-bottom: 16px;
+}
+.tabs__tab {
+  flex: 1 1 auto;
+  border: none;
+  border-radius: 13px;
+  font-weight: 650;
+  transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.25s ease, transform 0.12s ease;
+}
+.tabs__tab:hover { color: var(--text); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.tabs__tab:active { transform: scale(0.97); }
+.tabs__tab[aria-selected='true'] {
+  color: var(--accent-text);
+  background: var(--grad);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.view-toggle__pill { box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 28%, transparent), 0 0 0 1px color-mix(in srgb, var(--accent) 35%, var(--border)); }
+.view-toggle__option[aria-pressed='true'] { color: var(--accent); }
+.view-toggle__option:active { transform: scale(0.97); }
+
+/* tab switch: the panel fades and slides in (not during the demo, which measures positions) */
+.app:not(.app--demo) main > [role='tabpanel']:not([hidden]) { animation: fade-slide 0.35s var(--ease) backwards; }
+
+/* ---------- buttons ---------- */
+.button { border-radius: 12px; padding: 11px 22px; font-weight: 700; }
+.app main .button:not([aria-pressed='false']) { background: var(--grad); }
+.button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 22px color-mix(in srgb, var(--accent) 34%, transparent); }
+.button:active:not(:disabled) { transform: translateY(0) scale(0.97); box-shadow: none; }
+.app main .button:disabled { opacity: 0.45; }
+.file-picker input::file-selector-button {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  color: var(--accent);
+  border-radius: 10px;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+.file-picker input::file-selector-button:hover { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
+.file-picker input::file-selector-button:active { transform: scale(0.97); }
+
+/* ---------- surfaces and results ---------- */
+.card { padding: 24px; }
+.result { animation: fade-slide 0.45s var(--ease) backwards; }
+@media (min-width: 561px) {
+  .data-table thead th { font-size: 0.76rem; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; }
+}
+.data-table tbody tr { transition: background-color 0.15s ease; }
+.data-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.bar, .timeline { border-radius: 999px; }
+.timeline { border-radius: 10px; }
+.pair:hover { transform: translateX(2px); }
+.pair { transition: background 0.2s ease, opacity 0.25s ease, transform 0.2s var(--ease); }
+.delta { background: color-mix(in srgb, var(--accent) 11%, var(--surface)); }
+
+/* ---------- disclosures: same words, same visibility, deliberately styled ---------- */
+.banner--demo, .notices {
+  border: 1px solid color-mix(in srgb, var(--warn-text) 28%, transparent);
+  border-left: 5px solid var(--warn-text);
+}
+.banner--real { border-left-width: 5px; border-left-style: solid; }
+
+/* ---------- phones: shorter masthead, even tab grid ---------- */
+@media (max-width: 560px) {
+  .app__labels { display: none; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; }
+  .tabs__tab { padding: 9px 8px; }
+  .tabs__tab:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
