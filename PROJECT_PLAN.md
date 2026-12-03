@@ -9,7 +9,7 @@ Deadline: Dec 9, 2026. 4-person team.
 - Stretch goal (only after the core works end to end): shift/anomaly detection against a learned baseline.
 - Product: both a per-video behavior timeline and a two-recording comparison view.
 
-## Team roles (4 people)
+## Team roles
 - Data/ML: krishtotala105
 - Frontend (React): mehulvar
 - Backend (FastAPI + model serving) + Deployment/DevOps + integration + PM: Sid
@@ -22,8 +22,8 @@ Deadline: Dec 9, 2026. 4-person team.
 | Nov 21-23 | Model training, backend skeleton, frontend shell, Vercel staging live |
 | Nov 24-25 | Integrate model into backend, connect real frontend |
 | Nov 26 | Bug bash, comparison view |
-| Nov 27 | Feature freeze, polish, writeup, demo video |
-| Nov 28 | Final deploy, submit |
+| Dec 7 | Feature freeze, polish, writeup, demo video |
+| Dec 9 | Final deploy, submit |
 
 ## Rules for every Claude Code session
 1. Read this file and ARCHITECTURE.md before writing code.
