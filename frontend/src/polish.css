@@ -48,7 +48,7 @@ h1, h2, h3 { letter-spacing: -0.022em; text-wrap: balance; }
 .app__brand { min-width: 0; }
 .app__brand p { color: rgba(255, 255, 255, 0.76); }
 .app__header h1 { font-size: 1.15rem; font-weight: 750; }
-.app__logo { background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
+.app__logo { background: none; box-shadow: none; border-radius: 0; width: 56px; height: 56px; flex: none; }
 .app__actions { align-self: center; }
 
 .app__header .button {

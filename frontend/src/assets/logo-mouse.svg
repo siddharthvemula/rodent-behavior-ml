@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="0.5" y="0.5" width="63" height="63" rx="13" fill="#fbf9f6" stroke="#d9d3e3"/>
+  <g transform="translate(-0.5 -2.5)" fill="none" stroke="#2b2540" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- back, head and pointed snout, then chest -->
+    <path d="M18 41C15 29 22 18 33 18C37 18 40 19 43 22C50 22 55 28 60 35C58 39 52 40 46 39C45 41 44 42 42 43"/>
+    <!-- belly -->
+    <path d="M26 43C30 44.500 34 44.500 37 43.500"/>
+    <!-- ear -->
+    <circle cx="41" cy="19" r="6.500" fill="#fbf9f6"/>
+    <!-- hind leg and toes -->
+    <path d="M18 41C18 45 20 48 22 51H28M26 43C27 46 25 48 22 48"/>
+    <!-- front legs and toes -->
+    <path d="M37 43.500V51H41.500M43 42L46 51H50.500"/>
+    <!-- tail -->
+    <path d="M18 40C10 38 4 42 5 48C6 55 16 58 30 56"/>
+  </g>
+  <ellipse cx="48.5" cy="27.5" rx="1.700" ry="2.200" fill="#2b2540"/>
+</svg>
