@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600" font-family="Helvetica, Arial, sans-serif">
+<rect width="900" height="600" fill="#fcfcfb"/>
+<text x="30.0" y="42.0" font-size="24" fill="#0b0b0b" text-anchor="start" font-weight="bold">F1 by behavior as keypoint noise increases</text>
+<text x="30.0" y="68.0" font-size="14" fill="#52514e" text-anchor="start" font-weight="normal">Deployed model, CalMS21 Task 1 test set (19 recordings). Synthetic Gaussian noise, mean of 3 draws.</text>
+<text x="30.0" y="100.0" font-size="14" fill="#52514e" text-anchor="start" font-weight="normal">F1</text>
+<rect x="151.2" y="120" width="278.8" height="350" fill="#f0efeb"/>
+<text x="290.6" y="112.0" font-size="12" fill="#52514e" text-anchor="middle" font-weight="normal">requested levels</text>
+<line x1="80.0" y1="470.0" x2="730.0" y2="470.0" stroke="#e4e3df"/>
+<text x="70.0" y="475.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="normal">0.0</text>
+<line x1="80.0" y1="400.0" x2="730.0" y2="400.0" stroke="#e4e3df"/>
+<text x="70.0" y="405.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="normal">0.2</text>
+<line x1="80.0" y1="330.0" x2="730.0" y2="330.0" stroke="#e4e3df"/>
+<text x="70.0" y="335.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="normal">0.4</text>
+<line x1="80.0" y1="260.0" x2="730.0" y2="260.0" stroke="#e4e3df"/>
+<text x="70.0" y="265.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="normal">0.6</text>
+<line x1="80.0" y1="190.0" x2="730.0" y2="190.0" stroke="#e4e3df"/>
+<text x="70.0" y="195.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="normal">0.8</text>
+<line x1="80.0" y1="120.0" x2="730.0" y2="120.0" stroke="#e4e3df"/>
+<text x="70.0" y="125.0" font-size="13" fill="#52514e" text-anchor="end" font-weight="normal">1.0</text>
+<text x="100.0" y="492.0" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="normal">0%</text>
+<text x="100.0" y="510.0" font-size="12" fill="#52514e" text-anchor="middle" font-weight="normal">0 px</text>
+<text x="176.2" y="492.0" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="normal">5%</text>
+<text x="176.2" y="510.0" font-size="12" fill="#52514e" text-anchor="middle" font-weight="normal">0.17 px</text>
+<text x="252.5" y="492.0" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="normal">10%</text>
+<text x="252.5" y="510.0" font-size="12" fill="#52514e" text-anchor="middle" font-weight="normal">0.34 px</text>
+<text x="328.8" y="492.0" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="normal">20%</text>
+<text x="328.8" y="510.0" font-size="12" fill="#52514e" text-anchor="middle" font-weight="normal">0.68 px</text>
+<text x="405.0" y="492.0" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="normal">30%</text>
+<text x="405.0" y="510.0" font-size="12" fill="#52514e" text-anchor="middle" font-weight="normal">1 px</text>
+<text x="481.2" y="492.0" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="normal">50%</text>
+<text x="481.2" y="510.0" font-size="12" fill="#52514e" text-anchor="middle" font-weight="normal">1.7 px</text>
+<text x="557.5" y="492.0" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="normal">100%</text>
+<text x="557.5" y="510.0" font-size="12" fill="#52514e" text-anchor="middle" font-weight="normal">3.4 px</text>
+<text x="633.8" y="492.0" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="normal">200%</text>
+<text x="633.8" y="510.0" font-size="12" fill="#52514e" text-anchor="middle" font-weight="normal">6.8 px</text>
+<text x="710.0" y="492.0" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="normal">400%</text>
+<text x="710.0" y="510.0" font-size="12" fill="#52514e" text-anchor="middle" font-weight="normal">14 px</text>
+<text x="405.0" y="536.0" font-size="13" fill="#52514e" text-anchor="middle" font-weight="normal">Noise SD, as % of median per-frame keypoint movement (3.4 px). Steps are not to scale.</text>
+<polyline points="100.0,181.5 176.2,181.7 252.5,181.9 328.8,182.1 405.0,182.3 481.2,182.7 557.5,183.6 633.8,217.0 710.0,365.9" fill="none" stroke="#257de0" stroke-width="2"/>
+<circle cx="100.0" cy="181.5" r="4" fill="#257de0" stroke="#fcfcfb" stroke-width="2"><title>attack: 0.824</title></circle>
+<circle cx="176.2" cy="181.7" r="4" fill="#257de0" stroke="#fcfcfb" stroke-width="2"><title>attack: 0.824</title></circle>
+<circle cx="252.5" cy="181.9" r="4" fill="#257de0" stroke="#fcfcfb" stroke-width="2"><title>attack: 0.823</title></circle>
+<circle cx="328.8" cy="182.1" r="4" fill="#257de0" stroke="#fcfcfb" stroke-width="2"><title>attack: 0.822</title></circle>
+<circle cx="405.0" cy="182.3" r="4" fill="#257de0" stroke="#fcfcfb" stroke-width="2"><title>attack: 0.822</title></circle>
+<circle cx="481.2" cy="182.7" r="4" fill="#257de0" stroke="#fcfcfb" stroke-width="2"><title>attack: 0.821</title></circle>
+<circle cx="557.5" cy="183.6" r="4" fill="#257de0" stroke="#fcfcfb" stroke-width="2"><title>attack: 0.818</title></circle>
+<circle cx="633.8" cy="217.0" r="4" fill="#257de0" stroke="#fcfcfb" stroke-width="2"><title>attack: 0.723</title></circle>
+<circle cx="710.0" cy="365.9" r="4" fill="#257de0" stroke="#fcfcfb" stroke-width="2"><title>attack: 0.297</title></circle>
+<polyline points="100.0,172.9 176.2,172.9 252.5,172.8 328.8,173.1 405.0,173.2 481.2,173.3 557.5,174.3 633.8,188.7 710.0,396.1" fill="none" stroke="#f47230" stroke-width="2"/>
+<circle cx="100.0" cy="172.9" r="4" fill="#f47230" stroke="#fcfcfb" stroke-width="2"><title>investigation: 0.849</title></circle>
+<circle cx="176.2" cy="172.9" r="4" fill="#f47230" stroke="#fcfcfb" stroke-width="2"><title>investigation: 0.849</title></circle>
+<circle cx="252.5" cy="172.8" r="4" fill="#f47230" stroke="#fcfcfb" stroke-width="2"><title>investigation: 0.849</title></circle>
+<circle cx="328.8" cy="173.1" r="4" fill="#f47230" stroke="#fcfcfb" stroke-width="2"><title>investigation: 0.848</title></circle>
+<circle cx="405.0" cy="173.2" r="4" fill="#f47230" stroke="#fcfcfb" stroke-width="2"><title>investigation: 0.848</title></circle>
+<circle cx="481.2" cy="173.3" r="4" fill="#f47230" stroke="#fcfcfb" stroke-width="2"><title>investigation: 0.848</title></circle>
+<circle cx="557.5" cy="174.3" r="4" fill="#f47230" stroke="#fcfcfb" stroke-width="2"><title>investigation: 0.845</title></circle>
+<circle cx="633.8" cy="188.7" r="4" fill="#f47230" stroke="#fcfcfb" stroke-width="2"><title>investigation: 0.804</title></circle>
+<circle cx="710.0" cy="396.1" r="4" fill="#f47230" stroke="#fcfcfb" stroke-width="2"><title>investigation: 0.211</title></circle>
+<polyline points="100.0,146.6 176.2,146.7 252.5,146.8 328.8,146.7 405.0,146.8 481.2,146.8 557.5,147.2 633.8,152.0 710.0,156.0" fill="none" stroke="#00b894" stroke-width="2"/>
+<circle cx="100.0" cy="146.6" r="4" fill="#00b894" stroke="#fcfcfb" stroke-width="2"><title>mount: 0.924</title></circle>
+<circle cx="176.2" cy="146.7" r="4" fill="#00b894" stroke="#fcfcfb" stroke-width="2"><title>mount: 0.924</title></circle>
+<circle cx="252.5" cy="146.8" r="4" fill="#00b894" stroke="#fcfcfb" stroke-width="2"><title>mount: 0.924</title></circle>
+<circle cx="328.8" cy="146.7" r="4" fill="#00b894" stroke="#fcfcfb" stroke-width="2"><title>mount: 0.924</title></circle>
+<circle cx="405.0" cy="146.8" r="4" fill="#00b894" stroke="#fcfcfb" stroke-width="2"><title>mount: 0.924</title></circle>
+<circle cx="481.2" cy="146.8" r="4" fill="#00b894" stroke="#fcfcfb" stroke-width="2"><title>mount: 0.923</title></circle>
+<circle cx="557.5" cy="147.2" r="4" fill="#00b894" stroke="#fcfcfb" stroke-width="2"><title>mount: 0.922</title></circle>
+<circle cx="633.8" cy="152.0" r="4" fill="#00b894" stroke="#fcfcfb" stroke-width="2"><title>mount: 0.909</title></circle>
+<circle cx="710.0" cy="156.0" r="4" fill="#00b894" stroke="#fcfcfb" stroke-width="2"><title>mount: 0.897</title></circle>
+<polyline points="100.0,136.8 176.2,136.8 252.5,136.8 328.8,136.9 405.0,136.8 481.2,136.8 557.5,137.2 633.8,138.0 710.0,141.8" fill="none" stroke="#f2a600" stroke-width="2"/>
+<circle cx="100.0" cy="136.8" r="4" fill="#f2a600" stroke="#fcfcfb" stroke-width="2"><title>other: 0.952</title></circle>
+<circle cx="176.2" cy="136.8" r="4" fill="#f2a600" stroke="#fcfcfb" stroke-width="2"><title>other: 0.952</title></circle>
+<circle cx="252.5" cy="136.8" r="4" fill="#f2a600" stroke="#fcfcfb" stroke-width="2"><title>other: 0.952</title></circle>
+<circle cx="328.8" cy="136.9" r="4" fill="#f2a600" stroke="#fcfcfb" stroke-width="2"><title>other: 0.952</title></circle>
+<circle cx="405.0" cy="136.8" r="4" fill="#f2a600" stroke="#fcfcfb" stroke-width="2"><title>other: 0.952</title></circle>
+<circle cx="481.2" cy="136.8" r="4" fill="#f2a600" stroke="#fcfcfb" stroke-width="2"><title>other: 0.952</title></circle>
+<circle cx="557.5" cy="137.2" r="4" fill="#f2a600" stroke="#fcfcfb" stroke-width="2"><title>other: 0.951</title></circle>
+<circle cx="633.8" cy="138.0" r="4" fill="#f2a600" stroke="#fcfcfb" stroke-width="2"><title>other: 0.949</title></circle>
+<circle cx="710.0" cy="141.8" r="4" fill="#f2a600" stroke="#fcfcfb" stroke-width="2"><title>other: 0.938</title></circle>
+<line x1="716.0" y1="141.8" x2="744.0" y2="141.8" stroke="#f2a600"/>
+<circle cx="750" cy="141.8" r="5" fill="#f2a600"/>
+<text x="760.0" y="146.8" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="normal">other 0.94</text>
+<line x1="716.0" y1="156.0" x2="744.0" y2="161.8" stroke="#00b894"/>
+<circle cx="750" cy="161.8" r="5" fill="#00b894"/>
+<text x="760.0" y="166.8" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="normal">mount 0.90</text>
+<line x1="716.0" y1="365.9" x2="744.0" y2="365.9" stroke="#257de0"/>
+<circle cx="750" cy="365.9" r="5" fill="#257de0"/>
+<text x="760.0" y="370.9" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="normal">attack 0.30</text>
+<line x1="716.0" y1="396.1" x2="744.0" y2="396.1" stroke="#f47230"/>
+<circle cx="750" cy="396.1" r="5" fill="#f47230"/>
+<text x="760.0" y="401.1" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="normal">investigation 0.21</text>
+<text x="30.0" y="580.0" font-size="13" fill="#52514e" text-anchor="start" font-weight="normal">Noise is independent per frame and point. Real pose errors (drift, identity swaps, lost points) are not simulated.</text>
+</svg>
