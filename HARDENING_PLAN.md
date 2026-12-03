@@ -97,7 +97,7 @@ All items above are implemented except where noted:
 * GitHub Actions backend job (pinned Python 3.11, scikit-learn 1.7.1, the real `model.joblib`): the new API tests assert
   contract behavior only; nothing asserts specific behavior labels.
 * Upload a ~6,000-frame clip with the real model and check the Detail view renders quickly (#22).
-* The `pharmacology/tests` suite is not part of CI today.
+* The `pharmacology/tests` suite runs in CI (the `pharmacology` job in `.github/workflows/ci.yml`).
 
 ## Production verification (2026-11-19)
 
