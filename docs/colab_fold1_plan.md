@@ -10,6 +10,8 @@ Status: the export script has been run. **None of the Colab code below has been 
 the SLEAP documentation listed at the end; points that the documentation did not settle are marked
 **check**. Run those checks before training.
 
+The runnable version of these steps is `notebooks/fold1_colab.ipynb`.
+
 ## Drive space
 
 The four trimmed videos from `frontend/public/video-demo/`:
@@ -113,14 +115,14 @@ validation path was not documented; confirm in the training log that it made one
 
 ```python
 import yaml, urllib.request
-url = ('https://raw.githubusercontent.com/talmolab/sleap-nn/main/docs/sample_configs/'
+url = ('https://raw.githubusercontent.com/talmolab/sleap-nn/v0.3.5/docs/sample_configs/'
        'config_multi_class_bottomup_unet.yaml')
 cfg = yaml.safe_load(urllib.request.urlopen(url))
 d, m, t = cfg['data_config'], cfg['model_config'], cfg['trainer_config']
 d['train_labels_path'] = [f'{ROOT}/fold1_train.pkg.slp']
 d['val_labels_path'] = None
 d['preprocessing']['ensure_grayscale'] = True
-d['preprocessing']['scale'] = 0.5
+d['preprocessing']['scale'] = 1.0   # see "Input scale" below
 d['augmentation_config']['geometric']['rotation_min'] = -180.0
 d['augmentation_config']['geometric']['rotation_max'] = 180.0
 m['backbone_config']['unet']['max_stride'] = 16
@@ -133,7 +135,11 @@ yaml.safe_dump(cfg, open(f'{ROOT}/fold1_config.yaml', 'w'))
 
     !sleap-nn train --config /content/drive/MyDrive/rodent_spike/fold1_config.yaml
 
-The changes to the sample config (grayscale, half scale, full rotation, max stride 16, identity loss
+**Input scale (fixed on 2026-12-03, before any run):** train at 1.0, full resolution. Use 0.5 only if
+the T4 runs out of memory at 1.0, and record that in the notebook before re-running. If fold 1 uses
+0.5, folds 2 to 4 use 0.5 too, because the gates require the same settings in all folds.
+
+The changes to the sample config (grayscale, full rotation, max stride 16, identity loss
 weight 0.001) are untested starting choices. The gates require the same settings in all four folds
 and no changes after a held-out result. Debug using training and validation output only. Save the
 config file with the results.
@@ -141,8 +147,9 @@ config file with the results.
 ### 6. Run inference on ALL frames of 1575593225
 
     !sleap-nn predict -i /content/videos/1575593225.mp4 -m /content/drive/MyDrive/rodent_spike/runs/fold1 \
-        -o /content/drive/MyDrive/rodent_spike/fold1_pred.slp --device cuda --batch_size 4 --max_instances 2
+        -o /content/drive/MyDrive/rodent_spike/fold1_pred.slp --device cuda --batch_size 4
 
+`--max_instances` is not passed: the CLI help at v0.3.5 says it is not available for identity models.
 Peak threshold stays at the default. Do not add a separate tracking step: identity comes from the
 model.
 
