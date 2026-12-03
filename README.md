@@ -6,7 +6,7 @@ A classifier that labels mouse social behavior (attack, investigation, mount, ot
 
 > **Scope note:** this project demonstrates automated behavior classification and comparison. It does not diagnose anything or show that a drug or treatment worked. The compare demo uses two real CalMS21 recordings as a stand-in for control and treatment groups, because we have no real drug-trial data. Differences it reports are between those two clips only and are not a statistical test or evidence of a treatment effect. The separate Pharmacology demo tab uses real dose-group data (see below) and reports effect sizes and corrected p-values for those 32 mice only; that is not evidence about drugs in general or that any treatment worked.
 
-Built by a 3-person team, due Nov 28, 2026.
+Built by a 4-person team, due Dec 9, 2026.
 
 ## Read first
 - [`PROJECT_PLAN.md`](./PROJECT_PLAN.md) — locked scope, roles, timeline. Read before writing any code.
@@ -28,6 +28,16 @@ The deployed model is the **seed 0** fit. To show how much the training seed mat
 | Attack-class F1 (not macro-F1) | 0.8242 | 0.8257 ± 0.0020 |
 
 sd is the sample standard deviation (n - 1). It covers only the training seed, not how scores would change with other recordings or labs. No model was chosen from these results. Per-seed values, versions and input hashes are in [`ml/multi_seed_results.json`](ml/multi_seed_results.json). To reproduce: `pip install -r ml/requirements.txt`, then `python ml/download_data.py && python ml/preprocess.py && python ml/multi_seed_eval.py`. The last script does not overwrite the model or `ml/metrics.json`, and stops without writing results if it can't reproduce the committed seeds 0-2 and the deployed model.
+
+## Baseline comparison
+A logistic regression baseline ([`ml/baseline_logreg.py`](ml/baseline_logreg.py)) uses the same features, train/test split and metrics as the deployed model. Scores are on CalMS21 Task 1, 19 test recordings, one training seed.
+
+| Model | Four-class macro-F1, including `other` |
+| --- | --- |
+| Gradient boosting (deployed) | 0.887 |
+| Logistic regression (baseline) | 0.853 |
+
+The 95% interval of the gap (deployed minus baseline, bootstrap over test recordings) is 0.020 to 0.049. The baseline may be under-tuned, because C=0.1 and smoothing window 61 were the largest values searched. Values are from [`ml/metrics.json`](ml/metrics.json) and [`ml/baseline_logreg.json`](ml/baseline_logreg.json).
 
 ## Data
 Built on [CalMS21](https://data.caltech.edu/records/s0vdx-0k302) Task 1 (Sun et al., 2021, "The Multi-Agent Behavior Dataset: Mouse Dyadic Social Interactions"), listed as CC BY 4.0 on CaltechDATA; we stay non-commercial and cite it regardless. The raw data is not committed to this repo, `python ml/download_data.py` fetches it. The one exception is [`frontend/src/data/demo_clips.json`](frontend/src/data/demo_clips.json): CalMS21's own annotations for the first 100 s of two **test-split** recordings (shown in the guided demo as Clip A and Clip B), stored next to this project's model predictions for the same frames. The annotations are CalMS21's, used under CC BY 4.0 (Sun et al., 2021) and only changed by being run-length encoded; the file records the license, the source and what was changed, and anything that displays them must show that attribution. The predictions and agreement numbers are ours. `python ml/export_demo_clips.py <clip A> <clip B>` regenerates the file and refuses any clip that is not a verbatim slice of a test-split recording, so the demo can never show predictions on training data. A test fails if the model is retrained without regenerating it.
