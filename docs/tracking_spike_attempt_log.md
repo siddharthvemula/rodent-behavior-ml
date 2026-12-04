@@ -26,3 +26,24 @@ looked at. No held-out frame was inspected.
 
 Any attempt 2 is a documented change made from training output only. Its changes are to be recorded
 here before it is run.
+
+## Fold 1, attempt 2 smoke test (2026-12-03, Colab T4)
+
+**Changes from attempt 1, and why.** Made after attempt 1 detected nothing, from training output only.
+The reasons are hypotheses: sparse targets and slow escape from an all-zero output.
+
+- confmap sigma 1.5 to 5.0 (larger target blobs)
+- class_maps sigma 50 to 5.0 (local identity regions)
+- learning rate 1e-4 to 3e-4 (faster learning)
+
+**Test-only settings:** 8 frames from training video 1624285452, 400 steps, no augmentation, the same
+data used for validation. The 21.8 px matching distance was a smoke-test threshold only, not a gate.
+
+**Result: FAIL.**
+
+- `train/confmaps_loss` 0.000796, `val/confmaps_loss` 0.000796 (estimate for all-zero output: about 8.0e-4)
+- 0 instances predicted, 0 of 16 mice found
+
+The model learned nothing at all, as opposed to learning slowly.
+
+**Held-out video:** 1575593225 was never run.
