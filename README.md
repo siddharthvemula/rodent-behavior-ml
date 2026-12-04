@@ -79,6 +79,20 @@ The media and JSON are git-ignored. The "Video demo" tab appears under `npm run 
 
 Pick a local MP4 and its keypoints JSON; the keypoints go to `/api/predict` and the labels are replayed over the video, which never leaves the browser. Coordinates from a 1024x768 video are rescaled in the browser first (checkbox, on by default). The tab appears under `npm run dev` (set `VITE_YOUR_VIDEO_ENABLED=false` to hide it) and in a build only with `VITE_YOUR_VIDEO_ENABLED=true`.
 
+## Video to keypoints (experimental)
+
+**EXPERIMENTAL: keypoints estimated from video by our own model, tested on one video, attack F1 0.625 vs 0.94 with MARS keypoints.**
+
+`tools/video_to_keypoints/` turns a raw top-view video into the keypoints JSON that the Your video tab accepts. It runs offline: brightness tracking finds the dark (resident) and bright (intruder) mouse, then a small network places the seven points on each. It needs torch, torchvision, numpy, scipy, Pillow and imageio-ffmpeg, plus the model weights, which are not in the repository.
+
+```
+python tools/video_to_keypoints/video_to_keypoints.py VIDEO.mp4 OUT.json --weights ~/rodent_c_data/model_c.pt
+```
+
+Coordinates are written in 1024x768 video pixels, so leave the tab's "Coordinates are from a 1024x768 video" box on. With `--scaled` they are written multiplied by 0.773765446567018 (the classifier's 1024x570 frame) for sending straight to `/api/predict`.
+
+It refuses videos that are not about 1024x768 (within 2 percent), are shorter than 3 s, or where both mice are found in under 90 percent of frames. Frames where a mouse is lost are filled by interpolation. `parity.py` checks an output against the training run's own predictions.
+
 ## License
 Code in this repo is MIT licensed (see `LICENSE`). This does not apply to the third-party dataset referenced above, which remains under its own license (CC BY 4.0, attribution required).
 
