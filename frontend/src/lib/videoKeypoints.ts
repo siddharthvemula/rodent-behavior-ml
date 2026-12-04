@@ -2,7 +2,7 @@
 import { apiConfig } from '../api/client'
 
 export const ESTIMATE_LABEL =
-  'EXPERIMENTAL: keypoints estimated from video by our own model. Tested on 15 recordings: attack F1 0.50 vs 0.82 with MARS keypoints, and it loses a mouse in about a third of attack frames.'
+  'EXPERIMENTAL: keypoints estimated from video by our own model. Tested on 15 recordings: attack F1 0.50 vs 0.82 with MARS keypoints, and it loses a mouse in about a third of attack frames. It did not meet our pre-registered bar for finding both mice during attacks.'
 
 export interface Presence {
   readonly frames: number
