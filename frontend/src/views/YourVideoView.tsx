@@ -6,6 +6,7 @@ import { VideoOverlayPlayer } from '../components/VideoOverlayPlayer'
 import { useAsyncTask } from '../lib/useAsyncTask'
 import type { VideoPredictions } from '../lib/videoDemo'
 import {
+  CLOUD_DIFFERENCE_NOTE,
   ESTIMATE_LABEL,
   videoKeypointsApi as defaultEstimator,
   type Presence,
@@ -60,6 +61,7 @@ export function YourVideoView({
   const [canEstimate, setCanEstimate] = useState(false)
   const [mode, setMode] = useState<'file' | 'estimate'>('file')
   const estimating = mode === 'estimate'
+  const [accessCode, setAccessCode] = useState('') // kept in memory only; gone on reload
 
   // Asked only once the tab is opened. Any failure leaves the toggle hidden.
   useEffect(() => {
@@ -123,9 +125,9 @@ export function YourVideoView({
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     if (estimating) {
-      if (!video) return
+      if (!video || !accessCode.trim()) return
       void run(async () => {
-        const { keypoints: estimated, presence } = await estimator.estimate(video)
+        const { keypoints: estimated, presence } = await estimator.estimate(video, accessCode.trim())
         const file = new File([JSON.stringify(estimated)], 'estimated.json', { type: 'application/json' })
         // The tool always writes 1024x768 video pixels, whatever the checkbox was set to.
         return { ...(await analyze(file, true)), presence }
@@ -206,9 +208,22 @@ export function YourVideoView({
           />
         </label>
         {estimating ? (
-          <p className="muted vdemo__note">
-            For one dark and one white mouse filmed from above at 1024x768, 3 s to about 3 minutes long.
-          </p>
+          <>
+            <label className="file-picker">
+              <span className="file-picker__label">Access code</span>
+              <input
+                type="password"
+                autoComplete="off"
+                value={accessCode}
+                disabled={loading}
+                onChange={(e) => setAccessCode(e.target.value)}
+              />
+            </label>
+            <p className="muted vdemo__note">
+              For one dark and one white mouse filmed from above at 1024x768, 3 to 30 s long, at most 25 MB.
+            </p>
+            <p className="muted vdemo__note">{CLOUD_DIFFERENCE_NOTE}</p>
+          </>
         ) : (
           <>
             <FilePicker
@@ -249,7 +264,7 @@ export function YourVideoView({
         <button
           type="submit"
           className="button"
-          disabled={!video || (!estimating && !keypoints) || loading || mockMode}
+          disabled={!video || (estimating ? !accessCode.trim() : !keypoints) || loading || mockMode}
         >
           {estimating
             ? loading
@@ -262,7 +277,7 @@ export function YourVideoView({
       </form>
       {estimating && loading && (
         <p className="status" role="status">
-          Estimating keypoints, then analyzing: about 26 seconds per minute of video. Keep this page open.
+          Estimating keypoints, then analyzing: a 30 second clip takes about 1.5 to 3 minutes, and the first request after idle is slower. Keep this page open.
         </p>
       )}
       {state.status === 'error' && (

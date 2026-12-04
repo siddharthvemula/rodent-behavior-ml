@@ -41,6 +41,7 @@ from pathlib import Path
 from typing import Dict, List, Literal, Optional
 
 from fastapi import APIRouter, FastAPI, File, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
@@ -48,7 +49,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from ml_model.inference import _get_model, compare_with_intervals, predict_with_frames
 from ml_model.preprocess import BEHAVIOR_LABELS, FRAME_RATE
 from validation import Recording, UploadRejected, oversized_hint, validate_recording
-from video_keypoints import router as video_router
+from video_keypoints import UploadGuard, router as video_router
 
 logger = logging.getLogger("rodent-api")
 
@@ -66,6 +67,15 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="Rodent Behavior ML API", lifespan=lifespan)
+# The live frontend calls a separate video server from the browser, so that one origin is allowed. CORS is added
+# last, which makes it outermost: preflights are answered and the guard's refusals stay readable by the page.
+app.add_middleware(UploadGuard)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://rodent-behavior-ml.vercel.app"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["X-Access-Code"],
+)
 api = APIRouter(prefix="/api")
 
 # In-memory job store. Fine for local dev and the Nov 28 demo; replace with a

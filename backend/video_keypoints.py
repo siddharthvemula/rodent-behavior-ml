@@ -8,7 +8,10 @@ it always reports "not available".
   VIDEO_TO_KEYPOINTS_MODEL   weights file (default ~/rodent_c_data/model_c.pt)
   VIDEO_TO_KEYPOINTS_PYTHON  interpreter with torch, torchvision, numpy, scipy, Pillow, imageio-ffmpeg
                              (default: the one running the API)
+  VIDEO_ACCESS_CODE          required. Every upload must send it as the X-Access-Code header; if it is not set,
+                             every upload is refused.
 """
+import hmac
 import json
 import logging
 import os
@@ -21,6 +24,7 @@ from pathlib import Path
 from typing import Optional
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi.responses import JSONResponse
 
 from validation import UploadRejected, validate_recording
 
@@ -29,10 +33,53 @@ router = APIRouter()
 
 TOOL = Path(__file__).resolve().parents[1] / "tools" / "video_to_keypoints" / "video_to_keypoints.py"
 DEFAULT_WEIGHTS = "~/rodent_c_data/model_c.pt"
-MAX_VIDEO_BYTES = 500 * 1024 * 1024
+MAX_VIDEO_BYTES = 25 * 1024 * 1024  # under Cloud Run's 32 MiB request limit
+MAX_VIDEO_SECONDS = 30
+_MULTIPART_ALLOWANCE = 64 * 1024  # form headers around the file
+ACCESS_HEADER = b"x-access-code"
+GUARDED_PATH = "/api/video-to-keypoints"
 MAX_KEYPOINTS_BYTES = 4 * 1024 * 1024  # what /api/predict accepts
 TIMEOUT_SECONDS = 30 * 60
 _busy = threading.Lock()  # one conversion at a time
+
+
+def _access_code() -> str:
+    return (os.environ.get("VIDEO_ACCESS_CODE") or "").strip()
+
+
+def _too_big() -> str:
+    return f"The video is over the {MAX_VIDEO_BYTES // (1024 * 1024)} MB limit."
+
+
+class UploadGuard:
+    """Refuses an upload from its headers alone, before any of the body is read.
+
+    FastAPI parses the whole upload before a route or dependency runs, so this has to be ASGI middleware.
+    """
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope["method"] == "POST" and scope["path"].startswith(GUARDED_PATH):
+            refusal = self._refusal(dict(scope["headers"]))
+            if refusal:
+                status, detail = refusal
+                await JSONResponse({"detail": detail}, status_code=status)(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
+
+    @staticmethod
+    def _refusal(headers):
+        code = _access_code()
+        if not code:
+            return 503, "Video keypoint estimation is not available on this server: no access code is set."
+        if not hmac.compare_digest(headers.get(ACCESS_HEADER, b""), code.encode()):
+            return 401, "Wrong or missing access code."
+        length = headers.get(b"content-length", b"")
+        if length.isdigit() and int(length) > MAX_VIDEO_BYTES + _MULTIPART_ALLOWANCE:
+            return 413, _too_big()
+        return None
 
 
 def _weights() -> Path:
@@ -60,6 +107,8 @@ def unavailable_reason() -> Optional[str]:
         return "the model weights are missing"
     if not _has_packages(_python()):
         return "torch or another required package is missing"
+    if not _access_code():
+        return "no access code is set"
     return None
 
 
@@ -75,7 +124,7 @@ def _save(upload: UploadFile, path: Path) -> None:
         while chunk := upload.file.read(1024 * 1024):
             size += len(chunk)
             if size > MAX_VIDEO_BYTES:
-                raise HTTPException(413, f"The video is over the {MAX_VIDEO_BYTES // (1024 * 1024)} MiB limit.")
+                raise HTTPException(413, _too_big())
             out.write(chunk)
     if size == 0:
         raise HTTPException(400, "The video file is empty.")
@@ -83,7 +132,8 @@ def _save(upload: UploadFile, path: Path) -> None:
 
 def _convert(video: Path, folder: Path) -> dict:
     out, stats = folder / "keypoints.json", folder / "stats.json"
-    command = [_python(), "-B", str(TOOL), str(video), str(out), "--weights", str(_weights()), "--stats", str(stats)]
+    command = [_python(), "-B", str(TOOL), str(video), str(out), "--weights", str(_weights()), "--stats", str(stats),
+               "--max-seconds", str(MAX_VIDEO_SECONDS)]
     try:
         run = subprocess.run(command, capture_output=True, text=True, timeout=TIMEOUT_SECONDS)
     except subprocess.TimeoutExpired:
@@ -103,7 +153,7 @@ def _convert(video: Path, folder: Path) -> dict:
         logger.exception("video tool wrote unusable output")
         raise HTTPException(500, "Could not estimate keypoints from this video.") from None
     if len(body) > MAX_KEYPOINTS_BYTES:
-        raise HTTPException(422, "The estimated keypoints are over the 4 MB analysis limit. Use a clip under 3 minutes.")
+        raise HTTPException(422, "The estimated keypoints are over the 4 MB analysis limit. Use a shorter clip.")
     return {"keypoints": json.loads(body), "presence": presence}
 
 

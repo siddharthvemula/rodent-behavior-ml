@@ -2,7 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { PredictOutcome } from '../api/types'
-import { createVideoKeypointsClient, ESTIMATE_LABEL, type VideoKeypointsClient } from '../lib/videoKeypoints'
+import {
+  CLOUD_DIFFERENCE_NOTE,
+  createVideoKeypointsClient,
+  ESTIMATE_LABEL,
+  MAX_VIDEO_BYTES,
+  type VideoKeypointsClient,
+} from '../lib/videoKeypoints'
 import { readText } from '../lib/yourVideo'
 import { YourVideoView } from './YourVideoView'
 
@@ -27,6 +33,7 @@ async function start(estimator: VideoKeypointsClient, predict: (file: File) => P
   render(<YourVideoView api={{ predict }} mockMode={false} estimator={estimator} />)
   await userEvent.click(await screen.findByRole('button', { name: TOGGLE }))
   await userEvent.upload(screen.getByLabelText('Video (MP4)'), new File(['v'], 'clip.mp4', { type: 'video/mp4' }))
+  await userEvent.type(screen.getByLabelText('Access code'), 'test-code')
   await userEvent.click(screen.getByRole('button', { name: 'Estimate keypoints and analyze' }))
 }
 
@@ -57,11 +64,42 @@ describe('YourVideoView, estimating keypoints', () => {
     expect(predict).not.toHaveBeenCalled()
   })
 
+  it('needs a code, in a password box, and sends it only as a header', async () => {
+    const estimate_ = vi.fn(() => Promise.reject(new Error('Wrong or missing access code.')))
+    render(
+      <YourVideoView api={{ predict: vi.fn() }} mockMode={false} estimator={{ available: () => Promise.resolve(true), estimate: estimate_ }} />,
+    )
+    await userEvent.click(await screen.findByRole('button', { name: TOGGLE }))
+    await userEvent.upload(screen.getByLabelText('Video (MP4)'), new File(['v'], 'clip.mp4', { type: 'video/mp4' }))
+    const submit = screen.getByRole('button', { name: 'Estimate keypoints and analyze' })
+    expect(submit).toBeDisabled()
+    expect(screen.getByLabelText('Access code')).toHaveAttribute('type', 'password')
+    expect(screen.getByText(CLOUD_DIFFERENCE_NOTE)).toBeVisible()
+    await userEvent.type(screen.getByLabelText('Access code'), 'test-code')
+    await userEvent.click(submit)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Wrong or missing access code.')
+    expect(estimate_).toHaveBeenCalledWith(expect.any(File), 'test-code')
+    expect(JSON.stringify([{ ...localStorage }, { ...sessionStorage }])).not.toContain('test-code')
+  })
+
+  it('puts the code in a header and refuses oversize files and unsendable codes without calling', async () => {
+    const fetchImpl = vi.fn<typeof fetch>(() => Promise.resolve(new Response('{"detail":"no"}', { status: 401 })))
+    const client = createVideoKeypointsClient('https://video.example/api', fetchImpl)
+    await expect(client.estimate(new File(['v'], 'v.mp4'), 'test-code')).rejects.toThrow('no')
+    expect(fetchImpl.mock.calls[0][0]).toBe('https://video.example/api/video-to-keypoints')
+    expect(fetchImpl.mock.calls[0][1]?.headers).toEqual({ 'X-Access-Code': 'test-code' })
+    await expect(client.estimate(new File(['v'], 'v.mp4'), 'café')).rejects.toThrow(/cannot be sent/)
+    const big = new File(['v'], 'big.mp4')
+    Object.defineProperty(big, 'size', { value: MAX_VIDEO_BYTES + 1 })
+    await expect(client.estimate(big, 'test-code')).rejects.toThrow(/25 MB/)
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+  })
+
   it('treats a missing endpoint as unavailable and passes the server detail on', async () => {
     const reply = (status: number, body: string) => () => Promise.resolve(new Response(body, { status }))
     expect(await createVideoKeypointsClient('/api', reply(404, '<html>')).available()).toBe(false)
     expect(await createVideoKeypointsClient('/api', reply(200, '{"available":true}')).available()).toBe(true)
     const refused = createVideoKeypointsClient('/api', reply(422, '{"detail":"too dark"}'))
-    await expect(refused.estimate(new File(['v'], 'v.mp4'))).rejects.toThrow('too dark')
+    await expect(refused.estimate(new File(['v'], 'v.mp4'), 'test-code')).rejects.toThrow('too dark')
   })
 })

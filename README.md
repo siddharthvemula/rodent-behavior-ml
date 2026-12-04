@@ -117,6 +117,7 @@ Where the weights and packages are present, the Your video tab shows a second mo
 # terminal 1
 cd backend
 pip install -r requirements.txt
+read -rs VIDEO_ACCESS_CODE && export VIDEO_ACCESS_CODE   # type a code of your choice; it is not shown or saved
 VIDEO_TO_KEYPOINTS_PYTHON=/path/to/python-with-torch uvicorn main:app --port 8000
 # terminal 2
 cd frontend
@@ -126,7 +127,21 @@ VITE_API_BASE_URL=/api npm run dev
 - `VIDEO_TO_KEYPOINTS_MODEL`: weights file, default `~/rodent_c_data/model_c.pt`.
 - `VIDEO_TO_KEYPOINTS_PYTHON`: interpreter with torch, torchvision, numpy, scipy, Pillow and imageio-ffmpeg; default is the one running the backend.
 - `GET /api/video-to-keypoints/status` says whether it is available. `POST /api/video-to-keypoints` (field `file`) returns `keypoints` and `presence`.
-- The endpoint has no authentication. Do not expose a server that has the weights to the public.
+- `VIDEO_ACCESS_CODE`: required, also locally. Uploads must send it as the `X-Access-Code` header (the page has a box for it). With no code set, every upload is refused and the mode is hidden.
+- Limits: 30 s (longer clips are rejected, not trimmed) and 25 MB.
+- `VITE_VIDEO_KEYPOINTS_BASE_URL` (frontend, optional): address of a separate video server, ending in `/api`. That server accepts browser calls only from `https://rodent-behavior-ml.vercel.app`. Never put the access code in a `VITE_` variable.
+- The access code is the only protection and there is no limit on wrong guesses, so use a long random one on any server others can reach.
+
+#### Cloud and local results
+
+Cloud results can differ slightly from local ones. Measured with the same clips on a private Cloud Run test (Linux, CPU) and on a Mac:
+
+| Clip | Point difference: median / p90 / p99 / largest | Frames that changed label |
+|---|---|---|
+| 30 s, no predicted attack | 0.23 / 0.88 / 3.25 / 11.3 px | 4 of 900 |
+| 20 s with attacks | 0.36 / 2.29 / 18.4 / 70.0 px | 1 of 600 (attack frames 141 local, 140 cloud) |
+
+The cause has not been determined. These are two clips from one recording, and the second was chosen because the tracker finds both mice well enough there.
 
 ## License
 Code in this repo is MIT licensed (see `LICENSE`). This does not apply to the third-party dataset referenced above, which remains under its own license (CC BY 4.0, attribution required).
