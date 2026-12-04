@@ -127,3 +127,20 @@ Pre-registered 2026-12-04, before any Method B run.
   human labels, reported next to the 0.90 MARS reference and the attack frame count) and Stage B rules
   apply unchanged.
 - Hard stop stays Friday 2026-12-04, 3:00 PM Eastern.
+
+### Method B amendments (before any run)
+
+1. The box test is a real stop rule. "Diagnostic only" means it is not scored against human labels and is
+   not a headline result, because MARS keypoints are not human labels. If the box test fails its
+   90 percent rule on the Stage A videos, Method B stops.
+2. Dark mask and bright mask are separate, so identity is never decided by neck distance in Method B. The
+   60 px neck rule in the identity section does not apply to the masking step. Touching mice do not swap
+   identities by construction, because identity comes from the mask color.
+3. **Blob fallback:** if a mask is empty, or its largest component jumps farther than a maximum centroid
+   jump between consecutive frames, or its area is outside a plausible range, carry the previous
+   smoothed centroid forward and count that frame as missing for the 90 percent target. Cap the
+   carry-forward at a maximum number of frames, after which the mouse counts as lost until a valid blob
+   returns.
+4. The maximum centroid jump, the area range and the carry-forward cap are set once from sampled frames
+   of the three Stage A videos only (1622370886, 1624285452, 663682885), recorded in this file, and
+   frozen before any scored run.
