@@ -85,6 +85,8 @@ Pick a local MP4 and its keypoints JSON; the keypoints go to `/api/predict` and 
 
 Results of a broader test on 15 recordings (spike 6):
 
+Overall result against the pre-registered bars: FAIL (presence in attack frames).
+
 - Keypoint error, pooled: median 8.0 px, p90 20.6 px; all 15 recordings within the bar (median at most 15 px, p90 at most 40 px).
 - Attack F1: 0.500, versus 0.817 with MARS keypoints.
 - Both mice present: 94.7 percent of all frames, but only 67.2 percent of attack frames, with 0 of 10 attack recordings reaching 90 percent. The cause has not been determined.
