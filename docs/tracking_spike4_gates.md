@@ -39,3 +39,10 @@ Sat 2026-12-05 12:00 PM ET for scored results of both candidates.
 - Both candidates learn to imitate MARS.
 - Ultralytics YOLO is AGPL-3.0. Check this before shipping.
 - The evidence is preliminary.
+
+## Amendment, 2026-12-04 (before any spike 4 training or results)
+
+1. **Bar 3 rule:** extra attack rate = fraction of frames where the candidate predicts attack and the MARS-keypoint classifier does not, computed over all frames of each side-test video. It must be at most 10 percentage points on each side-test video. If a side-test video has human labels, the usual false attack rate is also reported beside it.
+2. 1622370886 and 1624285452 may be in the training pool, never in the side test.
+3. The wording "archive videos (DANDI 000564)" is kept.
+4. If version 3 is not integrated by Sun 2026-12-06 evening, Method C ships as the offline experimental result and spike 4 results are reported as future work.
