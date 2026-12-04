@@ -14,6 +14,12 @@ interface Analysis {
   readonly warnings: readonly string[]
 }
 
+/** The two video sizes whose coordinate frame is known; `scale` is what the checkbox should be for each. */
+const KNOWN_SIZES = [
+  { width: 1024, height: 768, scale: true },
+  { width: 1024, height: 570, scale: false },
+]
+
 interface YourVideoViewProps {
   readonly api?: Pick<ApiClient, 'predict'>
   /** With canned data there is nothing real to replay, so the tab refuses to run. */
@@ -28,12 +34,14 @@ export function YourVideoView({ api = defaultApi, mockMode = apiConfig.useMock, 
   const [from768, setFrom768] = useState(true)
   const [videoUrl, setVideoUrl] = useState<string>()
   const [videoSeconds, setVideoSeconds] = useState<number>()
+  const [videoSize, setVideoSize] = useState<{ width: number; height: number }>()
   const { state, run, reset } = useAsyncTask<Analysis>()
   const root = useRef<HTMLDivElement>(null)
 
   // A local object URL: the video is never sent anywhere.
   useEffect(() => {
     setVideoSeconds(undefined)
+    setVideoSize(undefined)
     if (!video) {
       setVideoUrl(undefined)
       return
@@ -46,6 +54,25 @@ export function YourVideoView({ api = defaultApi, mockMode = apiConfig.useMock, 
   useEffect(() => {
     if (!active) root.current?.querySelectorAll('video').forEach((v) => v.pause())
   }, [active])
+
+  const known = KNOWN_SIZES.find((s) => s.width === videoSize?.width && s.height === videoSize.height)
+
+  // A result computed with the other setting no longer applies, so it is dropped.
+  function chooseScale(next: boolean) {
+    if (next === from768) return
+    setFrom768(next)
+    reset()
+  }
+
+  /** Sets the checkbox from the picked video's real size; the user can still change it afterwards. */
+  function handleMetadata(element: HTMLVideoElement) {
+    setVideoSeconds(element.duration)
+    const { videoWidth: width, videoHeight: height } = element
+    if (!width || !height) return
+    setVideoSize({ width, height })
+    // An unrecognised size goes back to the default rather than keeping the last video's setting.
+    chooseScale(KNOWN_SIZES.find((s) => s.width === width && s.height === height)?.scale ?? true)
+  }
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -104,16 +131,25 @@ export function YourVideoView({ api = defaultApi, mockMode = apiConfig.useMock, 
             type="checkbox"
             checked={from768}
             disabled={loading}
-            onChange={(e) => {
-              setFrom768(e.target.checked)
-              reset()
-            }}
+            onChange={(e) => chooseScale(e.target.checked)}
           />
           Coordinates are from a 1024x768 video
         </label>
         <p className="muted vdemo__note">
           Leave this off only if the coordinates are already in the model’s 1024x570 frame.
         </p>
+        {videoSize && !known && (
+          <p className="status status--error" role="alert">
+            This video is {videoSize.width}x{videoSize.height}. This tool is built for the lab’s 1024x768 top-view setup,
+            so results may be unreliable.
+          </p>
+        )}
+        {videoSize && known && known.scale !== from768 && (
+          <p className="status status--error" role="alert">
+            This video is {videoSize.width}x{videoSize.height}, so the box should be {known.scale ? 'on' : 'off'}. With the
+            current setting the dots may be misplaced.
+          </p>
+        )}
         <button type="submit" className="button" disabled={!video || !keypoints || loading || mockMode}>
           {loading ? 'Predicting…' : 'Analyze keypoints'}
         </button>
@@ -123,16 +159,19 @@ export function YourVideoView({ api = defaultApi, mockMode = apiConfig.useMock, 
           {state.message}
         </p>
       )}
+      {videoUrl && (
+        <video
+          key={videoUrl}
+          hidden
+          data-testid="video-probe"
+          src={videoUrl}
+          preload="metadata"
+          onLoadedMetadata={(e) => handleMetadata(e.currentTarget)}
+        />
+      )}
       {analysis && videoUrl && (
         <>
           <Notices notes={[...analysis.warnings, ...mismatch]} />
-          <video
-            hidden
-            data-testid="duration-probe"
-            src={videoUrl}
-            preload="metadata"
-            onLoadedMetadata={(e) => setVideoSeconds(e.currentTarget.duration)}
-          />
           <VideoOverlayPlayer
             key={videoUrl}
             videoUrl={videoUrl}

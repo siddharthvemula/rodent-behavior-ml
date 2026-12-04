@@ -45,7 +45,7 @@ describe('YourVideoView', () => {
     expect(sent.nose).toEqual([773.77, 386.88])
     expect(sent.ear_left).toEqual([null, null])
 
-    const probe = screen.getByTestId('duration-probe')
+    const probe = screen.getByTestId('video-probe')
     Object.defineProperty(probe, 'duration', { value: 60 })
     fireEvent.loadedMetadata(probe)
     expect(screen.getByText(/keypoints cover/)).toBeVisible()
@@ -75,5 +75,38 @@ describe('YourVideoView', () => {
     expect(plainError("Backend returned 422: mouse 0 'nose' is missing for 9 frames in a row")).toMatch(/^The tracking has a gap/)
     expect(plainError("Backend returned 413: 'file' is over the 4 MiB limit")).toMatch(/^The file is too large/)
     expect(plainError("Backend returned 415: 'file' is not a keypoints JSON file")).toMatch(/expected keypoints format/)
+  })
+})
+
+describe('YourVideoView video size', () => {
+  async function pick(width: number, height: number) {
+    render(<YourVideoView api={{ predict: () => Promise.resolve(outcome) }} mockMode={false} />)
+    await userEvent.upload(screen.getByLabelText('Video (MP4)'), new File(['v'], 'clip.mp4', { type: 'video/mp4' }))
+    const probe = screen.getByTestId('video-probe')
+    Object.defineProperties(probe, { videoWidth: { value: width }, videoHeight: { value: height } })
+    fireEvent.loadedMetadata(probe)
+    return screen.getByRole('checkbox')
+  }
+
+  it.each([
+    [1024, 768, true],
+    [1024, 570, false],
+  ])('sets the box from a %ix%i video and warns only if overridden', async (width, height, checked) => {
+    const box = await pick(width, height)
+    expect(box).toHaveProperty('checked', checked)
+    expect(screen.queryByRole('alert')).toBeNull()
+    await userEvent.click(box)
+    expect(box).toHaveProperty('checked', !checked) // the manual choice sticks
+    expect(screen.getByRole('alert')).toHaveTextContent(/dots may be misplaced/)
+    await userEvent.click(box)
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('warns about any other size', async () => {
+    const box = await pick(640, 480)
+    expect(box).toBeChecked()
+    expect(screen.getByRole('alert')).toHaveTextContent(/640x480.*1024x768 top-view setup.*unreliable/)
+    await userEvent.click(box)
+    expect(box).not.toBeChecked()
   })
 })
