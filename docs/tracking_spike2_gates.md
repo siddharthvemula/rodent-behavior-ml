@@ -69,3 +69,20 @@ No run of this spike has happened yet.
 - SuperAnimal predicts 27 keypoints. None of our 7 are missing.
 - Matching names do not guarantee identical placement. This is to be judged by Stage A, not assumed.
 - SuperAnimal has no individual identity output, so an identity rule is still to be fixed before any run.
+
+## Identity rule, 2026-12-03, written before any tracker run
+
+1. **Evidence:** on videos 1622370886, 1624285452 and 663682885, mouse index 0 (resident) was the darker
+   mouse in 100% of sampled non-touching frames (198, 195 and 200 frames; mean brightness about 75
+   against about 220). Caveat: touching frames were excluded from this check.
+2. **Rule:** the resident (index 0) is the darker of the two detected mice, measured as the mean of
+   median grayscale values in 9x9 windows at neck, left hip and right hip of each detection. The other
+   detection is the intruder (index 1).
+3. **Fallback, fixed in advance:** when the two detections' neck points are closer than 60 px, do not
+   use color; keep the identity assignment from the previous frame by nearest-keypoint matching. If only
+   one mouse is detected in a frame, that frame counts as "both mice found: no" and its identity is
+   assigned by the same color rule.
+4. **Alignment:** keypoint index i corresponds to original video frame 4950+i (trimmed video frame i).
+   Verify the frame count equals T before any run.
+5. Stage A pass conditions stay exactly as written earlier. The identity rule is part of the system
+   under test, so identity swaps count against it.
