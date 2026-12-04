@@ -43,7 +43,7 @@ def largest_blob(image, mouse, threshold, kernel, arena):
     areas = np.bincount(labels.ravel())
     areas[0] = 0
     best = int(areas.argmax())
-    rows, cols = ndimage.find_objects(labels == best)[0]
+    rows, cols = ndimage.find_objects((labels == best).astype(np.uint8))[0]
     y, x = np.nonzero(labels[rows, cols] == best)
     centroid = np.array([x.mean() + cols.start + arena[0], y.mean() + rows.start + arena[1]])
     return centroid, int(areas[best])

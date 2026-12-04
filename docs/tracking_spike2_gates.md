@@ -229,3 +229,10 @@ version 2.
 - A box clipped at the frame edge is placed at the top left of a black 448x448 crop frame, so full-frame
   keypoints are crop keypoints plus the box's top-left corner. A lost mouse gets an all-black crop frame.
 - Crop videos are grayscale.
+
+### Compatibility fix (2026-12-04)
+
+The mask is now cast to integer before `scipy.ndimage.find_objects` for newer SciPy (the first Colab run
+failed there with a TypeError). Behavior unchanged: boxes and present flags verified identical on the first
+600 frames of 663682885. No parameter changes. The error was not reproduced on the Mac used for the check
+(SciPy 1.18.1, NumPy 2.2.6).
