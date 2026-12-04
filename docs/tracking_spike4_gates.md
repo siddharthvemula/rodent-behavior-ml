@@ -46,3 +46,15 @@ Sat 2026-12-05 12:00 PM ET for scored results of both candidates.
 2. 1622370886 and 1624285452 may be in the training pool, never in the side test.
 3. The wording "archive videos (DANDI 000564)" is kept.
 4. If version 3 is not integrated by Sun 2026-12-06 evening, Method C ships as the offline experimental result and spike 4 results are reported as future work.
+
+## 2026-12-04 Amendment: attack-frame presence bar
+
+**Diagnostic:** a read-only diagnostic of Method C on 663682885 found both mice present in 98.0 percent of all 17,126 frames, but in only 64.5 percent (316 of 490) of human-attack frames, versus 99.0 percent of other frames.
+
+**Timing:** this amendment is written after seeing that Method C result and before any Method C2 or Method E result exists.
+
+**New bar for C2 and E:** both mice present in at least 90 percent of the human-attack frames of 663682885. This is the same 90 percent threshold that `tools/video_to_keypoints` (branch v3-offline) enforces, but that tool applies it to all frames of an uploaded video, not to attack frames.
+
+**Method C:** recorded as failing this bar, at 64.5 percent. Its spike 3 verdict was reached on the spike 3 bars and is not rewritten.
+
+**Limits:** the diagnostic is one video with four attack bouts, and the cause of the losses is not determined.
