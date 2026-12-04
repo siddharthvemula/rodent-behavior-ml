@@ -53,3 +53,19 @@ No run of this spike has happened yet.
    penalized for keypoint style differences.**
 4. The MARS repository showed no license file. MARS use is for the hackathon only, and nothing from it
    is redistributed.
+
+## Keypoint mapping, SuperAnimal-TopViewMouse, 2026-12-03, written before any run
+
+| Classifier name | SuperAnimal name |
+|---|---|
+| nose | nose |
+| ear_left | left_ear |
+| ear_right | right_ear |
+| neck | neck |
+| hip_left | left_hip |
+| hip_right | right_hip |
+| tail_base | tail_base |
+
+- SuperAnimal predicts 27 keypoints. None of our 7 are missing.
+- Matching names do not guarantee identical placement. This is to be judged by Stage A, not assumed.
+- SuperAnimal has no individual identity output, so an identity rule is still to be fixed before any run.
