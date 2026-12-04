@@ -48,6 +48,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from ml_model.inference import _get_model, compare_with_intervals, predict_with_frames
 from ml_model.preprocess import BEHAVIOR_LABELS, FRAME_RATE
 from validation import Recording, UploadRejected, oversized_hint, validate_recording
+from video_keypoints import router as video_router
 
 logger = logging.getLogger("rodent-api")
 
@@ -256,4 +257,5 @@ def health():
     return {"status": "ok", "model_loaded": True}
 
 
+api.include_router(video_router)
 app.include_router(api)
