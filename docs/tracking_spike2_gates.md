@@ -144,3 +144,7 @@ Pre-registered 2026-12-04, before any Method B run.
 4. The maximum centroid jump, the area range and the carry-forward cap are set once from sampled frames
    of the three Stage A videos only (1622370886, 1624285452, 663682885), recorded in this file, and
    frozen before any scored run.
+5. After a mouse is marked lost, the maximum centroid jump limit does not apply to the first valid blob
+   that returns. That blob is accepted if its area is in the plausible range and its mask color matches
+   the mouse (dark for resident, bright for intruder). The frames while lost still count as missing for
+   the 90 percent target.
