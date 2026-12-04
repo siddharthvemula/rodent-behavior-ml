@@ -64,3 +64,11 @@ Caveats:
 - Bar 3 is optimistic for Method C.
 - F1 0.625 is well below the 0.940 MARS-keypoint F1.
 - Stage B on the held-out video has not been run and runs once only after the owner confirms.
+
+## 2026-12-04 Disclosure: held-out recording 1575593225 is not pristine
+
+1. The version-3 session cut the first 3000 frames of recording 1575593225 into `test_video.mp4` and `test_keypoints.json` for a browser test.
+2. It ran the deployed classifier on MARS keypoints for those frames and compared the output with human labels: 48 human attack frames, 77 predicted, 37 overlap, recall 77 percent, precision 48 percent, frame agreement 2949 of 3000. The frame agreement is dominated by non-attack frames and is never to be quoted as attack accuracy.
+3. By that session's own account, no threshold, model weight, parameter or bar changed because of what it saw.
+4. The scale factor 0.773765446567018 was computed earlier from body lengths of 50 recordings including this one (pose only, no labels), and is applied in `score.py` and `video_to_keypoints`.
+5. Consequence: Stage B on this recording is not a pristine one-shot for the classifier, any "never opened" claim is withdrawn, and a Stage B rule must be written before it is run.
