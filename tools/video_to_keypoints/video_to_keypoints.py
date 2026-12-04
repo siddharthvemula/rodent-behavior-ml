@@ -95,7 +95,7 @@ def to_json(kp, fps):
                   for mouse in frame]} for frame in kp]}
 
 
-def convert(video, out, weights, scaled=False, max_frames=None):
+def convert(video, out, weights, scaled=False, max_frames=None, stats=None):
     width, height, fps = probe(video)
     check_size(width, height)
     net, device = load_model(weights)
@@ -107,6 +107,10 @@ def convert(video, out, weights, scaled=False, max_frames=None):
     if seconds < MIN_SECONDS:
         raise Rejected(f"The video is only {seconds:.1f} s long. At least {MIN_SECONDS:g} s is needed.")
     both = float(found.all(axis=1).mean())
+    if stats is not None:
+        resident, intruder = (float(x) for x in found.mean(axis=0))
+        Path(stats).write_text(json.dumps({"frames": len(kp), "fps": fps, "both_found": both,
+                                           "resident_found": resident, "intruder_found": intruder}))
     if both < MIN_BOTH_FOUND:
         raise Rejected(f"Both mice (one dark, one bright) were found in only {both:.1%} of frames; "
                        f"at least {MIN_BOTH_FOUND:.0%} is needed. Check the lighting and camera setup.")
@@ -132,9 +136,10 @@ def main(argv=None):
     ap.add_argument("--weights", type=Path, default=DEFAULT_WEIGHTS)
     ap.add_argument("--scaled", action="store_true", help="write coordinates already scaled by 0.773765446567018")
     ap.add_argument("--max-frames", type=int, help="only process the first N frames")
+    ap.add_argument("--stats", type=Path, help="also write presence statistics to this JSON file")
     args = ap.parse_args(argv)
     try:
-        convert(args.video.expanduser(), args.output.expanduser(), args.weights.expanduser(), args.scaled, args.max_frames)
+        convert(args.video.expanduser(), args.output.expanduser(), args.weights.expanduser(), args.scaled, args.max_frames, args.stats)
     except (Rejected, UploadRejected) as exc:
         raise SystemExit(f"REJECTED: {exc}")
 

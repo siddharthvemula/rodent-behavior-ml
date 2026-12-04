@@ -81,7 +81,7 @@ Pick a local MP4 and its keypoints JSON; the keypoints go to `/api/predict` and 
 
 ## Video to keypoints (experimental)
 
-**EXPERIMENTAL, not in the live app: keypoints estimated from video by our own model.**
+**EXPERIMENTAL, not in the live app (it can be run locally, below): keypoints estimated from video by our own model.**
 
 Results of a broader test on 15 recordings (spike 6):
 
@@ -108,6 +108,25 @@ python tools/video_to_keypoints/video_to_keypoints.py VIDEO.mp4 OUT.json --weigh
 Coordinates are written in 1024x768 video pixels, so leave the tab's "Coordinates are from a 1024x768 video" box on. With `--scaled` they are written multiplied by 0.773765446567018 (the classifier's 1024x570 frame) for sending straight to `/api/predict`.
 
 It refuses videos that are not about 1024x768 (within 2 percent), are shorter than 3 s, or where both mice are found in under 90 percent of frames. Frames where a mouse is lost are filled by interpolation. `parity.py` checks an output against the training run's own predictions.
+
+### Estimating keypoints inside the app (local only)
+
+Where the weights and packages are present, the Your video tab shows a second mode, "Estimate keypoints from my video (experimental)". The video is uploaded to your own backend, processed in a temporary folder and deleted. Elsewhere, including the live site, the mode is hidden.
+
+```bash
+# terminal 1
+cd backend
+pip install -r requirements.txt
+VIDEO_TO_KEYPOINTS_PYTHON=/path/to/python-with-torch uvicorn main:app --port 8000
+# terminal 2
+cd frontend
+VITE_API_BASE_URL=/api npm run dev
+```
+
+- `VIDEO_TO_KEYPOINTS_MODEL`: weights file, default `~/rodent_c_data/model_c.pt`.
+- `VIDEO_TO_KEYPOINTS_PYTHON`: interpreter with torch, torchvision, numpy, scipy, Pillow and imageio-ffmpeg; default is the one running the backend.
+- `GET /api/video-to-keypoints/status` says whether it is available. `POST /api/video-to-keypoints` (field `file`) returns `keypoints` and `presence`.
+- The endpoint has no authentication. Do not expose a server that has the weights to the public.
 
 ## License
 Code in this repo is MIT licensed (see `LICENSE`). This does not apply to the third-party dataset referenced above, which remains under its own license (CC BY 4.0, attribution required).

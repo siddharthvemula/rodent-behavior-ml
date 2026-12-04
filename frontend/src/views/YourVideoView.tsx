@@ -5,6 +5,12 @@ import { Notices } from '../components/Notices'
 import { VideoOverlayPlayer } from '../components/VideoOverlayPlayer'
 import { useAsyncTask } from '../lib/useAsyncTask'
 import type { VideoPredictions } from '../lib/videoDemo'
+import {
+  ESTIMATE_LABEL,
+  videoKeypointsApi as defaultEstimator,
+  type Presence,
+  type VideoKeypointsClient,
+} from '../lib/videoKeypoints'
 import { plainError, readKeypoints, scaledFile, toPlayerData, type KeypointsUpload } from '../lib/yourVideo'
 import '../video.css'
 
@@ -12,6 +18,8 @@ interface Analysis {
   readonly upload: KeypointsUpload
   readonly data: VideoPredictions
   readonly warnings: readonly string[]
+  /** Set only when the keypoints were estimated from the video. */
+  readonly presence?: Presence
 }
 
 /** The two video sizes whose coordinate frame is known; `scale` is what the checkbox should be for each. */
@@ -20,15 +28,27 @@ const KNOWN_SIZES = [
   { width: 1024, height: 570, scale: false },
 ]
 
+const percent = (fraction: number) => `${(fraction * 100).toFixed(1)}%`
+
+const presenceNote = (p: Presence) =>
+  `Estimated keypoints: both mice found in ${percent(p.both_found)} of ${p.frames} frames ` +
+  `(dark ${percent(p.resident_found)}, white ${percent(p.intruder_found)}). Positions in the other frames are filled in.`
+
 interface YourVideoViewProps {
   readonly api?: Pick<ApiClient, 'predict'>
   /** With canned data there is nothing real to replay, so the tab refuses to run. */
   readonly mockMode?: boolean
   /** False while another tab is showing; the video is paused then. */
   readonly active?: boolean
+  readonly estimator?: VideoKeypointsClient
 }
 
-export function YourVideoView({ api = defaultApi, mockMode = apiConfig.useMock, active = true }: YourVideoViewProps) {
+export function YourVideoView({
+  api = defaultApi,
+  mockMode = apiConfig.useMock,
+  active = true,
+  estimator = defaultEstimator,
+}: YourVideoViewProps) {
   const [video, setVideo] = useState<File | null>(null)
   const [keypoints, setKeypoints] = useState<File | null>(null)
   const [from768, setFrom768] = useState(true)
@@ -37,6 +57,19 @@ export function YourVideoView({ api = defaultApi, mockMode = apiConfig.useMock, 
   const [videoSize, setVideoSize] = useState<{ width: number; height: number }>()
   const { state, run, reset } = useAsyncTask<Analysis>()
   const root = useRef<HTMLDivElement>(null)
+  const [canEstimate, setCanEstimate] = useState(false)
+  const [mode, setMode] = useState<'file' | 'estimate'>('file')
+  const estimating = mode === 'estimate'
+
+  // Asked only once the tab is opened. Any failure leaves the toggle hidden.
+  useEffect(() => {
+    if (!active || mockMode) return
+    let current = true
+    void estimator.available().then((yes) => current && setCanEstimate(yes))
+    return () => {
+      current = false
+    }
+  }, [active, mockMode, estimator])
 
   // A local object URL: the video is never sent anywhere.
   useEffect(() => {
@@ -55,6 +88,7 @@ export function YourVideoView({ api = defaultApi, mockMode = apiConfig.useMock, 
     if (!active) root.current?.querySelectorAll('video').forEach((v) => v.pause())
   }, [active])
 
+  const loading = state.status === 'loading'
   const known = KNOWN_SIZES.find((s) => s.width === videoSize?.width && s.height === videoSize.height)
 
   // A result computed with the other setting no longer applies, so it is dropped.
@@ -74,19 +108,38 @@ export function YourVideoView({ api = defaultApi, mockMode = apiConfig.useMock, 
     chooseScale(KNOWN_SIZES.find((s) => s.width === width && s.height === height)?.scale ?? true)
   }
 
+  /** Predicts on one keypoints file and pairs the answer with the points to draw. */
+  async function analyze(file: File, scale: boolean): Promise<Analysis> {
+    const upload = await readKeypoints(file)
+    const send = scale ? scaledFile(upload, file.name) : file
+    const outcome = await api.predict(send).catch((error: Error) => {
+      throw new Error(plainError(error.message))
+    })
+    if (!outcome.frames?.probabilities.length) throw new Error('The server did not return per-frame predictions.')
+    const size = scale ? { width: 1024, height: 768 } : { width: 1024, height: 570 }
+    return { upload, data: toPlayerData(upload, outcome.frames, size), warnings: outcome.warnings }
+  }
+
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    if (!keypoints) return
-    void run(async () => {
-      const upload = await readKeypoints(keypoints)
-      const send = from768 ? scaledFile(upload, keypoints.name) : keypoints
-      const outcome = await api.predict(send).catch((error: Error) => {
-        throw new Error(plainError(error.message))
+    if (estimating) {
+      if (!video) return
+      void run(async () => {
+        const { keypoints: estimated, presence } = await estimator.estimate(video)
+        const file = new File([JSON.stringify(estimated)], 'estimated.json', { type: 'application/json' })
+        // The tool always writes 1024x768 video pixels, whatever the checkbox was set to.
+        return { ...(await analyze(file, true)), presence }
       })
-      if (!outcome.frames?.probabilities.length) throw new Error('The server did not return per-frame predictions.')
-      const size = from768 ? { width: 1024, height: 768 } : { width: 1024, height: 570 }
-      return { upload, data: toPlayerData(upload, outcome.frames, size), warnings: outcome.warnings }
-    })
+    } else if (keypoints) {
+      void run(() => analyze(keypoints, from768))
+    }
+  }
+
+  function chooseMode(next: 'file' | 'estimate') {
+    if (next === mode) return
+    setMode(next)
+    setKeypoints(null) // the file picker is remounted empty
+    reset()
   }
 
   const analysis = state.status === 'success' ? state.data : null
@@ -98,15 +151,42 @@ export function YourVideoView({ api = defaultApi, mockMode = apiConfig.useMock, 
             'Check that they belong together; labels may be out of step.',
         ]
       : []
-  const loading = state.status === 'loading'
 
   return (
     <div className="card vdemo yvideo" ref={root}>
       <h2>Your video</h2>
       <p className="vdemo__honesty" role="note">
-        <strong>Not live inference.</strong> This replays analysis computed from the keypoints file you provided. Your
-        video is not analyzed and stays in your browser.
+        <strong>Not live inference.</strong>{' '}
+        {estimating
+          ? 'This replays analysis computed from keypoints estimated from your video. Your video is sent to the server running this app and deleted there after processing.'
+          : 'This replays analysis computed from the keypoints file you provided. Your video is not analyzed and stays in your browser.'}
       </p>
+      {estimating && (
+        <p className="status status--error" role="note">
+          {ESTIMATE_LABEL}
+        </p>
+      )}
+      {canEstimate && (
+        <div className="vdemo__modes" role="group" aria-label="Where the keypoints come from">
+          {(
+            [
+              ['file', 'I have a keypoints file'],
+              ['estimate', 'Estimate keypoints from my video (experimental)'],
+            ] as const
+          ).map(([value, text]) => (
+            <button
+              key={value}
+              type="button"
+              className="button"
+              aria-pressed={mode === value}
+              disabled={loading}
+              onClick={() => chooseMode(value)}
+            >
+              {text}
+            </button>
+          ))}
+        </div>
+      )}
       {mockMode && (
         <p className="status status--error" role="alert">
           This tab needs the real backend. Demo mode only has canned sample results.
@@ -115,45 +195,76 @@ export function YourVideoView({ api = defaultApi, mockMode = apiConfig.useMock, 
       <form className="form" onSubmit={handleSubmit}>
         <label className="file-picker">
           <span className="file-picker__label">Video (MP4)</span>
-          <input type="file" accept=".mp4,video/mp4" onChange={(e) => setVideo(e.target.files?.[0] ?? null)} />
-        </label>
-        <FilePicker
-          label="Keypoints file (JSON)"
-          hint="The same format as the Timeline tab: at least 3 s, at most 4 MB."
-          onChange={(file) => {
-            setKeypoints(file)
-            reset()
-          }}
-          disabled={loading}
-        />
-        <label className="yvideo__check">
           <input
-            type="checkbox"
-            checked={from768}
-            disabled={loading}
-            onChange={(e) => chooseScale(e.target.checked)}
+            type="file"
+            accept=".mp4,video/mp4"
+            disabled={estimating && loading}
+            onChange={(e) => {
+              setVideo(e.target.files?.[0] ?? null)
+              if (estimating) reset() // estimated keypoints belong to the previous video
+            }}
           />
-          Coordinates are from a 1024x768 video
         </label>
-        <p className="muted vdemo__note">
-          Leave this off only if the coordinates are already in the model’s 1024x570 frame.
-        </p>
-        {videoSize && !known && (
-          <p className="status status--error" role="alert">
-            This video is {videoSize.width}x{videoSize.height}. This tool is built for the lab’s 1024x768 top-view setup,
-            so results may be unreliable.
+        {estimating ? (
+          <p className="muted vdemo__note">
+            For one dark and one white mouse filmed from above at 1024x768, 3 s to about 3 minutes long.
           </p>
+        ) : (
+          <>
+            <FilePicker
+              label="Keypoints file (JSON)"
+              hint="The same format as the Timeline tab: at least 3 s, at most 4 MB."
+              onChange={(file) => {
+                setKeypoints(file)
+                reset()
+              }}
+              disabled={loading}
+            />
+            <label className="yvideo__check">
+              <input
+                type="checkbox"
+                checked={from768}
+                disabled={loading}
+                onChange={(e) => chooseScale(e.target.checked)}
+              />
+              Coordinates are from a 1024x768 video
+            </label>
+            <p className="muted vdemo__note">
+              Leave this off only if the coordinates are already in the model’s 1024x570 frame.
+            </p>
+            {videoSize && !known && (
+              <p className="status status--error" role="alert">
+                This video is {videoSize.width}x{videoSize.height}. This tool is built for the lab’s 1024x768 top-view setup,
+                so results may be unreliable.
+              </p>
+            )}
+            {videoSize && known && known.scale !== from768 && (
+              <p className="status status--error" role="alert">
+                This video is {videoSize.width}x{videoSize.height}, so the box should be {known.scale ? 'on' : 'off'}. With the
+                current setting the dots may be misplaced.
+              </p>
+            )}
+          </>
         )}
-        {videoSize && known && known.scale !== from768 && (
-          <p className="status status--error" role="alert">
-            This video is {videoSize.width}x{videoSize.height}, so the box should be {known.scale ? 'on' : 'off'}. With the
-            current setting the dots may be misplaced.
-          </p>
-        )}
-        <button type="submit" className="button" disabled={!video || !keypoints || loading || mockMode}>
-          {loading ? 'Predicting…' : 'Analyze keypoints'}
+        <button
+          type="submit"
+          className="button"
+          disabled={!video || (!estimating && !keypoints) || loading || mockMode}
+        >
+          {estimating
+            ? loading
+              ? 'Working…'
+              : 'Estimate keypoints and analyze'
+            : loading
+              ? 'Predicting…'
+              : 'Analyze keypoints'}
         </button>
       </form>
+      {estimating && loading && (
+        <p className="status" role="status">
+          Estimating keypoints, then analyzing: about 26 seconds per minute of video. Keep this page open.
+        </p>
+      )}
       {state.status === 'error' && (
         <p className="status status--error" role="alert">
           {state.message}
@@ -171,7 +282,13 @@ export function YourVideoView({ api = defaultApi, mockMode = apiConfig.useMock, 
       )}
       {analysis && videoUrl && (
         <>
-          <Notices notes={[...analysis.warnings, ...mismatch]} />
+          <Notices
+            notes={[
+              ...(analysis.presence ? [presenceNote(analysis.presence)] : []),
+              ...analysis.warnings,
+              ...mismatch,
+            ]}
+          />
           <VideoOverlayPlayer
             key={videoUrl}
             videoUrl={videoUrl}
