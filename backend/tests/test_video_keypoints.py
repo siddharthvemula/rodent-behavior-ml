@@ -2,6 +2,7 @@
 import asyncio
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -193,3 +194,22 @@ def test_surrounding_whitespace_cannot_break_the_code(monkeypatch, stored, submi
     monkeypatch.setenv("VIDEO_ACCESS_CODE", stored)
     # Called directly: an HTTP client would not send these characters.
     assert video_keypoints.UploadGuard._refusal({b"x-access-code": submitted.encode()}) is None
+
+
+@pytest.mark.parametrize(
+    "ending, status",
+    [("ok", 200), ("raise SystemExit('REJECTED: no')\n", 422), ("raise RuntimeError('crash')\n", 500)],
+)
+def test_no_copy_of_the_video_is_left(monkeypatch, tmp_path, ending, status):
+    """The page tells users the video is deleted after processing, whatever the outcome."""
+    seen, scratch = tmp_path / "seen.txt", tmp_path / "scratch"
+    scratch.mkdir()
+    record = f"import sys\nopen({str(seen)!r}, 'w').write(sys.argv[1])\n"
+    use_tool(monkeypatch, tmp_path, record + (writes(keypoints()) if ending == "ok" else ending))
+    monkeypatch.setattr(tempfile, "tempdir", str(scratch))
+    big = b"x" * (2 * 1024 * 1024)  # over 1 MB, so the upload is also spooled to a temporary file
+    response = client.post(URL, files={"file": ("c.mp4", big, "video/mp4")})
+    assert response.status_code == status, response.text
+    assert str(scratch) in seen.read_text()
+    assert not Path(seen.read_text()).exists()
+    assert list(scratch.iterdir()) == []

@@ -22,16 +22,28 @@ export interface Estimate {
   readonly presence: Presence
 }
 
+/** Where the video goes, for the banner. Both must stay true to backend/video_keypoints.py. */
+export const SAME_SERVER_UPLOAD_NOTE = 'Your video is sent to the server running this app and deleted there after processing.'
+export const CLOUD_UPLOAD_NOTE =
+  'Your video is sent to our server on Google Cloud for processing. That server deletes its copy when processing ends and does not save the video. Google Cloud keeps ordinary request logs, such as time, size and internet address.'
+
 export interface VideoKeypointsClient {
+  /** True when videos go to the separate video server (VITE_VIDEO_KEYPOINTS_BASE_URL). */
+  readonly separateServer?: boolean
   /** False on any failure, so a server without the feature looks exactly like one that lacks the endpoint. */
   available(): Promise<boolean>
   estimate(video: File, accessCode: string): Promise<Estimate>
 }
 
-export function createVideoKeypointsClient(baseUrl: string, fetchImpl?: typeof fetch): VideoKeypointsClient {
+export function createVideoKeypointsClient(
+  baseUrl: string,
+  fetchImpl?: typeof fetch,
+  separateServer = false,
+): VideoKeypointsClient {
   const call: typeof fetch = fetchImpl ?? ((input, init) => fetch(input, init))
   const url = `${baseUrl}/video-to-keypoints`
   return {
+    separateServer,
     async available() {
       try {
         const response = await call(`${url}/status`)
@@ -66,4 +78,8 @@ export function createVideoKeypointsClient(baseUrl: string, fetchImpl?: typeof f
 /** A separate video server (ending in /api), where there is one; otherwise the same backend as everything else. */
 const videoBaseUrl = (import.meta.env.VITE_VIDEO_KEYPOINTS_BASE_URL ?? '').trim().replace(/\/+$/, '')
 
-export const videoKeypointsApi = createVideoKeypointsClient(videoBaseUrl || apiConfig.baseUrl)
+export const videoKeypointsApi = createVideoKeypointsClient(
+  videoBaseUrl || apiConfig.baseUrl,
+  undefined,
+  videoBaseUrl !== '',
+)

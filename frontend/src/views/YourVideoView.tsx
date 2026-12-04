@@ -7,7 +7,9 @@ import { useAsyncTask } from '../lib/useAsyncTask'
 import type { VideoPredictions } from '../lib/videoDemo'
 import {
   CLOUD_DIFFERENCE_NOTE,
+  CLOUD_UPLOAD_NOTE,
   ESTIMATE_LABEL,
+  SAME_SERVER_UPLOAD_NOTE,
   videoKeypointsApi as defaultEstimator,
   type Presence,
   type VideoKeypointsClient,
@@ -160,7 +162,7 @@ export function YourVideoView({
       <p className="vdemo__honesty" role="note">
         <strong>Not live inference.</strong>{' '}
         {estimating
-          ? 'This replays analysis computed from keypoints estimated from your video. Your video is sent to the server running this app and deleted there after processing.'
+          ? `This replays analysis computed from keypoints estimated from your video. ${estimator.separateServer ? CLOUD_UPLOAD_NOTE : SAME_SERVER_UPLOAD_NOTE}`
           : 'This replays analysis computed from the keypoints file you provided. Your video is not analyzed and stays in your browser.'}
       </p>
       {estimating && (

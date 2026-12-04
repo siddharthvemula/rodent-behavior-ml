@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import type { PredictOutcome } from '../api/types'
 import {
   CLOUD_DIFFERENCE_NOTE,
+  CLOUD_UPLOAD_NOTE,
   createVideoKeypointsClient,
   ESTIMATE_LABEL,
   MAX_VIDEO_BYTES,
@@ -93,6 +94,30 @@ describe('YourVideoView, estimating keypoints', () => {
     Object.defineProperty(big, 'size', { value: MAX_VIDEO_BYTES + 1 })
     await expect(client.estimate(big, 'test-code')).rejects.toThrow(/25 MB/)
     expect(fetchImpl).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    [false, 'Your video is sent to the server running this app and deleted there after processing.'],
+    [true, CLOUD_UPLOAD_NOTE],
+  ])('says where the video goes (separate server: %s)', async (separateServer, sentence) => {
+    const estimator = { separateServer, available: () => Promise.resolve(true), estimate: vi.fn() }
+    render(<YourVideoView api={{ predict: vi.fn() }} mockMode={false} estimator={estimator} />)
+    await userEvent.click(await screen.findByRole('button', { name: TOGGLE }))
+    const banner = screen.getAllByRole('note')[0]
+    expect(banner.textContent).toBe(
+      `Not live inference. This replays analysis computed from keypoints estimated from your video. ${sentence}`,
+    )
+  })
+
+  it.each([
+    ['', false],
+    ['https://video.example/api', true],
+  ])('uses the separate server only when its address is set (%j)', async (address, expected) => {
+    vi.stubEnv('VITE_VIDEO_KEYPOINTS_BASE_URL', address)
+    vi.resetModules()
+    const { videoKeypointsApi } = await import('../lib/videoKeypoints')
+    expect(videoKeypointsApi.separateServer).toBe(expected)
+    vi.unstubAllEnvs()
   })
 
   it('treats a missing endpoint as unavailable and passes the server detail on', async () => {
