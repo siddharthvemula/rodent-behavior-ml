@@ -1,0 +1,41 @@
+# Spike 4 gates: scaled training (written before any spike 4 training or results)
+
+## Context
+Method C passed all spike 3 bars on 663682885 but trained on only 2 videos.
+Spike 4 tests whether training on many archive videos (DANDI 000564, the archive the scored videos come from) generalizes better.
+Two candidates are scored identically.
+
+## Candidates
+- **C2:** the Method C architecture and scoring pipeline, trained on frames sampled from about 30 archive videos. Crops are centered on the MARS keypoint centroid plus random jitter to mimic the tracker.
+- **E:** YOLO-pose (Mehul's pipeline) on the full frame, with resident and intruder as separate classes, trained on the same frames.
+
+## Data rules
+- About 40 frames per video from about 30 archive videos.
+- 663682885 and the held-out recording defined in docs/tracking_spike2_gates.md are excluded from training and from the side test.
+- About 8 whole archive videos are kept aside as a side test set. The ID list is written to a file outside the repo before any training.
+- No frame from a side-test or scored video is used for training or for choosing hyperparameters.
+- All hyperparameters are fixed before any test result.
+
+## Bars (all must hold)
+1. Median keypoint error at most 15 px and p90 at most 40 px versus MARS, in raw px, on 663682885.
+2. Attack F1 at least 0.40 versus human labels on 663682885 (MARS reference 0.94, reported beside it).
+3. False attack rate on the side-test videos within 10 percentage points of the MARS-keypoint baseline on the same videos. These videos are unseen, unlike Method C's spike 3 bar 3.
+4. Both mice present in at least 90 percent of frames of 663682885.
+
+Error and missing-mouse definitions are those in docs/tracking_spike3_gates.md.
+
+## Selection rule
+- Among candidates that pass all bars, choose the higher attack F1 on 663682885.
+- If the two are within 0.03, choose the simpler and faster one (C2).
+- If neither passes, Method C remains the experimental version 3 model.
+- Choosing between two candidates on the same test video adds a little optimism.
+
+## Stop time
+Sat 2026-12-05 12:00 PM ET for scored results of both candidates.
+
+## Limitations
+- MARS output is the reference, not human ground truth.
+- There is one human-labeled test video.
+- Both candidates learn to imitate MARS.
+- Ultralytics YOLO is AGPL-3.0. Check this before shipping.
+- The evidence is preliminary.
