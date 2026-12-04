@@ -19,15 +19,15 @@ version 2 ships.
   hip_right, tail_base) is written down before any run. If any of the 7 has no clear counterpart, say
   so and count the model as not covering it.
 - Mouse identity (which is the resident) must be assigned by a stated rule written before the run.
-- **Stage A (screen):** run on videos other than held-out video 1575593225, scored against our labeled
-  frames. Pass needs ALL of:
+- **Stage A (screen):** run on videos other than held-out video 1575593225. Pass needs BOTH:
   - both mice found in at least 90% of frames;
-  - median error at most 5.4 px;
-  - p90 at most 10.9 px (median and p90 after scaling 1024x768 coordinates by 0.773765446567018);
-  - classifier attack F1 on tracker keypoints at least 0.616.
+  - classifier attack F1 on tracker keypoints at least 0.616 against the human behavior labels.
+
+  Pixel error (median and p90) is reported as a diagnostic only. It is not a pass/fail condition.
 - **Stage B (one shot):** run held-out video 1575593225 exactly once, only after Stage A passes, judged
   with the original gates in `docs/tracking_spike_gates.md`, including at most 5 minutes for a 100 s
   clip on a T4.
+  The circularity caveat (correction 3 below) is stated next to the pixel-error result.
 - Changes between runs are allowed only based on Stage A output, never held-out output.
 
 ## Licenses
@@ -35,3 +35,21 @@ version 2 ships.
 - SuperAnimal is academic non-commercial.
 - DANDI 000564 is CC BY-NC-SA 4.0.
 - Do not commit videos or model weights.
+
+## Pre-run corrections, 2026-12-03
+
+No run of this spike has happened yet.
+
+1. The limits of median error at most 5.4 px and p90 at most 10.9 px are measured in raw video pixels,
+   the same units as `docs/tracking_spike_gates.md`. The 0.773765446567018 factor applies only when
+   feeding keypoints to the classifier, never to the error gate.
+2. Our frame labels are MARS pose output, not human annotation. Scoring MARS against them is circular,
+   and SuperAnimal would be penalized for keypoint style differences. So in Stage A, pixel error is a
+   diagnostic only. The Stage A pass conditions are: both mice found in at least 90% of frames, AND
+   classifier attack F1 on tracker keypoints at least 0.616 against the human behavior labels.
+3. Stage B keeps the original gates unchanged. This caveat must be stated next to its pixel-error
+   result: **the reference is MARS pose output, not human annotation. The error measures agreement with
+   MARS, not true accuracy. For a MARS tracker the comparison is circular, and another tracker is
+   penalized for keypoint style differences.**
+4. The MARS repository showed no license file. MARS use is for the hackathon only, and nothing from it
+   is redistributed.
