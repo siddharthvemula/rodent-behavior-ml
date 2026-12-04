@@ -1,0 +1,164 @@
+{
+ "method_b": {
+  "arena": [
+   0,
+   0,
+   1024,
+   756
+  ],
+  "dark_threshold": 90,
+  "bright_threshold": 220,
+  "kernel": 3,
+  "smooth": 5,
+  "crop_side": 448,
+  "max_jump": 80,
+  "area_range": [
+   2207,
+   61965
+  ],
+  "carry_cap": 15
+ },
+ "method_d": {
+  "shape_kernel": 11,
+  "bend": 1.0,
+  "length_window": 1,
+  "per_mouse": true,
+  "output_smooth": 9,
+  "motion_lag": 15,
+  "motion_weight": 1.0,
+  "speed_ref": 3.0,
+  "taper_weight": 1.0,
+  "flip_cost": 30.0,
+  "frac": [
+   [
+    1.0254,
+    0.8345,
+    0.8393,
+    0.7571,
+    0.2729,
+    0.2689,
+    -0.0211
+   ],
+   [
+    1.0646,
+    0.7783,
+    0.7774,
+    0.7138,
+    0.2137,
+    0.2085,
+    -0.0529
+   ]
+  ],
+  "lateral": [
+   [
+    -0.0035,
+    -0.1266,
+    0.1225,
+    -0.0063,
+    -0.2203,
+    0.2291,
+    -0.008
+   ],
+   [
+    0.0023,
+    -0.1716,
+    0.169,
+    -0.0018,
+    -0.2313,
+    0.2352,
+    -0.0048
+   ]
+  ]
+ },
+ "dev": {
+  "median": 23.37,
+  "p90": 80.07,
+  "rounds": [
+   {
+    "round": 1,
+    "change": "start",
+    "median": 28.06,
+    "p90": 127.14,
+    "kept": true
+   },
+   {
+    "round": 2,
+    "change": "shape kernel 19",
+    "median": 30.53,
+    "p90": 130.18,
+    "kept": false
+   },
+   {
+    "round": 3,
+    "change": "shape kernel 3 (keeps tail)",
+    "median": 31.24,
+    "p90": 141.38,
+    "kept": false
+   },
+   {
+    "round": 4,
+    "change": "bent centre line",
+    "median": 26.41,
+    "p90": 127.15,
+    "kept": true
+   },
+   {
+    "round": 5,
+    "change": "median body length, 31 frames",
+    "median": 27.34,
+    "p90": 127.37,
+    "kept": false
+   },
+   {
+    "round": 6,
+    "change": "separate fractions per mouse",
+    "median": 25.67,
+    "p90": 127.39,
+    "kept": true
+   },
+   {
+    "round": 7,
+    "change": "stronger taper",
+    "median": 24.6,
+    "p90": 116.78,
+    "kept": true
+   },
+   {
+    "round": 8,
+    "change": "higher flip cost",
+    "median": 23.13,
+    "p90": 91.41,
+    "kept": true
+   },
+   {
+    "round": 9,
+    "change": "lower flip cost",
+    "median": 25.94,
+    "p90": 132.17,
+    "kept": false
+   },
+   {
+    "round": 10,
+    "change": "longer motion lag",
+    "median": 22.88,
+    "p90": 86.59,
+    "kept": true
+   },
+   {
+    "round": 11,
+    "change": "smooth output 5",
+    "median": 22.98,
+    "p90": 82.2,
+    "kept": true
+   },
+   {
+    "round": 12,
+    "change": "smooth output 9",
+    "median": 23.37,
+    "p90": 80.07,
+    "kept": true
+   }
+  ],
+  "seconds": 244
+ }
+}
