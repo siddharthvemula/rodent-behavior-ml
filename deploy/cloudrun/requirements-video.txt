@@ -1,0 +1,4 @@
+# What tools/video_to_keypoints needs on top of backend/requirements.txt (torch is installed in the Dockerfile).
+scipy==1.18.1
+pillow==13.0.0
+imageio-ffmpeg==0.8.2

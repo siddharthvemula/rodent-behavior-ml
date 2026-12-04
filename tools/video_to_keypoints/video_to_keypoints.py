@@ -10,7 +10,10 @@ Coordinates are written in 1024x768 video pixels by default, because the Your vi
 coordinates already multiplied by that factor, for sending straight to /api/predict.
 """
 import argparse
+import functools
 import json
+import multiprocessing
+import os
 import re
 import subprocess
 import sys
@@ -67,6 +70,14 @@ def resized(path, folder):
     subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-loglevel", "error", "-i", str(path), "-an",
                     "-vf", f"scale={WIDTH}:{HEIGHT}", "-c:v", "ffv1", str(out)], check=True)
     return out
+
+
+def limit_workers(count):
+    """VIDEO_TO_KEYPOINTS_WORKERS: cap the worker processes and torch threads (unset means the usual defaults)."""
+    if count:
+        n = max(1, int(count))
+        torch.set_num_threads(n)
+        crops.Pool = functools.partial(multiprocessing.Pool, n)
 
 
 def load_model(weights):
@@ -147,6 +158,7 @@ def main(argv=None):
     ap.add_argument("--stats", type=Path, help="also write presence statistics to this JSON file")
     ap.add_argument("--max-seconds", type=float, help="reject (never trim) videos longer than this")
     args = ap.parse_args(argv)
+    limit_workers(os.environ.get("VIDEO_TO_KEYPOINTS_WORKERS"))
     try:
         convert(args.video.expanduser(), args.output.expanduser(), args.weights.expanduser(), args.scaled, args.max_frames, args.stats, args.max_seconds)
     except (Rejected, UploadRejected) as exc:

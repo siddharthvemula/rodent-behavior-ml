@@ -132,6 +132,8 @@ VITE_API_BASE_URL=/api npm run dev
 - `VITE_VIDEO_KEYPOINTS_BASE_URL` (frontend, optional): address of a separate video server, ending in `/api`. That server accepts browser calls only from `https://rodent-behavior-ml.vercel.app`. Never put the access code in a `VITE_` variable.
 - The access code is the only protection and there is no limit on wrong guesses, so use a long random one on any server others can reach.
 
+The container files for a separate video server are in [`deploy/cloudrun/`](deploy/cloudrun/).
+
 #### Cloud and local results
 
 Cloud results can differ slightly from local ones. Measured with the same clips on a private Cloud Run test (Linux, CPU) and on a Mac:
