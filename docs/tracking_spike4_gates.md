@@ -58,3 +58,25 @@ Sat 2026-12-05 12:00 PM ET for scored results of both candidates.
 **Method C:** recorded as failing this bar, at 64.5 percent. Its spike 3 verdict was reached on the spike 3 bars and is not rewritten.
 
 **Limits:** the diagnostic is one video with four attack bouts, and the cause of the losses is not determined.
+
+## 2026-12-04 Amendment: side set, required checks and C2 (before any Method E prediction file is received)
+
+**When and why this is late:** the side-test ID list was due in a file outside the repo before any training. No such list was found. The set below is fixed on 2026-12-04, after that point, and after Method C had been run on these recordings (spike 6). It may also be after Method E training; that is not known here.
+
+**Side set (exactly 8), chosen by a mechanical rule and not by any result:** the 5 spike 6 recordings without attack, then the 3 lowest-numbered spike 6 recordings with attack.
+
+2161338, 29275550, 53935139, 262394522, 620922286, 148382937, 193645959, 329207849
+
+**Declaration:** Mehul is asked to declare every recording he trained or tuned on.
+
+**Replacement order:** each side-set recording he trained or tuned on is replaced by the next one he did not use from this list, in this order:
+
+811519784, 1266015456, 1574549259, 1613426084, 1700300193, 1737795006, 2116375223
+
+A replacement may therefore be a recording with attack even where the replaced one had none. Without the declaration there is no overall PASS.
+
+**Required bar:** both mice present in at least 90 percent of the human-attack frames of 663682885 (the attack-frame presence bar above) is required for PASS. `tools/score_keypoints.py` does not compute it, so it is checked separately, and an overall verdict from that script alone is not the spike 4 verdict.
+
+**C2:** recorded as not run. No C2 model or prediction was found.
+
+No metric or threshold is changed. These recordings are not unseen by the evaluation pipeline (see the spike 6 gates, section 7).
