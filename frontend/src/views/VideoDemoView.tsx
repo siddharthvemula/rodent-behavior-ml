@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { VideoOverlayPlayer, type SeekRequest } from '../components/VideoOverlayPlayer'
+import { RecordingPlayer } from '../components/RecordingPlayer'
+import type { SeekRequest } from '../components/VideoOverlayPlayer'
 import { VIDEO_RECORDINGS, type VideoRecording } from '../lib/videoDemo'
 import '../video.css'
 
@@ -78,11 +79,11 @@ export function VideoDemoView() {
           <div className="vdemo__pair">
             <div className="vdemo__side">
               <RecordingPicker label="Left recording" value={left} onChange={pickLeft} taken={right} />
-              <VideoOverlayPlayer key={left.id} recording={left} />
+              <RecordingPlayer key={left.id} recording={left} />
             </div>
             <div className="vdemo__side">
               <RecordingPicker label="Right recording" value={right} onChange={setRight} taken={left} />
-              <VideoOverlayPlayer key={right.id} recording={right} />
+              <RecordingPlayer key={right.id} recording={right} />
             </div>
           </div>
         </>
@@ -104,7 +105,7 @@ export function VideoDemoView() {
               </button>
             ))}
           </div>
-          <VideoOverlayPlayer key={left.id} recording={left} seek={seek} />
+          <RecordingPlayer key={left.id} recording={left} seek={seek} />
         </>
       )}
       <p className="muted vdemo__note">

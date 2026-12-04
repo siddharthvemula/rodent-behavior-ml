@@ -26,6 +26,10 @@
 .vplayer__stage { position: relative; line-height: 0; border-radius: 12px; overflow: hidden; }
 .vplayer__stage video { width: 100%; height: auto; aspect-ratio: 4 / 3; background: #000; }
 .vplayer__stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.yvideo__check { display: flex; align-items: center; gap: 8px; font-weight: 650; }
+/* The user's video keeps its own shape, and its file name keeps its own capitals. */
+.yvideo .vplayer__stage video { aspect-ratio: auto; }
+.yvideo .vplayer__title { text-transform: none; overflow-wrap: anywhere; }
 .vplayer__legend { display: flex; flex-wrap: wrap; gap: 6px 12px; list-style: none; padding: 0; margin: 10px 4px 0; font-size: 0.85rem; }
 .vplayer__legend .muted { color: #b9b5d9; }
 .vplayer__legend li { display: flex; align-items: center; gap: 6px; }

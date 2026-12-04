@@ -228,6 +228,7 @@ describe('Behavior groups tab', () => {
       'Pharmacology demo',
       'Behavior groups',
       'Video demo',
+      'Your video',
     ])
     expect(screen.queryByTestId('recording-dot')).not.toBeInTheDocument() // not mounted until first opened
     await userEvent.click(screen.getByRole('tab', { name: 'Behavior groups' }))

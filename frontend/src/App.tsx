@@ -10,6 +10,7 @@ import { DEMO_FLOW } from './lib/demoFlow'
 import { useDemo } from './lib/useDemo'
 import { useDemoBundle } from './lib/useDemoBundle'
 import { videoDemoAvailable } from './lib/videoDemo'
+import { yourVideoEnabled } from './lib/yourVideo'
 import { useViewMode } from './lib/useViewMode'
 import { CompareView } from './views/CompareView'
 import { TimelineView } from './views/TimelineView'
@@ -28,6 +29,8 @@ const GroupComparisonView = lazy(() => import('./views/GroupComparisonView').the
 
 const VideoDemoView = lazy(() => import('./views/VideoDemoView').then((m) => ({ default: m.VideoDemoView })))
 
+const YourVideoView = lazy(() => import('./views/YourVideoView').then((m) => ({ default: m.YourVideoView })))
+
 // While a lazy tab's code loads. It's near-instant, so the globe fades in after a short delay (CSS) and a quick
 // load never flashes it; there's nothing to be "ready" for, so it has no resting state.
 const tabLoader = (label: string) => <NetworkLoader className="net-loader--deferred" label={label} />
@@ -38,9 +41,10 @@ const TABS = [
   { id: 'pharmacology', label: 'Pharmacology demo' },
   { id: 'groups', label: 'Behavior groups' },
   ...(videoDemoAvailable ? ([{ id: 'video', label: 'Video demo' }] as const) : []),
+  ...(yourVideoEnabled ? ([{ id: 'yourvideo', label: 'Your video' }] as const) : []),
 ] as const
 
-type TabId = 'timeline' | 'compare' | 'pharmacology' | 'groups' | 'video'
+type TabId = 'timeline' | 'compare' | 'pharmacology' | 'groups' | 'video' | 'yourvideo'
 
 interface AppProps {
   /** Whether the API client is serving canned data; defaults to the real config. */
@@ -51,6 +55,8 @@ function App({ mockMode = apiConfig.useMock }: AppProps) {
   const [tab, setTab] = useState<TabId>('timeline')
   // The behavior-groups view is large (hundreds of chart dots), so it is mounted on first visit and then kept.
   const [groupsOpened, setGroupsOpened] = useState(false)
+  // Mounted on first visit and then kept, so the chosen files and result survive tab switches.
+  const [yourVideoOpened, setYourVideoOpened] = useState(false)
   const [userViewMode, setViewMode] = useViewMode('summary')
 
   // Guided demo: while a step is showing, it drives the tab and view mode and the views show precomputed results.
@@ -115,7 +121,7 @@ function App({ mockMode = apiConfig.useMock }: AppProps) {
         </p>
       )}
 
-      {!flow && mockMode && activeTab !== 'pharmacology' && activeTab !== 'groups' && activeTab !== 'video' && (
+      {!flow && mockMode && activeTab !== 'pharmacology' && activeTab !== 'groups' && activeTab !== 'video' && activeTab !== 'yourvideo' && (
         <p className="banner banner--demo" role="note">
           <strong>Demo mode.</strong> Results are canned sample data: the backend is not being called and uploaded
           files are ignored.
@@ -136,6 +142,7 @@ function App({ mockMode = apiConfig.useMock }: AppProps) {
               demo.exit()
               setTab(t.id)
               if (t.id === 'groups') setGroupsOpened(true)
+              if (t.id === 'yourvideo') setYourVideoOpened(true)
             }}
           >
             {t.label}
@@ -144,7 +151,7 @@ function App({ mockMode = apiConfig.useMock }: AppProps) {
       </nav>
 
       {/* Under the tabs, not in the header: it changes how the analysis below is shown. One setting for every tab. */}
-      <div className="view-bar" hidden={activeTab === 'video'}>
+      <div className="view-bar" hidden={activeTab === 'video' || activeTab === 'yourvideo'}>
         <ViewToggle
           mode={viewMode}
           onChange={(m) => {
@@ -195,6 +202,17 @@ function App({ mockMode = apiConfig.useMock }: AppProps) {
               <ErrorBoundary area="the video demo">
                 <Suspense fallback={tabLoader('Loading the video demo…')}>
                   <VideoDemoView />
+                </Suspense>
+              </ErrorBoundary>
+            )}
+          </section>
+        )}
+        {yourVideoEnabled && (
+          <section id="panel-yourvideo" role="tabpanel" aria-labelledby="tab-yourvideo" hidden={activeTab !== 'yourvideo'}>
+            {yourVideoOpened && (
+              <ErrorBoundary area="your video">
+                <Suspense fallback={tabLoader('Loading…')}>
+                  <YourVideoView mockMode={mockMode} active={activeTab === 'yourvideo'} />
                 </Suspense>
               </ErrorBoundary>
             )}
