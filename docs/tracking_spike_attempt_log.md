@@ -47,3 +47,18 @@ data used for validation. The 21.8 px matching distance was a smoke-test thresho
 The model learned nothing at all, as opposed to learning slowly.
 
 **Held-out video:** 1575593225 was never run.
+
+## Diagnostic of the attempt 2 smoke test model (2026-12-03, training data only)
+
+- Image is fine: uint8, min 28, max 254, mean 142.5.
+- Confmap targets are real: sum 8796, 6111 pixels above 0.5 over 4 frames.
+- Model output is constant: confmap output mean 0.001598, std 7.7e-05; largest change against a black
+  image 0.0121.
+- MSE: model 7.9640e-04, best constant 7.9640e-04, all zero 7.9895e-04.
+
+**Reading:** the network ignores the image and has learned only the constant.
+
+**Next change, from training output only:** `init_weights` from `xavier` to `default`. That xavier init
+is the cause is a hypothesis; this evidence does not show it. Not yet run.
+
+**Held-out video:** 1575593225 has not been run.
