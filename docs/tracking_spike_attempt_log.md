@@ -62,3 +62,16 @@ The model learned nothing at all, as opposed to learning slowly.
 is the cause is a hypothesis; this evidence does not show it. Not yet run.
 
 **Held-out video:** 1575593225 has not been run.
+
+## Attempt 2 smoke test with default init (2026-12-03, training data only)
+
+**Change:** `init_weights` from `xavier` to `default` (confirmed in the saved config).
+
+**Result: FAIL.** `train/confmaps_loss` 0.000809, `val/confmaps_loss` 0.00079, 0 instances predicted,
+0 of 16 mice found.
+
+**Next change, from training output only:** confmap `loss_weight` 1 to 100. Reason: the
+constant-output diagnostic, and a hypothesis that the gradient signal is too small for Adam.
+
+**Decision rule, set in advance of that test:** if it also finds nothing, version 3 tracker work stops
+tonight and version 2 is the deliverable.
