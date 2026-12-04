@@ -148,3 +148,60 @@ Pre-registered 2026-12-04, before any Method B run.
    that returns. That blob is accepted if its area is in the plausible range and its mask color matches
    the mouse (dark for resident, bright for intruder). The frames while lost still count as missing for
    the 90 percent target.
+
+## Method B frozen parameters
+
+Recorded 2026-12-04. Frozen: no parameter was changed after the TEST numbers were seen. Code:
+`tools/method_b/`. No pose model has been run with Method B.
+
+**Videos and split:** Stage A videos only (1622370886, 1624285452, 663682885), trimmed copies, frame i
+equals keypoint index i. Frame counts matched: 17127, 19092, 17126. 200 evenly spaced samples per video.
+Calibration set: the samples in the first half of each video (300 frames in all). TEST set: the samples in
+the second half (300 frames). This time-block split replaces the alternating split first proposed.
+
+**Arena rectangle amendment (accepted before calibration):** both masks are limited to one fixed
+rectangle for all three videos, the bounding box of the calibration-set MARS keypoints plus 20 px.
+**Limitation:** the rectangle is specific to this camera and arena, so it does not carry over to uploaded
+videos. It came out as nearly the whole frame, so here it excludes very little.
+
+| Parameter | Value | How it was chosen |
+|---|---|---|
+| Arena (x0, y0, x1, y1) | 0, 0, 1024, 756 | as above, clipped to the frame |
+| Blur | 5x5 mean | fixed in advance |
+| Dark threshold (resident, below) | 90 | grid 40 to 140: most calibration frames with the blob centroid inside the MARS box (299 of 300) |
+| Bright threshold (intruder, above) | 220 | grid 160 to 240: same rule (300 of 300) |
+| Opening kernel (square) | 3 | grid 3, 5, 7: all tied at 599 of 600, smallest taken |
+| Smoothing | 5 frames, trailing | fixed in advance |
+| Crop side | 448 px | 1.5 x 99th percentile of the larger keypoint box side (295.0 px), both mice pooled, rounded up to a multiple of 32 |
+| Maximum centroid jump | 80 px | 3 x 99th percentile of one-frame MARS center movement (26.4 px), rounded up to 10 |
+| Area range | 2207 to 61965 px | half the 1st percentile (4416) to twice the 99th (30982) of correct blobs, both mice pooled |
+| Carry-forward cap | 15 frames | fixed choice, MARS gives no basis for it |
+| First frame | treated as lost | fixed in advance |
+
+**Implementation choices not spelled out in the accepted proposal** (set in code before the run): tied
+thresholds take the upper middle value (dark tie 80 and 90; bright tie 200 to 230); one kernel for both
+masks; the jump is measured from the last accepted blob centroid; the average uses accepted blobs only and
+restarts after "lost"; scipy and ffmpeg, no OpenCV.
+
+Every frame was tracked and only the samples scored. A carried or lost frame counts as a failure.
+
+**Box test, TEST set only** (box contains all 7 MARS keypoints of the matching mouse; pass is at least 90
+percent for each mouse in each video):
+
+| Video | Resident | Intruder |
+|---|---|---|
+| 1622370886 | 98/100 (98%) | 99/100 (99%) |
+| 1624285452 | 99/100 (99%) | 97/100 (97%) |
+| 663682885 | 99/100 (99%) | 99/100 (99%) |
+| Pooled (shown only) | 296/300 (98.7%) | 295/300 (98.3%) |
+
+**Result: the box test passes.**
+
+**Limits on what this shows:**
+
+- A 448 px box is large against a 1024x768 frame, so containment is an easy test. When the mice are near
+  each other, one crop holds both, and `max_individuals=1` may pick the wrong mouse. The box test does
+  not check this.
+- In at least one close overlay frame (663682885, frame 10717) the MARS resident points lie on top of the
+  intruder's, so MARS is unreliable there.
+- Calibration and TEST frames come from the same videos, so this is not a test on a new video.
