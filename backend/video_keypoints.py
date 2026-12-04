@@ -74,7 +74,7 @@ class UploadGuard:
         code = _access_code()
         if not code:
             return 503, "Video keypoint estimation is not available on this server: no access code is set."
-        if not hmac.compare_digest(headers.get(ACCESS_HEADER, b""), code.encode()):
+        if not hmac.compare_digest(headers.get(ACCESS_HEADER, b"").strip(), code.encode()):
             return 401, "Wrong or missing access code."
         length = headers.get(b"content-length", b"")
         if length.isdigit() and int(length) > MAX_VIDEO_BYTES + _MULTIPART_ALLOWANCE:

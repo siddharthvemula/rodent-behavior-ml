@@ -186,3 +186,10 @@ def test_cors_allows_only_the_live_site():
     assert "access-control-allow-origin" not in denied.headers
     refused = TestClient(app).post(URL, headers={"Origin": live})
     assert refused.status_code == 401 and refused.headers["access-control-allow-origin"] == live
+
+
+@pytest.mark.parametrize("stored, submitted", [(CODE + "\n", CODE), ("  " + CODE, CODE), (CODE, " " + CODE + "\r\n")])
+def test_surrounding_whitespace_cannot_break_the_code(monkeypatch, stored, submitted):
+    monkeypatch.setenv("VIDEO_ACCESS_CODE", stored)
+    # Called directly: an HTTP client would not send these characters.
+    assert video_keypoints.UploadGuard._refusal({b"x-access-code": submitted.encode()}) is None
