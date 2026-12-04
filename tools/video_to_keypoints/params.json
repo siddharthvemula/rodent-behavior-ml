@@ -1,0 +1,21 @@
+{
+ "method_b": {
+  "arena": [
+   0,
+   0,
+   1024,
+   756
+  ],
+  "dark_threshold": 90,
+  "bright_threshold": 220,
+  "kernel": 3,
+  "smooth": 5,
+  "crop_side": 448,
+  "max_jump": 80,
+  "area_range": [
+   2207,
+   61965
+  ],
+  "carry_cap": 15
+ }
+}
