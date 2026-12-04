@@ -97,3 +97,33 @@ No run of this spike has happened yet.
 2. **Touching pair with no previous assignment** (first frame, or identity lost): apply the color rule to
    the two detections as best effort. No special handling; identity swaps from this case count against
    the tracker.
+
+## Method B: brightness crops
+
+Pre-registered 2026-12-04, before any Method B run.
+
+**Method:**
+
+1. Find each mouse by brightness. Resident (mouse index 0) = dark mask, intruder = bright mask, per the
+   identity rule already in this file. Take the largest connected component of each mask after a small
+   morphological opening, and use its centroid.
+2. Smooth each mouse's centroid over time, then cut a fixed-size square window around it (clipped to the
+   frame). Make one crop video per mouse.
+3. Run SuperAnimal-TopViewMouse (hrnet_w32, fasterrcnn_resnet50_fpn_v2, `video_adapt=False`) on each
+   crop video with `max_individuals=1`, then add the crop offsets back to get full-frame keypoints. Use
+   the same 7-keypoint mapping already in this file.
+4. The numeric parameters (dark and bright thresholds, kernel size, smoothing amount, crop size) are set
+   once, from sampled frames of the three Stage A videos only (1622370886, 1624285452, 663682885),
+   recorded in this file, and then frozen before any scored run. Never from the held-out video.
+
+**Tests, in order, each with a pre-set stop rule:**
+
+- **Box test** (CPU, no GPU): in the Stage A videos, the resident box and intruder box each contain all
+  7 MARS keypoints of the matching mouse in at least 90 percent of frames. Diagnostic only, since MARS
+  labels are not human labels. If it fails, stop Method B and ship version 2.
+- **Pose sanity test:** first 600 frames of 663682885 (the same clip as the earlier unscored runs), both
+  mice with all 7 keypoints (likelihood > 0) in at least 540 of 600 frames. If not, stop Method B.
+- Then the existing Stage A gates (both found in at least 90 percent, attack F1 at least 0.616 against
+  human labels, reported next to the 0.90 MARS reference and the attack frame count) and Stage B rules
+  apply unchanged.
+- Hard stop stays Friday 2026-12-04, 3:00 PM Eastern.
