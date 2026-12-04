@@ -33,3 +33,41 @@ evaluated. Held-out video 1575593225 untouched.
 - color-based mouse cropping before the pose model
 - fine-tuning SuperAnimal on MARS-labeled frames from two videos and testing on the third
 - MARS pretrained models
+
+## SuperAnimal scale and threshold sanity runs (entry dated 2026-12-04)
+
+Unscored sanity runs, not Stage A results. First 600 frames of video 663682885, 1024x768, T4,
+DeepLabCut 3.0.3, SuperAnimal-TopViewMouse hrnet_w32 with fasterrcnn_resnet50_fpn_v2 detector,
+`max_individuals=2`. A frame counts as present only if likelihood > 0 for all 7 mapped keypoints.
+
+**Results:**
+
+| Run | animal0 present (of 600) | animal1 present | both present |
+|---|---|---|---|
+| 1. Default settings, original scale | 43 | 3 | 3 |
+| 2. 2x upscaled video (2048x1536), detector 5.5 frames/s | 45 | 4 | 4 |
+| 3. `bbox_threshold=0.3`, original scale | 43 | 3 | 3 |
+| 4. `bbox_threshold=0.01`, original scale | 43 | 3 | 3 |
+
+Run 4 detector boxes: 0 in 557 frames, 1 in 40, 2 in 3.
+
+**Notes:**
+
+- Counts were identical at `bbox_threshold` 0.9 (default), 0.3 and 0.01, so that setting does not appear
+  to change the results in the video path. In the installed code it is passed along as `bboxes_pcutoff`;
+  the detector's own `box_score_thresh` defaults to 0.01. Whether the setting reaches the detector is
+  unconfirmed.
+- **Deviation from my own rule:** the pre-set rule said to try 3x after the 2x run came back under 50%.
+  I skipped it on purpose because 2x changed almost nothing (3 to 4 frames), so the scale hypothesis
+  looked falsified.
+- The `_full.pickle` was reported as saved but not found on disk; the `_before_adapt.json` file was used
+  instead.
+- No held-out data was touched (video 1575593225 never opened). No gates or mapping were changed.
+- **Conclusion so far:** the default off-the-shelf pipeline finds both mice in under 1 percent of frames.
+  Root cause not established.
+
+**Candidate next steps, not yet run:**
+
+- brightness-based mouse crops fed to the pose model
+- fine-tuning on MARS-labeled frames (train on the two no-attack videos, test on 663682885)
+- ship version 2 at the 3:00 PM Friday hard stop
