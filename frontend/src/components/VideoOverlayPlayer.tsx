@@ -1,14 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { buildColorMap } from '../lib/behaviors'
-import { frameAt, parsePredictions, VIDEO_DEMO_BASE, type VideoPredictions, type VideoRecording } from '../lib/videoDemo'
+import { frameAt, type VideoPredictions } from '../lib/videoDemo'
 
 /** Resident, intruder. Chosen to stand out on grayscale footage and to differ from the behavior colors. */
 const MOUSE_COLORS = ['#22d3ee', '#e879f9'] as const
-
-type Load =
-  | { readonly status: 'loading' }
-  | { readonly status: 'error'; readonly message: string }
-  | { readonly status: 'ready'; readonly data: VideoPredictions }
 
 export interface SeekRequest {
   /** Seconds into the video. */
@@ -33,36 +28,29 @@ function drawKeypoints(canvas: HTMLCanvasElement, data: VideoPredictions, frame:
 }
 
 /**
- * One recording: native video controls, with the stored keypoints drawn over it and the stored label above it.
- * Self-contained (own data, own clock), so several can sit side by side. Give it `key={recording.id}`.
+ * A video with native controls, the stored keypoints drawn over it and the stored label above it. It only
+ * replays `data` (null while loading); give it a `key` per video, since it keeps its own clock and error state.
  */
 export function VideoOverlayPlayer({
-  recording,
+  videoUrl,
+  data,
+  title,
   seek,
+  label: videoLabel = title,
+  videoErrorMessage = 'Could not play this video.',
 }: {
-  readonly recording: VideoRecording
+  readonly videoUrl: string
+  readonly data: VideoPredictions | null
+  readonly title: string
   readonly seek?: SeekRequest
+  /** Accessible name of the video element. */
+  readonly label?: string
+  readonly videoErrorMessage?: string
 }) {
-  const [load, setLoad] = useState<Load>({ status: 'loading' })
   const [videoFailed, setVideoFailed] = useState(false)
   const [frame, setFrame] = useState(0)
   const videoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const data = load.status === 'ready' ? load.data : null
-
-  useEffect(() => {
-    const controller = new AbortController()
-    fetch(`${VIDEO_DEMO_BASE}/${recording.id}.json`, { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`)
-        return response.json()
-      })
-      .then((raw) => setLoad({ status: 'ready', data: parsePredictions(raw, recording) }))
-      .catch((error: Error) => {
-        if (!controller.signal.aborted) setLoad({ status: 'error', message: error.message })
-      })
-    return () => controller.abort()
-  }, [recording])
 
   const show = useCallback(
     (time: number) => {
@@ -114,11 +102,10 @@ export function VideoOverlayPlayer({
     return () => cancelAnimationFrame(handle)
   }, [data, show])
 
-  if (load.status === 'error' || videoFailed) {
+  if (videoFailed) {
     return (
       <p className="status status--error" role="alert">
-        Could not load the {recording.condition} recording{load.status === 'error' ? ` (${load.message})` : ''}. The
-        video demo files may not have been generated or uploaded.
+        {videoErrorMessage}
       </p>
     )
   }
@@ -128,7 +115,7 @@ export function VideoOverlayPlayer({
 
   return (
     <figure className="vplayer">
-      <figcaption className="vplayer__title">Condition: {recording.condition}</figcaption>
+      <figcaption className="vplayer__title">{title}</figcaption>
       <div className="vplayer__banner" style={{ borderColor: color }}>
         {data && label ? (
           <>
@@ -146,8 +133,8 @@ export function VideoOverlayPlayer({
         {/* Fullscreen and picture-in-picture would show the video without its overlay, so both are turned off. */}
         <video
           ref={videoRef}
-          src={`${VIDEO_DEMO_BASE}/${recording.id}.mp4`}
-          aria-label={`${recording.condition} recording`}
+          src={videoUrl}
+          aria-label={videoLabel}
           controls
           controlsList="nofullscreen nodownload noremoteplayback"
           disablePictureInPicture

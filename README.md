@@ -75,6 +75,10 @@ python behavior_groups/prepare_video_demo.py # trimmed, re-encoded videos -> the
 
 The media and JSON are git-ignored. The "Video demo" tab appears under `npm run dev`, or in a build with `VITE_VIDEO_DEMO_BASE_URL` set (see `behavior_groups/upload_video_demo.py`). Data: Zelikowsky/Conoscenti, DANDI 000564 (EMBER-DANDI), CC-BY-NC-SA-4.0.
 
+## Your video
+
+Pick a local MP4 and its keypoints JSON; the keypoints go to `/api/predict` and the labels are replayed over the video, which never leaves the browser. Coordinates from a 1024x768 video are rescaled in the browser first (checkbox, on by default). The tab appears under `npm run dev` (set `VITE_YOUR_VIDEO_ENABLED=false` to hide it) and in a build only with `VITE_YOUR_VIDEO_ENABLED=true`.
+
 ## License
 Code in this repo is MIT licensed (see `LICENSE`). This does not apply to the third-party dataset referenced above, which remains under its own license (CC BY 4.0, attribution required).
 
