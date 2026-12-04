@@ -33,3 +33,34 @@ Rules are in `docs/tracking_spike3_gates.md`.
 - The Method B brightness thresholds D reuses were set using frames from all three Stage A videos, including 663682885.
 - The error is agreement with MARS output, not with human annotation.
 - Why attack is never predicted was not tested.
+
+## Note on the MARS reference F1, and Method C setup (2026-12-04, before any Method C training)
+
+**0.90 versus 0.94.** The gates file quotes a MARS-keypoint attack F1 of 0.90 for 663682885. In the repo docs, "0.90 MARS" first appears in commit `aa731db` (the Method B pre-registration), with no calculation recorded with it. The recorded calculation, `docs/tracking_spike_gates.md` section 4, gives 0.940 for this video (476 true positives, 47 false positives, 14 misses). Measuring it again with the same pipeline gives 0.9398. So 0.94 is the traceable value, and no computed source for 0.90 was found. The gates file is not edited. No bar depends on this number.
+
+**Method C setup choice.** Bars 3 and 4 need Method C keypoints on every frame of the two training videos. Those crops are not part of the uploaded dataset (600 MB limit), so `score.py` runs the saved model on them on the Mac with the same crop code. Training and test predictions run on a Colab GPU, so the two devices can differ very slightly.
+
+## Method C verdict (2026-12-04)
+
+Code: `tools/method_c/`, committed in `2ebad2f` before training.
+
+| bar | need | result | verdict |
+|---|---|---|---|
+| 1 median error, 663682885 | <= 15 px | 7.2 px | PASS |
+| 1 p90 error, 663682885 | <= 40 px | 16.2 px | PASS |
+| 2 attack F1 (490 frames) | >= 0.40 | 0.625 (MARS 0.940) | PASS |
+| 3 false attack, 1622370886 | <= MARS + 10 points | 0.0% (MARS 0.0%) | PASS (optimistic, training video) |
+| 3 false attack, 1624285452 | <= MARS + 10 points | 0.0% (MARS 0.2%) | PASS (optimistic, training video) |
+| 4 both present, 1622370886 | >= 90% | 96.7% | PASS |
+| 4 both present, 1624285452 | >= 90% | 96.9% | PASS |
+| 4 both present, 663682885 | >= 90% | 98.0% | PASS |
+
+**OVERALL: PASS**
+
+Caveats:
+
+- Single test video, preliminary evidence only.
+- MARS output is the reference, not human ground truth.
+- Bar 3 is optimistic for Method C.
+- F1 0.625 is well below the 0.940 MARS-keypoint F1.
+- Stage B on the held-out video has not been run and runs once only after the owner confirms.
