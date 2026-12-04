@@ -205,3 +205,27 @@ percent for each mouse in each video):
 - In at least one close overlay frame (663682885, frame 10717) the MARS resident points lie on top of the
   intruder's, so MARS is unreliable there.
 - Calibration and TEST frames come from the same videos, so this is not a test on a new video.
+
+## Method B amendment: pose sanity correctness check
+
+Added 2026-12-04, before any Method B pose run.
+
+The pose sanity test (first 600 frames of 663682885) passes only if BOTH:
+
+- (a) both mice have all 7 keypoints (likelihood > 0) in at least 540 of 600 frames, AND
+- (b) in at least 90 percent of the frames where both are present, the resident-crop skeleton is closer to
+  the MARS resident than to the MARS intruder, AND the intruder-crop skeleton is closer to the MARS
+  intruder than to the MARS resident (closeness = mean distance over the 7 keypoints in full-frame
+  pixels).
+
+**Reason:** the 448 px crops can contain both mice, so presence alone could pass when both crops show the
+same mouse. MARS is a diagnostic reference, not human truth. If the test fails, Method B stops and we ship
+version 2.
+
+**How it is computed, fixed before the run:**
+
+- A frame where a mouse's blob is carried forward or lost counts as that mouse not present (as in
+  amendment 3), whatever the pose model returns.
+- A box clipped at the frame edge is placed at the top left of a black 448x448 crop frame, so full-frame
+  keypoints are crop keypoints plus the box's top-left corner. A lost mouse gets an all-black crop frame.
+- Crop videos are grayscale.
