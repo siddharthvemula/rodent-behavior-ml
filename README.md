@@ -81,7 +81,21 @@ Pick a local MP4 and its keypoints JSON; the keypoints go to `/api/predict` and 
 
 ## Video to keypoints (experimental)
 
-**EXPERIMENTAL: keypoints estimated from video by our own model, tested on one video, attack F1 0.625 vs 0.94 with MARS keypoints.**
+**EXPERIMENTAL, not in the live app: keypoints estimated from video by our own model.**
+
+Results of a broader test on 15 recordings (spike 6):
+
+- Keypoint error, pooled: median 8.0 px, p90 20.6 px; all 15 recordings within the bar (median at most 15 px, p90 at most 40 px).
+- Attack F1: 0.500, versus 0.817 with MARS keypoints.
+- Both mice present: 94.7 percent of all frames, but only 67.2 percent of attack frames, with 0 of 10 attack recordings reaching 90 percent. The cause has not been determined.
+- False-attack rate: 0 per hour, because the model (Method C) predicted no attack on the five recordings without attack. It tends to stay quiet; this is not a precision result.
+
+Limits:
+
+- These recordings were used in earlier classifier checks and in the scale-factor calculation.
+- The reference is MARS output, not human-marked points.
+- Same camera setup only: 1024x768, one dark and one white mouse.
+- The tool refuses clips where both mice are present in under 90 percent of frames.
 
 `tools/video_to_keypoints/` turns a raw top-view video into the keypoints JSON that the Your video tab accepts. It runs offline: brightness tracking finds the dark (resident) and bright (intruder) mouse, then a small network places the seven points on each. It needs torch, torchvision, numpy, scipy, Pillow and imageio-ffmpeg, plus the model weights, which are not in the repository.
 
