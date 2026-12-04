@@ -63,7 +63,7 @@ Vercel Functions cap every request body at 4.5MB, with no way to raise it, this 
   | 3 | `other` |
 
   The old placeholder labels (`grooming`, `rearing`) no longer exist. `other` is the majority class in CalMS21, so evaluate with macro-F1 and per-class F1, never plain accuracy.
-- Source data: CalMS21 Task 1 (`task1_classic_classification.zip`, ~457 MB) from [CaltechDATA](https://data.caltech.edu/records/s0vdx-0k302). Cite the CalMS21 paper. Never commit raw data (`/data/raw/` is gitignored). Note the Caltech record page lists CalMS21 as CC BY 4.0, not the CC BY-NC-SA in PROJECT_PLAN.md; we're staying non-commercial and citing regardless.
+- Source data: CalMS21 Task 1 (`task1_classic_classification.zip`, ~457 MB) from [CaltechDATA](https://data.caltech.edu/records/s0vdx-0k302). Cite the CalMS21 paper. Never commit raw data (`/data/raw/` is gitignored). The Caltech record lists CalMS21 as CC BY 4.0 (Creative Commons Attribution 4.0 International); we're staying non-commercial and citing regardless.
 - Compare semantics: a control-vs-treated comparison is two separate dyadic recordings run through the classifier, diffing label frequencies. CalMS21 has no real treatment labels, so the demo compares two arbitrary recordings and must say so honestly.
 
 ## Model status (updated Nov 20)
@@ -74,5 +74,5 @@ The backend serves a real model trained on CalMS21 Task 1: a class-balanced scik
 Upload handling (`backend/main.py`):
 - Valid keypoints JSON -> real inference.
 - JSON with a `frames` key that doesn't match the schema (including the retired single-animal format) -> **422** with the reason. Never a fabricated result.
-- `frame_rate` outside 1-500 -> 422. Any valid rate is resampled to 30 Hz internally.
+- `frame_rate` outside 10 to 500 -> 422. Any valid rate is resampled to 30 Hz internally.
 - Anything that isn't keypoints JSON at all (e.g. a raw video, since there is no pose-extraction step from video to keypoints yet) -> **415** with an explanation. For `/api/compare` the detail names which file (`control` or `treated`) was rejected. The backend never returns made-up results; an earlier stopgap that did was removed on Nov 18.
