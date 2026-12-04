@@ -10,7 +10,10 @@ Coordinates are written in 1024x768 video pixels by default, because the Your vi
 coordinates already multiplied by that factor, for sending straight to /api/predict.
 """
 import argparse
+import functools
 import json
+import multiprocessing
+import os
 import re
 import subprocess
 import sys
@@ -26,6 +29,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(ROOT / "backend")]
 import crops  # noqa: E402
+import limits  # noqa: E402
 import model as network  # noqa: E402
 from mapping import assemble  # noqa: E402
 from method_b import HEIGHT, WIDTH  # noqa: E402
@@ -44,7 +48,7 @@ class Rejected(Exception):
 
 
 def probe(path):
-    """(width, height, fps) as ffmpeg reports them."""
+    """(width, height, fps, seconds or None) as ffmpeg reports them."""
     text = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-hide_banner", "-i", str(path)],
                           capture_output=True, text=True).stderr
     line = next((l for l in text.splitlines() if "Video:" in l), "")
@@ -52,7 +56,7 @@ def probe(path):
     fps = re.search(r"([\d.]+) fps", line)
     if not size or not fps:
         raise Rejected(f"Could not read a video stream from {path}.")
-    return int(size[1]), int(size[2]), float(fps[1])
+    return int(size[1]), int(size[2]), float(fps[1]), limits.duration_seconds(text)
 
 
 def check_size(width, height):
@@ -68,6 +72,14 @@ def resized(path, folder):
     return out
 
 
+def limit_workers(count):
+    """VIDEO_TO_KEYPOINTS_WORKERS: cap the worker processes and torch threads (unset means the usual defaults)."""
+    if count:
+        n = max(1, int(count))
+        torch.set_num_threads(n)
+        crops.Pool = functools.partial(multiprocessing.Pool, n)
+
+
 def load_model(weights):
     device = "mps" if torch.backends.mps.is_available() else "cpu"
     net = network.build_model(pretrained=False)
@@ -75,12 +87,14 @@ def load_model(weights):
     return net.to(device), device
 
 
-def keypoints_from_video(path, net, device, max_frames=None):
+def keypoints_from_video(path, net, device, max_frames=None, frame_limit=None, over_limit=""):
     """(keypoints (T,2,7,2) in 1024x768 px, found (T,2) bool)."""
     rows = []
     for i, row in crops.video_crops(path):
         if max_frames is not None and i >= max_frames:
             break
+        if frame_limit is not None and i >= frame_limit:  # the header can understate the length
+            raise Rejected(over_limit)
         rows += [(i, m, image, origin, present) for m, (image, origin, present) in enumerate(row)]
     if not rows:
         raise Rejected("No frames could be decoded.")
@@ -95,14 +109,19 @@ def to_json(kp, fps):
                   for mouse in frame]} for frame in kp]}
 
 
-def convert(video, out, weights, scaled=False, max_frames=None, stats=None):
-    width, height, fps = probe(video)
+def convert(video, out, weights, scaled=False, max_frames=None, stats=None, max_seconds=None):
+    width, height, fps, reported = probe(video)
     check_size(width, height)
+    frame_limit, over_limit = None, ""
+    if max_seconds is not None:
+        frame_limit, over_limit = limits.max_frames_allowed(fps, max_seconds), limits.too_long(max_seconds)
+        if reported is not None and reported > max_seconds + 1 / fps + 0.005:  # before any heavy work
+            raise Rejected(over_limit)
     net, device = load_model(weights)
     start = time.perf_counter()
     with tempfile.TemporaryDirectory() as folder:
         source = video if (width, height) == (WIDTH, HEIGHT) else resized(video, folder)
-        kp, found = keypoints_from_video(source, net, device, max_frames)
+        kp, found = keypoints_from_video(source, net, device, max_frames, frame_limit, over_limit)
     seconds = len(kp) / fps
     if seconds < MIN_SECONDS:
         raise Rejected(f"The video is only {seconds:.1f} s long. At least {MIN_SECONDS:g} s is needed.")
@@ -137,9 +156,11 @@ def main(argv=None):
     ap.add_argument("--scaled", action="store_true", help="write coordinates already scaled by 0.773765446567018")
     ap.add_argument("--max-frames", type=int, help="only process the first N frames")
     ap.add_argument("--stats", type=Path, help="also write presence statistics to this JSON file")
+    ap.add_argument("--max-seconds", type=float, help="reject (never trim) videos longer than this")
     args = ap.parse_args(argv)
+    limit_workers(os.environ.get("VIDEO_TO_KEYPOINTS_WORKERS"))
     try:
-        convert(args.video.expanduser(), args.output.expanduser(), args.weights.expanduser(), args.scaled, args.max_frames, args.stats)
+        convert(args.video.expanduser(), args.output.expanduser(), args.weights.expanduser(), args.scaled, args.max_frames, args.stats, args.max_seconds)
     except (Rejected, UploadRejected) as exc:
         raise SystemExit(f"REJECTED: {exc}")
 
