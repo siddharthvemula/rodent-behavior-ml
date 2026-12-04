@@ -71,3 +71,31 @@ Run 4 detector boxes: 0 in 557 frames, 1 in 40, 2 in 3.
 - brightness-based mouse crops fed to the pose model
 - fine-tuning on MARS-labeled frames (train on the two no-attack videos, test on 663682885)
 - ship version 2 at the 3:00 PM Friday hard stop
+
+## Method B results and stop (2026-12-04)
+
+**Box test** (frozen parameters, TEST set = second half of each Stage A video): all mice at 97 percent or
+higher in every video, pooled 98.7 percent resident and 98.3 percent intruder. **Passed.**
+
+**Pose sanity test** (first 600 frames of 663682885, Colab T4, DeepLabCut 3.0.3, SuperAnimal-TopViewMouse
+hrnet_w32 with fasterrcnn_resnet50_fpn_v2, `max_individuals=1`, on the 448 px crops):
+
+- Blob found for both mice in 600 of 600 frames.
+- All 7 keypoints (likelihood > 0) present in the resident crop in 3 frames, in the intruder crop in
+  7 frames, and in both in 1 of 600 frames (the rule needed 540).
+- The correct-mouse check was 100 percent of that single frame, which is not meaningful.
+- **Result: FAIL** under the pre-registered rule.
+
+**Decision:** Method B stopped per the pre-registered stop rule. No Stage A scored run and no Stage B
+(held-out) run was done. Version 2 ("Your video" tab) is the deliverable.
+
+**Notes:**
+
+- A SciPy compatibility fix (commit `bb92365`, one line, identical on 600 frames on the Mac) was needed
+  to run in Colab.
+- Root cause of the pose failure is not established (possible domain mismatch for black and white mice or
+  grayscale crops; untested).
+- The detector took about 85 and 93 seconds per 600-frame crop video on a T4.
+- The held-out video was never opened.
+
+No post hoc variants were run, because that would not be covered by the pre-registration.
