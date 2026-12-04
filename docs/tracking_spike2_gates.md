@@ -86,3 +86,14 @@ No run of this spike has happened yet.
    Verify the frame count equals T before any run.
 5. Stage A pass conditions stay exactly as written earlier. The identity rule is part of the system
    under test, so identity swaps count against it.
+
+### Gap fixes, written before any tracker run
+
+1. **Lone detection:** when only one mouse is detected in a frame, compute its brightness score (mean of
+   median grayscale in 9x9 windows at neck, left hip, right hip). Score below 150 means resident
+   (index 0), 150 or above means intruder (index 1). The cutoff 150 is the midpoint of the measured
+   means (about 75 to 79 for the resident, about 216 to 224 for the intruder) and must not be changed
+   after seeing tracker output.
+2. **Touching pair with no previous assignment** (first frame, or identity lost): apply the color rule to
+   the two detections as best effort. No special handling; identity swaps from this case count against
+   the tracker.
