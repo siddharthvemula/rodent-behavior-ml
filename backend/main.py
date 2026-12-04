@@ -32,6 +32,7 @@ made-up results (all checks live in validation.py, see HARDENING_PLAN.md):
 Short tracking gaps are repaired and reported in the job's `warnings`.
 """
 import logging
+import os
 import sys
 import uuid
 from collections import OrderedDict
@@ -66,7 +67,15 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="Rodent Behavior ML API", lifespan=lifespan)
+# Set only on the separate video server, which then serves the video-to-keypoints routes and nothing else: no
+# prediction, comparison, jobs, health or API docs, none of which ask for the access code.
+VIDEO_SERVER_ONLY = os.environ.get("VIDEO_SERVER_ONLY", "").strip().lower() in ("1", "true")
+
+app = FastAPI(
+    title="Rodent Behavior ML API",
+    lifespan=lifespan,
+    **({"docs_url": None, "redoc_url": None, "openapi_url": None} if VIDEO_SERVER_ONLY else {}),
+)
 # The live frontend calls a separate video server from the browser, so that one origin is allowed. CORS is added
 # last, which makes it outermost: preflights are answered and the guard's refusals stay readable by the page.
 app.add_middleware(UploadGuard)
@@ -267,5 +276,8 @@ def health():
     return {"status": "ok", "model_loaded": True}
 
 
-api.include_router(video_router)
-app.include_router(api)
+if VIDEO_SERVER_ONLY:
+    app.include_router(video_router, prefix="/api")
+else:
+    api.include_router(video_router)
+    app.include_router(api)
