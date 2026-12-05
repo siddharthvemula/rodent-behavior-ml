@@ -92,3 +92,11 @@ variant is run on the held-out set. No threshold, definition or recording list c
 
 A win would be evidence of relative improvement on resized recordings from one lab and one camera setup.
 It would not remove the "experimental" label.
+
+## Disclosure and exclusion, 2026-12-05: recording 1870368630
+
+On 2026-12-05 Mehul sent 60 second rendered clips (a tracked clip and a live replay clip) of recording 1870368630, which is in the held-out no-attack set. The tool and model that made them are not yet known.
+
+Before any held-out results exist, recording 1870368630 is excluded from the held-out no-attack set. The set now has 6 recordings: 1239781346, 1239915365, 1515302644, 2120950784, 648966646, 764405255. It must not be described as unopened.
+
+We had not run Method C on this recording, and no result from it was used to make this decision.
