@@ -116,3 +116,23 @@ A teammate's separate YOLO-pose model (e_v3, declared by him) was trained, tuned
 - Method C has not been run by us on these recordings.
 - Any head-to-head comparison between the teammate's model and Method C on them would be invalid.
 - Nothing in spike 4's bars (663682885 and the 8 side recordings) overlaps his declared lists.
+
+## Disclosure, 2026-12-05: the teammate's answers about 1870368630 and 1624285452
+
+These are the teammate's own statements as relayed to us. We have not independently verified them.
+
+**1. Recording 1870368630**
+- The submitted model e_v3 never used it.
+- It was in the validation set of his earlier models e_v1 and e_v2, which used 40 of its frames only to pick a checkpoint and did not train on it.
+- The tracked clip and the live clip were made from it with e_v1.
+- He also measured e_v1 pixel error against MARS keypoints on it and ran the classifier on its MARS keypoints.
+- It is among the 50 recordings in the old classifier check.
+
+**2. Recording 1624285452**
+- It was in the validation set of all three of his model versions and was never trained on.
+- He ran e_v1 and the classifier on a 60 s clip of it from frame 6935.
+- Earlier, he ran SAM 2 and a zero-shot YOLO segmentation on it.
+
+**3. Scale factor**
+- His behavior classifier's scale factor (0.774) was fitted on unlabeled pose from all 50 recordings before our hold-out request.
+- It plays no part in his keypoint files.
