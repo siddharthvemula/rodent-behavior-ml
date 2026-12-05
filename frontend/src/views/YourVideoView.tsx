@@ -312,6 +312,7 @@ export function YourVideoView({
             data={analysis.data}
             title={video?.name ?? 'Your video'}
             label="Your video"
+            showProbabilities
             videoErrorMessage="This browser cannot play that video. Use an MP4 with H.264 encoding."
           />
         </>

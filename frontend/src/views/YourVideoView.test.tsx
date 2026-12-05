@@ -38,6 +38,8 @@ describe('YourVideoView', () => {
     await analyze(predict)
     expect(await screen.findByText('investigation')).toBeVisible()
     expect(screen.getByText('model score 70%')).toBeVisible()
+    expect(screen.getByRole('meter', { name: 'Investigation 70%' })).toBeVisible()
+    expect(screen.getAllByRole('meter')).toHaveLength(4)
     expect(screen.getByText('Short recording (4.0 s)')).toBeVisible()
     expect(screen.getByLabelText('Your video')).toHaveAttribute('src', 'blob:local')
     expect(screen.getByRole('note')).toHaveTextContent(/your video is not analyzed and stays in your browser/i)

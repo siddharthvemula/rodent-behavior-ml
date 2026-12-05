@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { buildColorMap } from '../lib/behaviors'
 import { frameAt, type VideoPredictions } from '../lib/videoDemo'
+import { ProbabilityBars } from './ProbabilityBars'
 
 /** Resident, intruder. Chosen to stand out on grayscale footage and to differ from the behavior colors. */
 const MOUSE_COLORS = ['#22d3ee', '#e879f9'] as const
@@ -38,6 +39,7 @@ export function VideoOverlayPlayer({
   seek,
   label: videoLabel = title,
   videoErrorMessage = 'Could not play this video.',
+  showProbabilities = false,
 }: {
   readonly videoUrl: string
   readonly data: VideoPredictions | null
@@ -46,6 +48,8 @@ export function VideoOverlayPlayer({
   /** Accessible name of the video element. */
   readonly label?: string
   readonly videoErrorMessage?: string
+  /** Adds a bar per behavior for the current frame, where `data` has probabilities. */
+  readonly showProbabilities?: boolean
 }) {
   const [videoFailed, setVideoFailed] = useState(false)
   const [frame, setFrame] = useState(0)
@@ -116,17 +120,22 @@ export function VideoOverlayPlayer({
   return (
     <figure className="vplayer">
       <figcaption className="vplayer__title">{title}</figcaption>
-      <div className="vplayer__banner" style={{ borderColor: color }}>
-        {data && label ? (
-          <>
-            <span className="vplayer__swatch" style={{ background: color }} aria-hidden="true" />
-            <span>
-              Model predicts: <strong>{label}</strong>
-            </span>
-            <span className="muted">model score {Math.round(data.confidence[frame] * 100)}%</span>
-          </>
-        ) : (
-          <span className="muted">Loading predictions…</span>
+      <div className="vplayer__head">
+        <div className="vplayer__banner" style={{ borderColor: color }}>
+          {data && label ? (
+            <>
+              <span className="vplayer__swatch" style={{ background: color }} aria-hidden="true" />
+              <span>
+                Model predicts: <strong>{label}</strong>
+              </span>
+              <span className="muted">model score {Math.round(data.confidence[frame] * 100)}%</span>
+            </>
+          ) : (
+            <span className="muted">Loading predictions…</span>
+          )}
+        </div>
+        {showProbabilities && data && (
+          <ProbabilityBars classes={data.behaviors} row={data.probabilities?.[frame]} winner={data.labels[frame]} />
         )}
       </div>
       <div className="vplayer__stage">
