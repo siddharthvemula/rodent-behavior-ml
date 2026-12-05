@@ -100,3 +100,19 @@ On 2026-12-05 Mehul sent 60 second rendered clips (a tracked clip and a live rep
 Before any held-out results exist, recording 1870368630 is excluded from the held-out no-attack set. The set now has 6 recordings: 1239781346, 1239915365, 1515302644, 2120950784, 648966646, 764405255. It must not be described as unopened.
 
 We had not run Method C on this recording, and no result from it was used to make this decision.
+
+## Disclosure, 2026-12-05 5:39 PM ET: a teammate's model used every held-out recording
+
+A teammate's separate YOLO-pose model (e_v3, declared by him) was trained, tuned or tested on every identity held-out recording: all 13 attack recordings (9 trained, 2 tuned, 2 test) and all 6 no-attack recordings (5 trained, 1 test).
+
+| Set | His use | Recording IDs |
+|---|---|---|
+| Held-out attack | Trained (9) | 1106234543, 1108562754, 1205744881, 1569549849, 1633648033, 415753207, 495514130, 671081773, 911333935 |
+| Held-out attack | Tuned (2) | 1386249360, 1792494407 |
+| Held-out attack | Test (2) | 1641568569, 639121386 |
+| Held-out no-attack | Trained (5) | 1239781346, 1239915365, 1515302644, 2120950784, 648966646 |
+| Held-out no-attack | Test (1) | 764405255 |
+
+- Method C has not been run by us on these recordings.
+- Any head-to-head comparison between the teammate's model and Method C on them would be invalid.
+- Nothing in spike 4's bars (663682885 and the 8 side recordings) overlaps his declared lists.
