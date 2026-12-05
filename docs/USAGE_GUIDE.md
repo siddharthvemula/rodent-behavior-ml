@@ -62,7 +62,7 @@ Results apply to these 32 mice only. You cannot upload data here.
 
 ### Behavior groups: a fixed example, mostly human scoring
 
-This tab compares naive, stress (foot shock), social isolation and mated resident mice from one lab (DANDI 000564), using that lab's **human** annotations. None of the 36 planned comparisons with naive mice was significant after correction. That does not show the groups are the same; the groups are small.
+This tab compares naive, stress (foot shock), social isolation and mated resident mice from one lab (EMBER-DANDI 000564), using that lab's **human** annotations. None of the 36 planned comparisons with naive mice was significant after correction. That does not show the groups are the same; the groups are small.
 
 At the end of the **Detail** view, a separate section checks this project's classifier against that lab's human **attack** labels. You cannot upload data here.
 
@@ -172,7 +172,7 @@ Before relying on results from your lab, score a sample of your own recordings b
 
 ## 6. Data licenses
 
-The demo video footage and its pose data come from the InvincibleJellyfish lab (Moriel Zelikowsky, Michael Conoscenti), in **DANDI 000564** on the EMBER-DANDI archive, licensed **[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)**.
+The demo video footage and its pose data come from the InvincibleJellyfish lab (Moriel Zelikowsky, Michael Conoscenti), in **EMBER-DANDI 000564**, licensed **[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)**.
 
 If you reuse the footage, pose data or clips made from them:
 
@@ -187,7 +187,7 @@ Other sources: CalMS21 (Sun et al., 2021) is listed as CC BY 4.0, and the pharma
 ## Citing and credit
 
 - **This tool:** cite the project repository, siddharthvemula/rodent-behavior-ml (https://github.com/siddharthvemula/rodent-behavior-ml). The repository has no citation file. Its `LICENSE` file (MIT) covers the code.
-- **Demo footage:** credit DANDI 000564 (CC-BY-NC-SA-4.0), as described in section 6.
+- **Demo footage:** credit EMBER-DANDI 000564 (CC-BY-NC-SA-4.0), as described in section 6.
 
 ## 7. FAQ
 

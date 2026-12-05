@@ -41,6 +41,7 @@ Rule: never say a number without its scope. "F1" below is attack F1 unless it sa
 - **"Were these recordings unseen?"** Method C's network did not train on them, but they had been used in earlier classifier checks and in the scale-factor calculation.
 - **"Did you fix it?"** Not as of December 5: the lock-out fix has not been built. It has a pre-registered gate it must pass first.
 - **"Have you run it on the held-out recordings?"** Method C has not been run by us on them. One recording (1870368630) was removed from the held-out no-attack set on December 5 after clips of it were received from a teammate, leaving 6. The earlier keypoint classifier check used MARS keypoints from all 50 recordings, so "held-out" here means not run through the video method.
+- **"What is MARS?"** The Mouse Action Recognition System (MARS), Segalin et al., eLife 2021;10:e63720, doi 10.7554/eLife.63720; its keypoints ship with the dataset, and we use them as the reference, not as a benchmarked system. Pixel error is measured against MARS tracker output, not human-marked points.
 
 ## Do not say
 
