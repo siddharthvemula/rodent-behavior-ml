@@ -80,3 +80,9 @@ A replacement may therefore be a recording with attack even where the replaced o
 **C2:** recorded as not run. No C2 model or prediction was found.
 
 No metric or threshold is changed. These recordings are not unseen by the evaluation pipeline (see the spike 6 gates, section 7).
+
+## Amendment, 2026-12-05 3:30 PM ET: late files
+
+Mehul's files were not received by the 9:00 AM ET deadline or by the 12:00 PM ET scoring time on Saturday 2026-12-05. No scores have been seen.
+
+Late files are accepted until Sunday 2026-12-06 12:00 PM ET and are scored under the same fixed rules. Anything that arrives later is recorded as not scored.
