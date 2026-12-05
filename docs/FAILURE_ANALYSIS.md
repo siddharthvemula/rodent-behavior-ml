@@ -21,28 +21,28 @@ Measured on 14,774 human-labeled attack frames from 11 development recordings. "
 
 Outside attacks, both mice were found in 96.1% of frames and were usable in 92.4%.
 
-## One cause we traced: a lock-out in the cropper
+## One traced cause: cropper lock-out
 
-Before our network runs, a cropper finds each mouse by brightness. If a mouse seems to jump more than 80 pixels, the cropper rejects it but keeps comparing with the old position until a timeout.
+Before our network, a cropper finds each mouse by brightness. If a mouse seems to jump more than 80 pixels, the cropper rejects it but keeps comparing with the old position until a timeout.
 
 - **636 of 1,309** loss runs are exactly 16 frames long, matching that timeout.
 - Those runs hold **73.8%** of the lost mouse-frames during attacks.
 
 We inferred this from run lengths and code; saved results do not record why frames were lost, and we do not know what first triggers a rejection.
 
-It does **not** explain the 37.6% found but not usable; we have not tested their cause.
+It does **not** explain the 37.6% found but not usable (cause untested).
 
 ## What we committed to in advance
 
 - A fix is tried on development recordings first and must raise "usable on both mice" by at least **10 points** (to at least 39.5%).
-- A separate held-out set, including attack data **on resized 1280x960 recordings**, is not run through Method C unless the fix passes that gate.
+- A held-out set, including attack data **on resized 1280x960 recordings**, is not run through Method C unless the fix passes that gate.
 - A fix that does not pass is not adopted.
 
-**Status on December 5, 2026:** the lock-out fix has not been built, and Method C has not been run by us on the held-out recordings. One recording (1870368630) was removed from the held-out no-attack set on December 5 after clips of it were received from a teammate, leaving 6. The earlier keypoint classifier check used the MARS keypoints of all 50 recordings from the one lab we use, so "held-out" here means not run through the video method. Our own estimate is that fixing the lock-out alone may not be enough to pass.
+**Status on December 5, 2026:** the lock-out fix has not been built, and Method C has not been run by us on the held-out recordings. One recording (1870368630) was removed from the held-out no-attack set on December 5 after clips of it were received from a teammate, leaving 6. For the remaining held-out recordings, a teammate's separate model trained, tuned or tested on all of them, so they cannot serve as an independent test of that model. The earlier keypoint classifier check used MARS keypoints from all our 50 recordings, so "held-out" here means only that we have not run our video method on them. Our own estimate is that fixing the lock-out alone may not be enough to pass.
 
 ## Limits
 
-"Error" means disagreement with **MARS keypoints**, from another tracking program, not human-marked points. For the recordings we use (one lab, 50 videos), `videos.csv` lists MARS and the same seven body points; the whole dataset mixes DeepLabCut (342), SLEAP (195) and MARS (50). MARS can be wrong, especially when mice overlap, so some counted failure may be its error. We have not measured how much.
+"Error" means disagreement with **MARS keypoints**, from another tracking program, not human-marked points. For our 50 recordings (one lab), `videos.csv` lists MARS and the same seven body points; the whole dataset mixes DeepLabCut (342), SLEAP (195) and MARS (50). MARS can be wrong, especially when mice overlap, so some counted failure may be its error. We have not measured how much.
 
 All results are from one lab's recordings; cross-lab generalization is untested.
 
