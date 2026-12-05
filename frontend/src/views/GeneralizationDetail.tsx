@@ -75,7 +75,8 @@ export function GeneralizationDetail({ check }: { readonly check: ClassifierChec
               lab recorded CalMS21, and co-authored the paper on the MARS tracking system, most of whose behavior-classifier videos
               come from CalMS21 Task 1. CalMS21 and the recordings used here (one lab) both use MARS tracking with the same seven body
               points and a resident&ndash;intruder test with C57Bl/6J-background residents and BALB/c intruders. Other labs in the same
-              archive use other trackers. We found nothing showing that Zelikowsky recorded or scored any CalMS21 video. This does not show how the model would do at an unconnected lab or with a different tracker.
+              archive use other trackers. We found nothing showing that Zelikowsky recorded or scored any CalMS21 video. This does not show
+              how the model would do at an unconnected lab or with a different tracker.
             </li>
             <li>
               <strong>Shared footage: none found, within the limits of the search.</strong> We compared the tracked poses of CalMS21
