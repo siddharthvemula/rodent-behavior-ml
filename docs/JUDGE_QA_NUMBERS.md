@@ -39,7 +39,8 @@ Rule: never say a number without its scope. "F1" below is attack F1 unless it sa
 
 - **"Compared with what?"** MARS keypoints are another tracker's output, not human-marked points.
 - **"Were these recordings unseen?"** Method C's network did not train on them, but they had been used in earlier classifier checks and in the scale-factor calculation.
-- **"Did you fix it?"** Not as of December 4. A narrow fix has a pre-registered gate it must pass first.
+- **"Did you fix it?"** Not as of December 5: the lock-out fix has not been built. It has a pre-registered gate it must pass first.
+- **"Have you run it on the held-out recordings?"** Method C has not been run by us on them. One recording (1870368630) was removed from the held-out no-attack set on December 5 after clips of it were received from a teammate, leaving 6. The earlier keypoint classifier check used MARS keypoints from all 50 recordings, so "held-out" here means not run through the video method.
 
 ## Do not say
 

@@ -35,10 +35,10 @@ This does **not** explain the 37.6% of frames where both mice are found but the 
 ## What we committed to in advance
 
 - A fix is tried on development recordings first. It must raise "usable on both mice" by at least **10 points** (to at least 39.5%).
-- A separate held-out set, which includes attack data **on resized 1280x960 recordings**, stays unopened unless the fix passes that gate.
+- A separate held-out set, which includes attack data **on resized 1280x960 recordings**, is not run through Method C unless the fix passes that gate.
 - A fix that does not pass is not adopted.
 
-**Status on December 4, 2026:** the fix has not been built, and the held-out set has not been opened. Our own estimate is that fixing the lock-out alone may not be enough to pass.
+**Status on December 5, 2026:** the lock-out fix has not been built, and Method C has not been run by us on the held-out recordings. One recording (1870368630) was removed from the held-out no-attack set on December 5 after clips of it were received from a teammate, leaving 6. The earlier keypoint classifier check used MARS keypoints from all 50 recordings, so "held-out" here means not run through the video method. Our own estimate is that fixing the lock-out alone may not be enough to pass.
 
 ## A caution about the reference
 
