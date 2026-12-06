@@ -77,6 +77,18 @@ describe('VideoDemoView', () => {
     expect(screen.getByLabelText('stress recording')).toBe(untouched) // changing one side leaves the other playing
   })
 
+  it('shows no probability bars, even for data that has probabilities', async () => {
+    vi.stubGlobal('fetch', (url: string) => {
+      const r = VIDEO_RECORDINGS.find((x) => url.endsWith(`${x.id}.json`))!
+      const data = { ...predictions(r.id, r.condition, 0), probabilities: [[0.9, 0.05, 0.03, 0.02]] }
+      return Promise.resolve(new Response(JSON.stringify(data)))
+    })
+    render(<VideoDemoView />)
+    expect(await screen.findByText('attack')).toBeVisible()
+    expect(screen.queryByRole('meter')).not.toBeInTheDocument()
+    expect(screen.queryByText(/classifier confidence per behavior/i)).not.toBeInTheDocument()
+  })
+
   it('says so when the files are missing', async () => {
     vi.stubGlobal('fetch', () => Promise.resolve(new Response('', { status: 404 })))
     render(<VideoDemoView />)

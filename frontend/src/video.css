@@ -23,6 +23,19 @@
 .vplayer__banner { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border: 2px solid rgba(255, 255, 255, 0.2); border-radius: 14px; padding: 10px 14px; margin-bottom: 10px; background: rgba(255, 255, 255, 0.07); font-size: 1.05rem; transition: border-color 0.2s ease; font-variant-numeric: tabular-nums; }
 .vplayer__swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: none; }
 .vplayer__banner .muted { color: #b9b5d9; margin-left: auto; font-size: 0.9rem; }
+.vplayer__head { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.vplayer__head .vplayer__banner { flex: 1 1 280px; margin-bottom: 0; }
+.vbars { flex: 0 1 300px; min-width: min(260px, 100%); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.vbars ul { list-style: none; margin: 0; padding: 0; }
+.vbars li { display: grid; grid-template-columns: 7.5em 1fr 3em; align-items: center; gap: 8px; }
+.vbars li.is-winner { font-weight: 800; }
+.vbars__track { height: 8px; border-radius: 4px; overflow: hidden; background: rgba(255, 255, 255, 0.1); }
+.vbars__fill { display: block; height: 100%; }
+.vbars__value { text-align: right; }
+.vdemo .vbars__caption { margin-top: 4px; color: #b9b5d9; font-size: 0.75rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .vbars__fill { transition: width 0.12s linear; }
+}
 .vplayer__stage { position: relative; line-height: 0; border-radius: 12px; overflow: hidden; }
 .vplayer__stage video { width: 100%; height: auto; aspect-ratio: 4 / 3; background: #000; }
 .vplayer__stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -30,6 +43,8 @@
 /* The user's video keeps its own shape, and its file name keeps its own capitals. */
 .yvideo .vplayer__stage video { aspect-ratio: auto; }
 .yvideo .vplayer__title { text-transform: none; overflow-wrap: anywhere; }
+/* Without this the wide bout table stretches the column instead of scrolling inside it. */
+.yvideo .summary { grid-template-columns: minmax(0, 1fr); }
 .vplayer__legend { display: flex; flex-wrap: wrap; gap: 6px 12px; list-style: none; padding: 0; margin: 10px 4px 0; font-size: 0.85rem; }
 .vplayer__legend .muted { color: #b9b5d9; }
 .vplayer__legend li { display: flex; align-items: center; gap: 6px; }

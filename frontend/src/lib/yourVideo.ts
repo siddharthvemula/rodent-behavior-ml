@@ -99,6 +99,7 @@ export function toPlayerData(
     behaviors: predictions.classes,
     labels,
     confidence: rows.map((row, i) => row[labels[i]]),
+    probabilities: rows,
     keypoints,
   }
 }

@@ -24,6 +24,8 @@ export interface VideoPredictions {
   /** Per frame, an index into `behaviors`. */
   readonly labels: readonly number[]
   readonly confidence: readonly number[]
+  /** Per frame, one probability per entry of `behaviors`. Only the Your video tab has these. */
+  readonly probabilities?: readonly (readonly number[])[]
   /** [frame][mouse][body part] -> [x, y] in video pixels. */
   readonly keypoints: readonly (readonly (readonly Point[])[])[]
 }

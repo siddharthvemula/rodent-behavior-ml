@@ -38,6 +38,8 @@ describe('YourVideoView', () => {
     await analyze(predict)
     expect(await screen.findByText('investigation')).toBeVisible()
     expect(screen.getByText('model score 70%')).toBeVisible()
+    expect(screen.getByRole('meter', { name: 'Investigation 70%' })).toBeVisible()
+    expect(screen.getAllByRole('meter')).toHaveLength(4)
     expect(screen.getByText('Short recording (4.0 s)')).toBeVisible()
     expect(screen.getByLabelText('Your video')).toHaveAttribute('src', 'blob:local')
     expect(screen.getByRole('note')).toHaveTextContent(/your video is not analyzed and stays in your browser/i)
@@ -49,6 +51,15 @@ describe('YourVideoView', () => {
     Object.defineProperty(probe, 'duration', { value: 60 })
     fireEvent.loadedMetadata(probe)
     expect(screen.getByText(/keypoints cover/)).toBeVisible()
+  })
+
+  it('shows the results section below the replay, without the experimental line', async () => {
+    const segments = [{ start_time: 0, end_time: 4, behavior_label: 'investigation', confidence: 0.7 }]
+    await analyze(() => Promise.resolve({ ...outcome, segments }))
+    const results = await screen.findByRole('region', { name: 'Results for your video' })
+    expect(screen.getByLabelText('Your video').compareDocumentPosition(results)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(results).toHaveTextContent('not accuracy')
+    expect(results).not.toHaveTextContent('experimental video model')
   })
 
   it('sends the file untouched when the box is unchecked', async () => {
