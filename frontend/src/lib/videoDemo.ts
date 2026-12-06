@@ -24,7 +24,7 @@ export interface VideoPredictions {
   /** Per frame, an index into `behaviors`. */
   readonly labels: readonly number[]
   readonly confidence: readonly number[]
-  /** Per frame, one probability per entry of `behaviors`. Only the Your video tab has these. */
+  /** Per frame, one probability per entry of `behaviors`. Absent in demo files written before the bars existed. */
   readonly probabilities?: readonly (readonly number[])[]
   /** [frame][mouse][body part] -> [x, y] in video pixels. */
   readonly keypoints: readonly (readonly (readonly Point[])[])[]
@@ -53,7 +53,14 @@ export function parsePredictions(raw: unknown, recording: VideoRecording): Video
   ) {
     throw new Error(`Prediction file for recording ${recording.id} is not in the expected form.`)
   }
-  return data
+  // Optional and never fatal: a file without a usable list simply has no bars.
+  const rows = data.probabilities
+  const usable =
+    Array.isArray(rows) &&
+    rows.length === data.n_frames &&
+    rows.every((row) => Array.isArray(row) && row.length === data.behaviors.length && row.every(Number.isFinite))
+  if (rows === undefined || usable) return data
+  return { ...data, probabilities: undefined } // an absent key and an undefined one both mean "no bars"
 }
 
 /**

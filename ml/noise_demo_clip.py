@@ -154,7 +154,9 @@ def main():
 
         _, _, labels, scores = results[0]
         label_diff = int((labels != np.array(demo["labels"][start:stop])).sum())
-        score_diff = int((np.abs(np.round(scores, 2) - np.array(demo["confidence"][start:stop])) > 1e-6).sum())
+        # Files written before `probabilities` existed keep the score to 2 decimals, newer ones to 4.
+        places = 4 if "probabilities" in demo else 2
+        score_diff = int((np.abs(np.round(scores, places) - np.array(demo["confidence"][start:stop])) > 1e-6).sum())
         print(f"sanity check vs demo predictions: {label_diff} label and {score_diff} score mismatches "
               f"in {stop - start} frames")
         if label_diff or score_diff:

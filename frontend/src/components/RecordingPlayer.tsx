@@ -44,6 +44,7 @@ export function RecordingPlayer({ recording, seek }: { readonly recording: Video
       label={`${recording.condition} recording`}
       videoErrorMessage={failure('')}
       seek={seek}
+      showProbabilities
     />
   )
 }
