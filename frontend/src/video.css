@@ -43,6 +43,8 @@
 /* The user's video keeps its own shape, and its file name keeps its own capitals. */
 .yvideo .vplayer__stage video { aspect-ratio: auto; }
 .yvideo .vplayer__title { text-transform: none; overflow-wrap: anywhere; }
+/* Without this the wide bout table stretches the column instead of scrolling inside it. */
+.yvideo .summary { grid-template-columns: minmax(0, 1fr); }
 .vplayer__legend { display: flex; flex-wrap: wrap; gap: 6px 12px; list-style: none; padding: 0; margin: 10px 4px 0; font-size: 0.85rem; }
 .vplayer__legend .muted { color: #b9b5d9; }
 .vplayer__legend li { display: flex; align-items: center; gap: 6px; }

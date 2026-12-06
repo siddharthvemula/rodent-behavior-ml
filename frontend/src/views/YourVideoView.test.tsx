@@ -53,6 +53,15 @@ describe('YourVideoView', () => {
     expect(screen.getByText(/keypoints cover/)).toBeVisible()
   })
 
+  it('shows the results section below the replay, without the experimental line', async () => {
+    const segments = [{ start_time: 0, end_time: 4, behavior_label: 'investigation', confidence: 0.7 }]
+    await analyze(() => Promise.resolve({ ...outcome, segments }))
+    const results = await screen.findByRole('region', { name: 'Results for your video' })
+    expect(screen.getByLabelText('Your video').compareDocumentPosition(results)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(results).toHaveTextContent('not accuracy')
+    expect(results).not.toHaveTextContent('experimental video model')
+  })
+
   it('sends the file untouched when the box is unchecked', async () => {
     const predict = vi.fn<(file: File) => Promise<PredictOutcome>>(() => Promise.resolve(outcome))
     const file = await analyze(predict, { scale: false })

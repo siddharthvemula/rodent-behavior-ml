@@ -3,6 +3,8 @@ import { api as defaultApi, apiConfig, type ApiClient } from '../api/client'
 import { FilePicker } from '../components/FilePicker'
 import { Notices } from '../components/Notices'
 import { VideoOverlayPlayer } from '../components/VideoOverlayPlayer'
+import { VideoResults } from '../components/VideoResults'
+import type { BehaviorSegment } from '../api/types'
 import { useAsyncTask } from '../lib/useAsyncTask'
 import type { VideoPredictions } from '../lib/videoDemo'
 import {
@@ -21,6 +23,7 @@ interface Analysis {
   readonly upload: KeypointsUpload
   readonly data: VideoPredictions
   readonly warnings: readonly string[]
+  readonly segments: readonly BehaviorSegment[]
   /** Set only when the keypoints were estimated from the video. */
   readonly presence?: Presence
 }
@@ -121,7 +124,7 @@ export function YourVideoView({
     })
     if (!outcome.frames?.probabilities.length) throw new Error('The server did not return per-frame predictions.')
     const size = scale ? { width: 1024, height: 768 } : { width: 1024, height: 570 }
-    return { upload, data: toPlayerData(upload, outcome.frames, size), warnings: outcome.warnings }
+    return { upload, data: toPlayerData(upload, outcome.frames, size), warnings: outcome.warnings, segments: outcome.segments }
   }
 
   function handleSubmit(event: FormEvent) {
@@ -315,6 +318,7 @@ export function YourVideoView({
             showProbabilities
             videoErrorMessage="This browser cannot play that video. Use an MP4 with H.264 encoding."
           />
+          <VideoResults key={videoUrl} segments={analysis.segments} estimated={analysis.presence !== undefined} />
         </>
       )}
     </div>

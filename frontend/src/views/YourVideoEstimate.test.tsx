@@ -57,6 +57,15 @@ describe('YourVideoView, estimating keypoints', () => {
     expect(JSON.parse(await readText(predict.mock.calls[0][0])).frames[0].mice[0].nose).toEqual([773.77, 386.88])
   })
 
+  it('adds the experimental line to the results in this mode', async () => {
+    const segments = [{ start_time: 0, end_time: 4, behavior_label: 'investigation', confidence: 0.7 }]
+    await start({ available: () => Promise.resolve(true), estimate: () => Promise.resolve(estimate) }, () =>
+      Promise.resolve({ ...outcome, segments }),
+    )
+    const results = await screen.findByRole('region', { name: 'Results for your video' })
+    expect(results).toHaveTextContent('Keypoints come from our experimental video model, which did not pass our tracking bar')
+  })
+
   it('shows the refusal and does not predict', async () => {
     const predict = vi.fn(() => Promise.resolve(outcome))
     const refusal = 'Both mice were found in only 84.2% of frames; at least 90% is needed.'
