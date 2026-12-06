@@ -29,6 +29,30 @@ describe('video demo data', () => {
     expect(frameAt(99, 30, 100)).toBe(99)
   })
 
+  it('keeps well-formed probabilities and silently drops malformed ones', () => {
+    const [naive] = VIDEO_RECORDINGS
+    const base = predictions(naive.id, naive.condition, 0)
+    const good = { ...base, probabilities: [[0.9, 0.05, 0.03, 0.02]] }
+    expect(parsePredictions(good, naive)).toBe(good)
+    expect(parsePredictions(base, naive)).toBe(base)
+    const malformed = [
+      [[0.9, 0.1]], // too few numbers
+      [], // too few rows
+      [[0.9, 0.05, 0.03, 0.02], [0.9, 0.05, 0.03, 0.02]], // too many rows
+      [[0.9, 0.05, 0.03, null]], // not a number
+      [[0.9, 0.05, 0.03, 'x']],
+      ['0.9'],
+      'x',
+      {},
+      null,
+    ]
+    for (const probabilities of malformed) {
+      const parsed = parsePredictions({ ...base, probabilities }, naive)
+      expect(parsed.probabilities).toBeUndefined()
+      expect(parsed.labels).toEqual(base.labels)
+    }
+  })
+
   it('rejects a file for another recording or with arrays of the wrong length', () => {
     const [naive] = VIDEO_RECORDINGS
     const good = predictions(naive.id, naive.condition, 0)
@@ -77,7 +101,7 @@ describe('VideoDemoView', () => {
     expect(screen.getByLabelText('stress recording')).toBe(untouched) // changing one side leaves the other playing
   })
 
-  it('shows no probability bars, even for data that has probabilities', async () => {
+  it('shows the four probability bars when the file has them', async () => {
     vi.stubGlobal('fetch', (url: string) => {
       const r = VIDEO_RECORDINGS.find((x) => url.endsWith(`${x.id}.json`))!
       const data = { ...predictions(r.id, r.condition, 0), probabilities: [[0.9, 0.05, 0.03, 0.02]] }
@@ -85,8 +109,36 @@ describe('VideoDemoView', () => {
     })
     render(<VideoDemoView />)
     expect(await screen.findByText('attack')).toBeVisible()
+    expect(screen.getAllByRole('meter').map((m) => m.getAttribute('aria-label'))).toEqual([
+      'Attack 90%',
+      'Investigation 5%',
+      'Mounting 3%',
+      'Other 2%',
+    ])
+    expect(screen.getByText('Classifier confidence per behavior (not accuracy)')).toBeVisible()
+    expect(screen.getByText('model score 90%')).toBeVisible()
+  })
+
+  it('still plays a file written before probabilities existed, with no bars', async () => {
+    vi.stubGlobal('fetch', (url: string) => {
+      const r = VIDEO_RECORDINGS.find((x) => url.endsWith(`${x.id}.json`))!
+      return Promise.resolve(new Response(JSON.stringify(predictions(r.id, r.condition, 1))))
+    })
+    render(<VideoDemoView />)
+    expect(await screen.findByText('investigation')).toBeVisible()
     expect(screen.queryByRole('meter')).not.toBeInTheDocument()
     expect(screen.queryByText(/classifier confidence per behavior/i)).not.toBeInTheDocument()
+  })
+
+  it('plays a file whose probabilities are malformed, with no bars', async () => {
+    vi.stubGlobal('fetch', (url: string) => {
+      const r = VIDEO_RECORDINGS.find((x) => url.endsWith(`${x.id}.json`))!
+      const data = { ...predictions(r.id, r.condition, 0), probabilities: [[0.9, 0.1]] } // two numbers, not four
+      return Promise.resolve(new Response(JSON.stringify(data)))
+    })
+    render(<VideoDemoView />)
+    expect(await screen.findByText('attack')).toBeVisible()
+    expect(screen.queryByRole('meter')).not.toBeInTheDocument()
   })
 
   it('says so when the files are missing', async () => {

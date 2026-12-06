@@ -63,7 +63,9 @@ def export(data_dir: Path, video_id: str, row: dict, scale: float) -> dict:
         "body_parts": BODY_PARTS,
         "behaviors": list(BEHAVIOR_LABELS),
         "labels": labels.tolist(),  # index into behaviors
-        "confidence": [round(float(p), 2) for p in probs[np.arange(len(labels)), labels]],
+        # The banner's model score is the winner's entry of `probabilities`, so the bars and the banner agree.
+        "confidence": [round(float(p), 4) for p in probs[np.arange(len(labels)), labels]],
+        "probabilities": np.round(probs, 4).tolist(),  # [frame][behavior], columns follow `behaviors`
         "keypoints": np.rint(kp).astype(int).tolist(),  # [frame][mouse][body part][x, y]
     }
 
