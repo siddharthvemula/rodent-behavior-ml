@@ -114,8 +114,8 @@ export function VideoDemoView() {
         mistakes. One recording per condition cannot show a difference between conditions.
       </p>
       <p className="muted vdemo__credit">
-        Video and pose data: InvincibleJellyfish lab (Moriel Zelikowsky, Michael Conoscenti), DANDI 000564, EMBER-DANDI
-        archive, licensed{' '}
+        Video and pose data: InvincibleJellyfish lab (Moriel Zelikowsky, Michael Conoscenti), Days of our Mice (DooM), DANDI 000564,
+        EMBER-DANDI archive, licensed{' '}
         <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">
           CC BY-NC-SA 4.0
         </a>

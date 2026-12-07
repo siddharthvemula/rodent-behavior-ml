@@ -2,7 +2,7 @@
 import { apiConfig } from '../api/client'
 
 export const ESTIMATE_LABEL =
-  'EXPERIMENTAL: keypoints estimated from video by our own model. Tested on 15 recordings: attack F1 0.50 vs 0.82 with MARS keypoints, and it loses a mouse in about a third of attack frames. It did not meet our pre-registered bar for finding both mice during attacks.'
+  'EXPERIMENTAL: keypoints estimated from video by our own model. Tested on 10 recordings that contain attacks: attack F1 is 0.50 with keypoints from video and 0.82 with MARS keypoints. It loses a mouse in about a third of attack frames. It did not meet our pre-registered bar for finding both mice during attacks.'
 
 /** Shown beside the estimate mode. Measured by running the same two test clips in the cloud and on a Mac. */
 export const CLOUD_DIFFERENCE_NOTE =
