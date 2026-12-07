@@ -48,3 +48,5 @@
 .vplayer__legend { display: flex; flex-wrap: wrap; gap: 6px 12px; list-style: none; padding: 0; margin: 10px 4px 0; font-size: 0.85rem; }
 .vplayer__legend .muted { color: #b9b5d9; }
 .vplayer__legend li { display: flex; align-items: center; gap: 6px; }
+/* The height of the idle globe: canvas, plus its padding, gap, caption and border. */
+.yvideo__status { min-height: calc(min(240px, 70vw) + 66px); }
