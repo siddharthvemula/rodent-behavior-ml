@@ -165,7 +165,6 @@ export function YourVideoView({
   return (
     <div className="view">
       <div className="card vdemo yvideo" ref={root}>
-        <h2>Your video</h2>
         <p className="vdemo__honesty" role="note">
           <strong>Not live inference.</strong>{' '}
           {estimating

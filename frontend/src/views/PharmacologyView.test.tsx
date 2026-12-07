@@ -3,6 +3,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { PharmacologyView } from './PharmacologyView'
 import App from '../App'
+import { goTo } from '../test/nav'
 
 describe('PharmacologyView', () => {
   it('shows every mouse as a dot: 5 metrics x 4 groups x 8 mice', () => {
@@ -125,11 +126,13 @@ describe('PharmacologyView', () => {
 })
 
 describe('Pharmacology tab', () => {
-  it('is a separate tab that does not disturb the existing ones', async () => {
+  it('is a separate page that does not disturb the existing ones', async () => {
     render(<App mockMode />)
-    const tabs = screen.getAllByRole('tab').map((t) => t.textContent)
-    expect(tabs).toEqual(['Timeline', 'Compare recordings', 'Pharmacology demo', 'Behavior groups', 'Video demo', 'Your video'])
-    await userEvent.click(screen.getByRole('tab', { name: 'Pharmacology demo' }))
+    const listed = within(screen.getByRole('navigation', { name: 'Main' }))
+      .getAllByRole('link', { hidden: true })
+      .flatMap((a) => a.querySelector('strong')?.textContent ?? [])
+    expect(listed).toEqual(['Behavior timeline', 'Compare recordings', 'Your video', 'Pharmacology demo', 'Behavior groups', 'Video demo'])
+    await goTo('Pharmacology demo')
     expect(await screen.findByRole('heading', { name: /each dose compared with saline/i })).toBeVisible() // Summary is the default
     await userEvent.click(screen.getByRole('button', { name: 'Detail' }))
     expect(await screen.findByRole('heading', { name: /saline vs\. yohimbine/i })).toBeVisible()

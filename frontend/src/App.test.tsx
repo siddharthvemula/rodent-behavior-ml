@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
+import { currentPage, goTo } from './test/nav'
 
 describe('App', () => {
   it('opens on the per-video timeline view', () => {
     render(<App />)
-    expect(screen.getByRole('tab', { name: /timeline/i })).toHaveAttribute('aria-selected', 'true')
+    expect(currentPage()).toBe('Behavior timeline')
     expect(screen.getByRole('heading', { name: /per-video behavior timeline/i })).toBeVisible()
   })
 
@@ -25,21 +26,20 @@ describe('App', () => {
     const input = screen.getByLabelText<HTMLInputElement>(/keypoints file/i)
     await userEvent.upload(input, file)
 
-    await userEvent.click(screen.getByRole('tab', { name: /compare recordings/i }))
+    await goTo('Compare recordings')
     expect(screen.getByRole('heading', { name: /compare two recordings/i })).toBeVisible()
     expect(screen.queryByRole('heading', { name: /per-video behavior timeline/i })).not.toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('tab', { name: /timeline/i }))
+    await goTo('Behavior timeline')
     expect(input.files?.[0]?.name).toBe('kept.json')
     expect(screen.getByRole('button', { name: /predict behaviors/i })).toBeEnabled()
   })
 
-  it('puts the Summary/Detail toggle between the tab bar and the content, not in the header', () => {
-    const { container } = render(<App />)
+  it('puts the Summary/Detail toggle between the page header and the content', () => {
+    render(<App />)
     const toggle = screen.getByRole('group', { name: /results view/i })
     const follows = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
-    expect(container.querySelector('.app__header')).not.toContainElement(toggle)
-    expect(follows(screen.getByRole('tablist'), toggle)).toBe(true)
+    expect(follows(screen.getByRole('navigation', { name: 'Tools pages' }), toggle)).toBe(true)
     expect(follows(toggle, screen.getByRole('main'))).toBe(true)
   })
 

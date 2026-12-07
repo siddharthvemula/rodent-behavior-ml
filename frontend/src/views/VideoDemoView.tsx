@@ -48,7 +48,6 @@ export function VideoDemoView() {
 
   return (
     <div className="card vdemo">
-      <h2>Video demo</h2>
       <p className="vdemo__honesty" role="note">
         <strong>Not live inference.</strong> These are model predictions on pre-extracted pose data, computed ahead of
         time. No pose estimation or classification runs while the video plays.

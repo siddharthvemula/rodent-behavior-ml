@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '../App'
+import { currentPage, goTo } from '../test/nav'
 import { demoClips } from '../lib/demoData'
 import { classifierCheck } from '../lib/classifierCheck'
 import { buildDemoScript } from '../lib/demoScript'
@@ -45,7 +46,7 @@ describe('guided demo', () => {
     for (const [i, s] of script.entries()) {
       if (i > 0) await userEvent.keyboard('{ArrowRight}')
       expect(card(), s.id).toHaveAttribute('data-demo-card', s.id)
-      expect(screen.getByRole('tab', { name: new RegExp({ timeline: 'timeline', compare: 'compare', pharmacology: 'pharmacology', groups: 'behavior groups' }[s.tab], 'i') })).toHaveAttribute('aria-selected', 'true')
+      expect(currentPage(), s.id).toBe({ timeline: 'Behavior timeline', compare: 'Compare recordings', pharmacology: 'Pharmacology demo', groups: 'Behavior groups' }[s.tab])
       if (s.target) await waitFor(() => expect(target(s.target!), `${s.id} → ${s.target}`).not.toBeNull(), { timeout: 3000 })
     }
     unmount()
@@ -108,11 +109,11 @@ describe('guided demo', () => {
     expect(window.location.hash).toBe('')
   })
 
-  it('hands control back as soon as the user clicks a tab or the view toggle, and the form comes back', async () => {
+  it('hands control back as soon as the user follows a page link or the view toggle, and the form comes back', async () => {
     await openAt(2)
-    await userEvent.click(screen.getByRole('tab', { name: /compare recordings/i }))
+    await goTo('Compare recordings')
     expect(card()).toBeNull()
-    expect(screen.getByRole('tab', { name: /compare recordings/i })).toHaveAttribute('aria-selected', 'true')
+    expect(currentPage()).toBe('Compare recordings')
     expect(screen.getByLabelText(/recording a keypoints/i)).toBeInTheDocument()
     expect(screen.getByText(/two arbitrary real CalMS21 recordings/i)).toBeInTheDocument()   // the stand-in note is back too
 

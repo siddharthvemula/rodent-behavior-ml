@@ -44,11 +44,6 @@ export function TimelineView({ api = defaultApi, mode = 'detail', onShowDetail, 
 
   return (
     <div className="view">
-      <header className="view__header">
-        <h2>Per-video behavior timeline</h2>
-        <p className="muted">Classify behaviors over time for a single recording.</p>
-      </header>
-
       {!preloaded && (
       <form className="card form" onSubmit={handleSubmit}>
         <SampleHint />
