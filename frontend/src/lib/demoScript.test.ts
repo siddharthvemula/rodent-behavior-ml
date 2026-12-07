@@ -122,6 +122,8 @@ describe('numbers come from the data, not from the script', () => {
     expect(say).toHaveLength(4)
     expect(say[3]).toMatch(/^Attack spotting only, not the overall score:/)
     expect(say[3]).toContain('a connected lab, the model scored 0.78 with rescaling (positions resized so mouse size matches the training videos) and 0.75 without.')
+    expect(say[3]).toContain('Both are frame-level scores pooled over 50 recordings (25 with attacks), from archive keypoints, not our video model.')
+    expect(say[3]).toContain('The 95% interval for 0.78 is 0.74 to 0.82.')
     expect(say[3]).toContain('It isn’t a fully independent test.')
     expect(text('close').replace('isn’t a fully independent test', '')).not.toMatch(/independent/i)
     // Summary view: plain words, and no pointer to details this view does not show.

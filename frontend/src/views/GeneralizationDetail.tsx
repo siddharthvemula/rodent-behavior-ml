@@ -20,7 +20,8 @@ export function GeneralizationDetail({ check }: { readonly check: ClassifierChec
   const reference = check.calms21_reference
   const other = score(main.scores.f1)
   const home = score(reference.attack_f1_seed0)
-  const headline = `At another lab, attack F1 (not macro-F1) was ${other} with rescaling, against ${home} for the same model on CalMS21’s test set`
+  const unscaled = score(raw.scores.f1)
+  const headline = `At another lab, attack F1 (not macro-F1) was ${other} with rescaling and ${unscaled} without, against ${home} for the same model on CalMS21’s test set`
   const bodyRatio = check.protocol.jellyfish_resident_body_length_px / check.protocol.reference_resident_body_length_px
 
   return (
@@ -30,14 +31,15 @@ export function GeneralizationDetail({ check }: { readonly check: ClassifierChec
         color="var(--accent)"
         eyebrow="A separate check · does our classifier work at another lab?"
         headline={headline}
-        context={`Attack only, one other lab. ${other} is with rescaling. Unrescaled (raw pixels, which is what the app’s upload path uses), attack F1 is ${score(raw.scores.f1)}. That ${score(raw.scores.f1)} was scored offline on whole recordings, not through the upload path.`}
+        context={`Attack only, one other lab. ${other} is with rescaling and ${unscaled} is without it. Both were scored offline from the archive’s MARS keypoints, not our video model. Your video’s Estimate mode uses keypoints from our own experimental video model, which did not pass our tracking bar, so results there may be wrong.`}
         stat={
           <HeroStat
-            label="Attack F1, rescaled"
-            caption={`other lab · 95% interval ${range(main.ci95.f1)}`}
-            spoken={`Rescaled attack F1 ${other} at the other lab`}
+            label="Attack F1, rescaled / not rescaled"
+            caption={`95% intervals ${range(main.ci95.f1)} / ${range(raw.ci95.f1)}`}
+            spoken={`Attack F1 at the other lab: ${other} rescaled, ${unscaled} not rescaled`}
           >
-            <CountUpOnView value={main.scores.f1} format={(x) => x.toFixed(2)} />
+            <CountUpOnView value={main.scores.f1} format={(x) => x.toFixed(2)} /> /{' '}
+            <CountUpOnView value={raw.scores.f1} format={(x) => x.toFixed(2)} />
           </HeroStat>
         }
       >
@@ -65,9 +67,10 @@ export function GeneralizationDetail({ check }: { readonly check: ClassifierChec
               <strong>The camera scale differs.</strong> The model’s distance and speed features are in raw pixels, and the resident
               mouse is about {bodyRatio.toFixed(1)}&times; longer in pixels here ({Math.round(check.protocol.jellyfish_resident_body_length_px)}{' '}
               px against {Math.round(check.protocol.reference_resident_body_length_px)} px, nose to tail base). The headline multiplies
-              every coordinate by one factor, {check.protocol.scale_factor.toFixed(3)}, computed from pose only with no labels. The app
-              does not do this to uploaded files. Without it the attack F1 is {score(raw.scores.f1)} (95% interval {range(raw.ci95.f1)}),
-              scored offline on whole recordings, not through the upload path.
+              every coordinate by one factor, {check.protocol.scale_factor.toFixed(3)}, computed from pose only with no labels. Without it
+              the attack F1 is {score(raw.scores.f1)} (95% interval {range(raw.ci95.f1)}). Both results used the archive’s MARS keypoints
+              and were scored offline on whole recordings. Your video’s Estimate mode applies the same factor, but to keypoints from our
+              own experimental video model, which did not pass our tracking bar, so results there may be wrong.
             </li>
             <li>
               <strong>Not a fully independent test: the labs are connected.</strong> These recordings are from the Zelikowsky lab.
