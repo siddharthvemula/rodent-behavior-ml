@@ -64,7 +64,9 @@ export function GroupComparisonView({ stats = groupComparison, check = classifie
         <a href={stats.dataset.url} target="_blank" rel="noreferrer">
           DANDI 000564
         </a>{' '}
-        ({stats.dataset.license}). The behavior classifier is not used in the group comparison; it is checked separately at the end of
+        (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">
+          {stats.dataset.license}
+        </a>). The behavior classifier is not used in the group comparison; it is checked separately at the end of
         this page.
       </p>
 
@@ -371,7 +373,11 @@ export function GroupComparisonView({ stats = groupComparison, check = classifie
         <a href={stats.dataset.doi} target="_blank" rel="noreferrer">
           {stats.dataset.doi}
         </a>
-        . Recordings contributed by {stats.dataset.contributing_lab}. Licensed {stats.dataset.license}. Metrics and statistics shown here
+        . Recordings contributed by {stats.dataset.contributing_lab}. Licensed{' '}
+        <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">
+          {stats.dataset.license}
+        </a>
+        . Metrics and statistics shown here
         are our own computation from that data, not the original authors&rsquo; analysis.
       </p>
     </div>

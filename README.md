@@ -83,12 +83,12 @@ Pick a local MP4 and its keypoints JSON; the keypoints go to `/api/predict` and 
 
 **EXPERIMENTAL, not in the live app (it can be run locally, below): keypoints estimated from video by our own model.**
 
-Results of a broader test on 15 recordings (spike 6):
+Results of a broader test on 15 development recordings (spike 6): 10 with attacks, and the other 5 have no attack.
 
 Overall result against the pre-registered bars: FAIL (presence in attack frames).
 
 - Keypoint error, pooled: median 8.0 px, p90 20.6 px; all 15 recordings within the bar (median at most 15 px, p90 at most 40 px).
-- Attack F1: 0.500, versus 0.817 with MARS keypoints.
+- Attack F1, on the 10 recordings with attacks: 0.500 with keypoints from video, 0.817 with MARS keypoints.
 - Both mice present: 94.7 percent of all frames, but only 67.2 percent of attack frames, with 0 of 10 attack recordings reaching 90 percent. The cause has not been determined.
 - False-attack rate: 0 per hour, because the model (Method C) predicted no attack on the five recordings without attack. It tends to stay quiet; this is not a precision result.
 
