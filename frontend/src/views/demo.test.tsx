@@ -26,10 +26,10 @@ const card = () => document.querySelector('[data-demo-card]') as HTMLElement | n
 const target = (key: string) => document.querySelector(`[data-demo="${key}"]`)
 
 describe('guided demo', () => {
-  it('is off by default and starts from the header button', async () => {
+  it('is off by default and starts from the top bar button', async () => {
     render(<App mockMode />)
     expect(screen.queryByRole('region', { name: /guided demo navigation/i })).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: /guided demo/i }))
+    await userEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', { name: /guided demo/i }))
     expect(await screen.findByRole('region', { name: /guided demo navigation/i })).toBeVisible()   // after its data loads
     expect(card()).toHaveAttribute('data-demo-card', 'intro')
     expect(window.location.hash).toBe('#demo=1')

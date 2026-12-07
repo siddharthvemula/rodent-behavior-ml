@@ -5,13 +5,23 @@ import App from './App'
 import { currentPage, goTo } from './test/nav'
 
 describe('App', () => {
-  it('opens on the per-video timeline view', () => {
+  const onTimeline = () => window.history.replaceState(null, '', '/#/timeline')
+
+  it('opens on the home page', () => {
+    render(<App />)
+    expect(screen.getByRole('heading', { level: 1, name: 'See what mice are doing. No stopwatch needed.' })).toBeVisible()
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull()
+  })
+
+  it('opens a page from its address', () => {
+    window.history.replaceState(null, '', '/#/timeline')
     render(<App />)
     expect(currentPage()).toBe('Behavior timeline')
     expect(screen.getByRole('heading', { name: /per-video behavior timeline/i })).toBeVisible()
   })
 
   it('shows a demo-mode banner only when serving canned data', () => {
+    onTimeline()
     const { unmount } = render(<App mockMode />)
     expect(screen.getByRole('note')).toHaveTextContent(/demo mode.*canned sample data/i)
     unmount()
@@ -21,6 +31,7 @@ describe('App', () => {
   })
 
   it('switches to the comparison view and keeps the timeline view state', async () => {
+    onTimeline()
     render(<App />)
     const file = new File(['{}'], 'kept.json', { type: 'application/json' })
     const input = screen.getByLabelText<HTMLInputElement>(/keypoints file/i)
@@ -36,6 +47,7 @@ describe('App', () => {
   })
 
   it('puts the Summary/Detail toggle between the page header and the content', () => {
+    onTimeline()
     render(<App />)
     const toggle = screen.getByRole('group', { name: /results view/i })
     const follows = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
@@ -44,6 +56,7 @@ describe('App', () => {
   })
 
   it('has a Summary/Detail toggle that starts on Summary and switches', async () => {
+    onTimeline()
     render(<App />)
     const group = screen.getByRole('group', { name: /results view/i })
     const summary = within(group).getByRole('button', { name: 'Summary' })

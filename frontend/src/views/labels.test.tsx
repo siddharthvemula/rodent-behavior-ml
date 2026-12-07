@@ -32,7 +32,11 @@ function expectNoTwoGroupWords(root: HTMLElement, where: string) {
 const WHOLE_APP_TIMEOUT_MS = 30_000
 
 describe('no two-group wording anywhere in the UI', () => {
-  it('holds in every tab, both result views, and after real results render', async () => {
+  it('holds on the home page, on every page, in both result views, and after real results render', async () => {
+    const home = render(<App mockMode />)
+    expectNoTwoGroupWords(home.container, 'home page')
+    home.unmount()
+    window.history.replaceState(null, '', '/#/timeline')
     const { container } = render(<App mockMode />)
     await screen.findByRole('heading', { name: /each dose compared with saline/i, hidden: true })   // lazy Pharmacology tab
     expectNoTwoGroupWords(container, 'initial load (all three tabs are mounted)')

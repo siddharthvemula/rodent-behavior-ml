@@ -17,6 +17,7 @@ import { videoDemoAvailable } from './lib/videoDemo'
 import { yourVideoEnabled } from './lib/yourVideo'
 import { useViewMode } from './lib/useViewMode'
 import { CompareView } from './views/CompareView'
+import { HomeView } from './views/HomeView'
 import { TimelineView } from './views/TimelineView'
 import './App.css'
 import './summary.css'
@@ -58,9 +59,8 @@ function App({ mockMode = apiConfig.useMock }: AppProps) {
   const loaded = useDemoBundle(flow !== null)
   const bundle = loaded.status === 'ready' ? loaded.bundle : null
   const step = flow && bundle ? bundle.script[demo.index!] : null
-  // The timeline stands in for the home page until it exists.
-  const activeTab: PageId = flow ? flow.tab : route.page === 'home' ? 'timeline' : route.page
-  const page = PAGES.find((p) => p.id === activeTab)!
+  const activeTab: PageId | 'home' = flow ? flow.tab : route.page
+  const page = PAGES.find((p) => p.id === activeTab)
   const viewMode = flow ? flow.view : userViewMode
   const leaveDemoToDetail = () => {
     demo.exit()
@@ -72,7 +72,7 @@ function App({ mockMode = apiConfig.useMock }: AppProps) {
 
   // The behavior-groups view is large (hundreds of chart dots) and Your video holds the chosen files, so both are
   // mounted on the first visit and then kept.
-  const [opened, setOpened] = useState<ReadonlySet<PageId>>(new Set())
+  const [opened, setOpened] = useState<ReadonlySet<PageId | 'home'>>(new Set())
   if (!opened.has(activeTab)) setOpened(new Set(opened).add(activeTab))
 
   // Leaving the demo puts back the address of the page it returns to.
@@ -85,22 +85,21 @@ function App({ mockMode = apiConfig.useMock }: AppProps) {
 
   // A new page starts at its top (or the section asked for), with focus on its content.
   const main = useRef<HTMLElement>(null)
-  const shown = useRef(route)
+  const first = useRef(route)
   useEffect(() => {
-    if (shown.current === route) return
-    shown.current = route
     const section = route.section && document.getElementById(route.section)
     if (section) section.scrollIntoView?.({ block: 'start' })
-    else document.documentElement.scrollTop = 0
+    if (first.current === route) return // the page that was loaded keeps the browser's own scroll and focus
+    if (!section) document.documentElement.scrollTop = 0
     main.current?.focus({ preventScroll: true })
   }, [route])
 
   return (
     <div className={`app${flow ? ' app--demo' : ''}`}>
       <TopNav current={activeTab} onGuidedDemo={flow ? undefined : demo.start} />
-      <PageHeader key={page.id} page={page} />
+      {page && <PageHeader key={page.id} page={page} />}
 
-      <div className="page">
+      <div className={page ? 'page' : 'page page--home'}>
       {flow && loaded.status === 'error' && (
         <p className="status status--error" role="alert">
           The guided demo could not load its data. <button type="button" className="link-button" onClick={demo.exit}>Leave the demo</button>
@@ -121,7 +120,7 @@ function App({ mockMode = apiConfig.useMock }: AppProps) {
       )}
 
       {/* Under the page header: it changes how the analysis below is shown. One setting for every page. */}
-      <div className="view-bar" hidden={activeTab === 'video' || activeTab === 'yourvideo'}>
+      <div className="view-bar" hidden={!page || activeTab === 'video' || activeTab === 'yourvideo'}>
         <ViewToggle
           mode={viewMode}
           onChange={(m) => {
@@ -133,6 +132,7 @@ function App({ mockMode = apiConfig.useMock }: AppProps) {
 
       {/* Views stay mounted so moving between pages keeps each one's files and results. */}
       <main ref={main} tabIndex={-1}>
+        {!page && <HomeView onGuidedDemo={demo.start} />}
         <section id="panel-timeline" hidden={activeTab !== 'timeline'}>
           <ErrorBoundary area="the timeline">
             <TimelineView mode={viewMode} onShowDetail={leaveDemoToDetail} preloaded={demoPredict} />
