@@ -152,13 +152,17 @@ describe('classifier check at another lab', () => {
     const section = within(screen.getByTestId('generalization'))
     // Visible without opening anything.
     expect(section.getByRole('heading', { level: 2 }).textContent).toMatch(
-      /attack F1 \(not macro-F1\) was 0\.78 with rescaling, against 0\.82 for the same model on CalMS21’s test set/,
+      /attack F1 \(not macro-F1\) was 0\.78 with rescaling and 0\.75 without, against 0\.82 for the same model on CalMS21’s test set/,
     )
-    expect(section.getByText(/unrescaled \(raw pixels, which is what the app’s upload path uses\), attack F1 is 0\.75\. That 0\.75 was scored offline on whole recordings, not through the upload path\./i)).toBeVisible()
+    expect(section.getByText(/0\.78 is with rescaling and 0\.75 is without it\. Both were scored offline from the archive’s MARS keypoints, not our video model\. Your video’s Estimate mode uses keypoints from our own experimental video model, which did not pass our tracking bar, so results there may be wrong\./)).toBeVisible()
+    // The large figure gives both scores, in the same element and so at the same size.
+    expect(screen.getByTestId('generalization').querySelector('.hero-stat__value')?.textContent).toMatch(/^0\.\d\d \/ 0\.\d\d$/)
+    expect(section.getByText('Attack F1 at the other lab: 0.78 rescaled, 0.75 not rescaled')).toBeInTheDocument()
     const detailText = screen.getByTestId('generalization').textContent ?? ''
     expect(detailText).toMatch(/no model is fitted to this lab’s labels.*sets no cutoff, and it searches over no\s+settings.*derived from this lab’s pose data, without its labels/)
     expect(detailText).not.toMatch(/fitted, tuned or thresholded/)
-    expect(detailText).toMatch(/attack F1 is 0\.75 \(95% interval 0\.68–0\.80\),\s+scored offline on whole recordings/)
+    expect(detailText).toMatch(/attack F1 is 0\.75 \(95% interval 0\.68–0\.80\)\. Both results used the archive’s MARS keypoints\s+and were scored offline on whole recordings/)
+    expect(detailText).not.toMatch(/upload path|does\s+not do this to uploaded files/)
     // The reference row is one model: its F1, precision and recall together.
     const reference = section.getByRole('row', { name: /same model, for reference/ })
     expect(within(reference).getAllByRole('cell').slice(1, 4).map((c) => c.textContent)).toEqual(['0.82', '0.78', '0.88'])
@@ -177,7 +181,7 @@ describe('classifier check at another lab', () => {
     const method = section.getByTestId('methodology') as HTMLDetailsElement
     expect(method.open).toBe(false)
     const caveats = section.getByTestId('generalization-caveats').textContent ?? ''
-    for (const needed of [/Attack only/, /Small sample/, /camera scale differs/, /does\s+not do this to uploaded files/,
+    for (const needed of [/Attack only/, /Small sample/, /camera scale differs/, /applies the same factor, but to keypoints from our\s+own experimental video model/,
       /not its 0\.887 macro-F1 over all four labels, or\s+0\.866 without “other”/, /not like for like/,
       /0\.78 \(rescaled\) and 0\.75 \(unrescaled\)\s+use that same model and smoothing/,
       /We therefore treat the\s+25 unshifted recordings as the cleaner estimate \(rescaled attack F1\s+0\.79\)/, /The\s+25 time-shifted ones together have a rescaled attack F1 of\s+0\.78/,
