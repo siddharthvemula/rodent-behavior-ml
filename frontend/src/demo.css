@@ -300,8 +300,10 @@
 }
 
 /* Scrolling to a target must not tuck it under the fixed bar. */
-.app--demo [data-demo] {
-  scroll-margin-top: 64px;
+@media (min-width: 601px) {
+  .app--demo [data-demo] {
+    scroll-margin-top: 64px;
+  }
 }
 
 .demo-card[hidden] {
@@ -330,4 +332,9 @@
   .agree__table td:last-child {
     min-width: 5.5em;
   }
+}
+
+.app--demo .mode-enter,
+.app--demo .result {
+  animation: none;
 }

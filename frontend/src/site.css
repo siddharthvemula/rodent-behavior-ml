@@ -205,3 +205,12 @@ main:focus { outline: none; }
 .status--error[role='alert'] { border: 1px solid color-mix(in srgb, var(--error-text) 40%, transparent); align-items: flex-start; }
 .status--error[role='alert']::before { content: '!'; display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--error-text); color: var(--error-bg); font-weight: 800; }
 .yvideo > .status--error[role='note'] { display: block; border: 1px solid color-mix(in srgb, var(--error-text) 45%, transparent); border-left: 5px solid var(--error-text); font-weight: 600; }
+
+/* ---------- fitting: three cards across on wide screens, one row of steps on phones ---------- */
+@media (min-width: 1000px) { .grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 480px) {
+  .steps { flex-wrap: nowrap; }
+  .steps li { gap: 6px; }
+  .steps li:not(:last-child)::after { width: 12px; margin-inline: 2px 8px; }
+  .steps__dot { width: 24px; height: 24px; }
+}
