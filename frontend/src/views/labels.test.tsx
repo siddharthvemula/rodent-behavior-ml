@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '../App'
+import { goTo } from '../test/nav'
 
 /** Everything a reader or a screen reader can see: text, plus the attributes that carry accessible names. */
 function visibleStrings(root: HTMLElement): string[] {
@@ -31,7 +32,11 @@ function expectNoTwoGroupWords(root: HTMLElement, where: string) {
 const WHOLE_APP_TIMEOUT_MS = 30_000
 
 describe('no two-group wording anywhere in the UI', () => {
-  it('holds in every tab, both result views, and after real results render', async () => {
+  it('holds on the home page, on every page, in both result views, and after real results render', async () => {
+    const home = render(<App mockMode />)
+    expectNoTwoGroupWords(home.container, 'home page')
+    home.unmount()
+    window.history.replaceState(null, '', '/#/timeline')
     const { container } = render(<App mockMode />)
     await screen.findByRole('heading', { name: /each dose compared with saline/i, hidden: true })   // lazy Pharmacology tab
     expectNoTwoGroupWords(container, 'initial load (all three tabs are mounted)')
@@ -42,7 +47,7 @@ describe('no two-group wording anywhere in the UI', () => {
     await waitFor(() => expect(screen.getAllByText(/attack|investigation/i).length).toBeGreaterThan(3), { timeout: 4000 })
     expectNoTwoGroupWords(container, 'timeline results, summary view')
 
-    await userEvent.click(screen.getByRole('tab', { name: /compare recordings/i }))
+    await goTo('Compare recordings')
     await userEvent.upload(screen.getByLabelText(/recording a/i), new File(['{}'], 'a.json', { type: 'application/json' }))
     await userEvent.upload(screen.getByLabelText(/recording b/i), new File(['{}'], 'b.json', { type: 'application/json' }))
     await userEvent.click(screen.getByRole('button', { name: /compare behaviors/i }))
@@ -54,7 +59,7 @@ describe('no two-group wording anywhere in the UI', () => {
     await screen.findByRole('heading', { name: /how each dose compares with saline/i, hidden: true })
     expectNoTwoGroupWords(container, 'compare results, detail view')
 
-    await userEvent.click(screen.getByRole('tab', { name: /timeline/i }))
+    await goTo('Behavior timeline')
     expectNoTwoGroupWords(container, 'timeline results, detail view')
   }, WHOLE_APP_TIMEOUT_MS)
 

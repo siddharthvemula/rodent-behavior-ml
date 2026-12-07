@@ -11,8 +11,8 @@
   align-items: center;
   gap: 10px;
   padding: 8px 16px;
-  background: var(--text);
-  color: var(--bg);
+  background: linear-gradient(100deg, #1b1240, #34198a 60%, #4a1d78);
+  color: #fff;
   font-size: 0.9rem;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
 }
@@ -58,7 +58,7 @@
 .demo-bar__btn {
   padding: 5px 12px;
   border-radius: 8px;
-  border: 1px solid color-mix(in srgb, var(--bg) 45%, transparent);
+  border: 1px solid rgba(255, 255, 255, 0.4);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -66,7 +66,7 @@
 }
 
 .demo-bar__btn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--bg) 15%, transparent);
+  background: rgba(255, 255, 255, 0.15);
 }
 
 .demo-bar__btn:disabled {
@@ -75,13 +75,13 @@
 }
 
 .demo-bar__btn--primary {
-  background: var(--bg);
-  color: var(--text);
+  background: #fff;
+  color: #2a1570;
   font-weight: 700;
 }
 
 .demo-bar__btn--primary:hover:not(:disabled) {
-  background: var(--bg);
+  background: #fff;
   filter: brightness(0.92);
 }
 
@@ -191,14 +191,12 @@
 /* Wide screens: the card lives in a right-hand gutter the app makes room for, so it never covers what it describes. */
 @media (min-width: 1100px) {
   .app--demo {
-    max-width: none;
-    margin: 0;
-    padding-left: 24px;
-    padding-right: 508px;
+    --gutter: 24px;
+    padding-right: 492px;
   }
 
   [data-demo-notes='hidden'] .app--demo {
-    padding-right: 24px;
+    padding-right: 0;
   }
 
   .demo-card:not(.demo-card--center) {
@@ -302,8 +300,10 @@
 }
 
 /* Scrolling to a target must not tuck it under the fixed bar. */
-.app--demo [data-demo] {
-  scroll-margin-top: 64px;
+@media (min-width: 601px) {
+  .app--demo [data-demo] {
+    scroll-margin-top: 64px;
+  }
 }
 
 .demo-card[hidden] {
@@ -332,4 +332,9 @@
   .agree__table td:last-child {
     min-width: 5.5em;
   }
+}
+
+.app--demo .mode-enter,
+.app--demo .result {
+  animation: none;
 }

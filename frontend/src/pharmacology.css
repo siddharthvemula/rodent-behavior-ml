@@ -1,22 +1,14 @@
 .pharm {
-  --dose-0: #b79cff;
+  --dose-0: #6a45c9;
   --dose-1: #8f5cff;
-  --dose-2: #6526d9;
-  --dose-3: #3c0f8f;
+  --dose-2: #b794ff;
+  --dose-3: #e3d4ff;
   --pharm-ink: var(--text);
   --pharm-surface: var(--surface);
   display: grid;
   gap: 20px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .pharm {
-    --dose-0: #6a45c9;
-    --dose-1: #8f5cff;
-    --dose-2: #b794ff;
-    --dose-3: #e3d4ff;
-  }
-}
 
 .banner--real {
   margin: 0;
@@ -261,20 +253,12 @@
 /* ---- behavior-group comparison (categorical groups, not an ordered dose ramp) ---- */
 .grp {
   grid-template-columns: minmax(0, 1fr); /* let wide tables scroll inside their wrapper instead of widening the page */
-  --grp-0: #75718f;
-  --grp-1: #e8890c;
-  --grp-2: #7a3cff;
-  --grp-3: #f0108f;
+  --grp-0: #aaa6c4;
+  --grp-1: #d98a00;
+  --grp-2: #8f5cff;
+  --grp-3: #f5289c;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .grp {
-    --grp-0: #aaa6c4;
-    --grp-1: #d98a00;
-    --grp-2: #8f5cff;
-    --grp-3: #f5289c;
-  }
-}
 
 .grp-behavior h4 {
   margin: 20px 0 8px;

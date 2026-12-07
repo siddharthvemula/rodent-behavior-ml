@@ -1,5 +1,6 @@
-import { useId, useState, type ChangeEvent } from 'react'
+import { useId, useState } from 'react'
 import { checkKeypointsFile } from '../lib/fileChecks'
+import { DropZone } from './DropZone'
 
 interface FilePickerProps {
   readonly label: string
@@ -14,8 +15,7 @@ export function FilePicker({ label, hint, onChange, disabled = false }: FilePick
   const errorId = `${inputId}-error`
   const [problem, setProblem] = useState<string | null>(null)
 
-  function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0] ?? null
+  function handleFile(file: File | null) {
     const found = file ? checkKeypointsFile(file) : null
     setProblem(found)
     // A file that fails the quick checks is treated as "nothing selected", so the run button stays disabled.
@@ -27,14 +27,13 @@ export function FilePicker({ label, hint, onChange, disabled = false }: FilePick
       <label htmlFor={inputId} className="file-picker__label">
         {label}
       </label>
-      <input
+      <DropZone
         id={inputId}
-        type="file"
         accept=".json,application/json"
-        onChange={handleChange}
+        onFile={handleFile}
         disabled={disabled}
-        aria-describedby={[hint ? hintId : null, problem ? errorId : null].filter(Boolean).join(' ') || undefined}
-        aria-invalid={problem ? true : undefined}
+        invalid={problem !== null}
+        describedBy={[hint ? hintId : null, problem ? errorId : null].filter(Boolean).join(' ') || undefined}
       />
       {hint && (
         <span id={hintId} className="file-picker__hint">

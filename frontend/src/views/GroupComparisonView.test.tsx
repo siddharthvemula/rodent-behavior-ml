@@ -6,6 +6,7 @@ import multiSeed from '../data/multi_seed.json'
 import { GroupComparisonView } from './GroupComparisonView'
 import { groupComparison, parseGroupComparison } from '../lib/groupComparison'
 import App from '../App'
+import { goTo } from '../test/nav'
 
 describe('GroupComparisonView caveats (must ship in the UI)', () => {
   it('says the stress group is foot-shock stress per a dataset contributor, not inferred from session naming', () => {
@@ -220,23 +221,19 @@ describe('classifier check at another lab', () => {
 })
 
 describe('Behavior groups tab', () => {
-  it('is a separate tab that does not disturb the existing ones', async () => {
+  it('is a separate page that does not disturb the existing ones', async () => {
     render(<App mockMode />)
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
-      'Timeline',
-      'Compare recordings',
-      'Pharmacology demo',
-      'Behavior groups',
-      'Video demo',
-      'Your video',
-    ])
+    const listed = within(screen.getByRole('navigation', { name: 'Main' }))
+      .getAllByRole('link', { hidden: true })
+      .flatMap((a) => a.querySelector('strong')?.textContent ?? [])
+    expect(listed).toEqual(['Behavior timeline', 'Compare recordings', 'Your video', 'Pharmacology demo', 'Behavior groups', 'Video demo'])
     expect(screen.queryByTestId('recording-dot')).not.toBeInTheDocument() // not mounted until first opened
-    await userEvent.click(screen.getByRole('tab', { name: 'Behavior groups' }))
+    await goTo('Behavior groups')
     expect(await screen.findByRole('heading', { name: /attacking, the main behavior/i })).toBeVisible() // Summary is the default
     await userEvent.click(screen.getByRole('button', { name: 'Detail' }))
     expect(await screen.findByRole('heading', { name: /how each group compares with naive/i })).toBeVisible()
     expect(screen.queryByText(/canned sample data/i)).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole('tab', { name: 'Timeline' }))
+    await goTo('Behavior timeline')
     expect(screen.getByTestId('caveats')).toBeInTheDocument() // stays mounted after the first visit
   })
 })

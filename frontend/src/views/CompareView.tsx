@@ -64,13 +64,6 @@ export function CompareView({ api = defaultApi, mode = 'detail', onShowDetail, p
 
   return (
     <div className="view">
-      <header className="view__header">
-        <h2>Compare two recordings</h2>
-        <p className="muted">
-          Runs the classifier on each recording separately and compares per-behavior frequencies between the two. It describes these recordings; it does not diagnose or measure a treatment effect.
-        </p>
-      </header>
-
       {!preloaded && (
       <form className="card form" onSubmit={handleSubmit}>
         <SampleHint comparing />

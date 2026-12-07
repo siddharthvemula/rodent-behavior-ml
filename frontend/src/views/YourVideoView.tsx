@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { api as defaultApi, apiConfig, type ApiClient } from '../api/client'
+import { DropZone } from '../components/DropZone'
 import { FilePicker } from '../components/FilePicker'
 import { Notices } from '../components/Notices'
 import { StatusMessage } from '../components/StatusMessage'
+import { StepIndicator } from '../components/StepIndicator'
 import { VideoOverlayPlayer } from '../components/VideoOverlayPlayer'
 import { VideoResults } from '../components/VideoResults'
 import type { BehaviorSegment } from '../api/types'
@@ -58,6 +60,8 @@ export function YourVideoView({
   estimator = defaultEstimator,
 }: YourVideoViewProps) {
   const [video, setVideo] = useState<File | null>(null)
+  const [videoProblem, setVideoProblem] = useState<string | null>(null)
+  const [phase, setPhase] = useState<'estimate' | 'analyze'>('estimate')
   const [keypoints, setKeypoints] = useState<File | null>(null)
   const [from768, setFrom768] = useState(true)
   const [videoUrl, setVideoUrl] = useState<string>()
@@ -134,9 +138,11 @@ export function YourVideoView({
     event.preventDefault()
     if (estimating) {
       if (!video || !accessCode.trim()) return
+      setPhase('estimate')
       void run(async () => {
         const { keypoints: estimated, presence } = await estimator.estimate(video, accessCode.trim())
         const file = new File([JSON.stringify(estimated)], 'estimated.json', { type: 'application/json' })
+        setPhase('analyze')
         // The tool always writes 1024x768 video pixels, whatever the checkbox was set to.
         return { ...(await analyze(file, true)), presence }
       })
@@ -153,6 +159,9 @@ export function YourVideoView({
   }
 
   const analysis = state.status === 'success' ? state.data : null
+  const running = loading || loader.mounted
+  // Upload, Estimate, Analyze. A keypoints file goes straight to the last.
+  const step = running ? (estimating && phase === 'estimate' ? 1 : 2) : analysis ? 3 : 0
   const keypointSeconds = analysis ? analysis.data.n_frames / analysis.data.fps : undefined
   const mismatch =
     keypointSeconds !== undefined && videoSeconds !== undefined && Math.abs(videoSeconds - keypointSeconds) > 1
@@ -165,7 +174,6 @@ export function YourVideoView({
   return (
     <div className="view">
       <div className="card vdemo yvideo" ref={root}>
-        <h2>Your video</h2>
         <p className="vdemo__honesty" role="note">
           <strong>Not live inference.</strong>{' '}
           {estimating
@@ -203,19 +211,32 @@ export function YourVideoView({
             This tab needs the real backend. Demo mode only has canned sample results.
           </p>
         )}
+        <StepIndicator steps={['Upload', 'Estimate', 'Analyze']} current={step} skipped={estimating ? undefined : 1} />
         <form className="form" onSubmit={handleSubmit}>
-          <label className="file-picker">
-            <span className="file-picker__label">Video (MP4)</span>
-            <input
-              type="file"
+          <div className="file-picker">
+            <label htmlFor="your-video-file" className="file-picker__label">
+              Video (MP4)
+            </label>
+            <DropZone
+              id="your-video-file"
               accept=".mp4,video/mp4"
               disabled={estimating && loading}
-              onChange={(e) => {
-                setVideo(e.target.files?.[0] ?? null)
+              invalid={videoProblem !== null}
+              describedBy={videoProblem ? 'your-video-problem' : undefined}
+              onFile={(file) => {
+                // Dropping skips the picker's type filter, so a non-video is refused here.
+                const isVideo = !file || file.type.startsWith('video/') || /\.mp4$/i.test(file.name)
+                setVideoProblem(isVideo ? null : `${file.name} is not a video. Choose an MP4.`)
+                setVideo(isVideo ? file : null)
                 if (estimating) reset() // estimated keypoints belong to the previous video
               }}
             />
-          </label>
+            {videoProblem && (
+              <span id="your-video-problem" className="file-picker__error" role="alert">
+                {videoProblem}
+              </span>
+            )}
+          </div>
           {estimating ? (
             <>
               <label className="file-picker">
