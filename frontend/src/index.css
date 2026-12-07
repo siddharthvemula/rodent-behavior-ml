@@ -1,72 +1,42 @@
 :root {
-  --bg: #f5f5fd;
-  --surface: #ffffff;
-  --border: #e1e0f0;
-  --text: #14132b;
-  --text-muted: #514f70;
-  --accent: #5b3df5;
-  --accent-2: #c026a8;
-  --accent-text: #ffffff;
-  --control: #7a3cff;
-  --treated: #f0108f;
-  --error-bg: #fef2f2;
-  --error-text: #991b1b;
-  --warn-bg: #fffbeb;
-  --warn-text: #92400e;
+  /* Dark only: navy surfaces with purple-to-pink accents. */
+  --bg: #0b0a1f;
+  --surface: #15132f;
+  --border: #302c55;
+  --text: #edecfa;
+  --text-muted: #b0acd0;
+  --accent: #a493ff;
+  --accent-2: #f08ad8;
+  --accent-text: #0e0b22;
+  --control: #8f5cff;
+  --treated: #f5289c;
+  --error-bg: #2d1220;
+  --error-text: #fda4af;
+  --warn-bg: #2a2112;
+  --warn-text: #fcd34d;
   --radius: 12px;
   --radius-lg: 20px;
-  --shadow-card: 0 1px 2px rgba(30, 20, 90, 0.05), 0 10px 30px rgba(30, 20, 90, 0.08);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 18px 40px -22px rgba(0, 0, 0, 0.7);
 
   /* One color per behavior, used identically in the Summary and Detail views.
      Picked from the dataviz palette and run through its validator
-     (all-pairs, both modes; re-run for these brighter steps): attack / investigation / mount clear the
-     normal-vision floor (>= 15) and the colorblind target, `other` is the
-     neutral background class. Aqua is 2.8:1 on white, which the method allows
-     only because every value is also printed and the Detail view is the table. */
-  --beh-attack: #ff5500;
-  --beh-investigation: #1a7cff;
-  --beh-mount: #00b868;
+     (all-pairs): attack / investigation / mount clear the normal-vision floor (>= 15) and the colorblind
+     target, `other` is the neutral background class. Every value is also printed. */
+  --beh-attack: #ff5a1f;
+  --beh-investigation: #3a8dff;
+  --beh-mount: #00a878;
   --beh-other: #8c88a6;
   /* Fallbacks for any label outside the fixed vocabulary. */
-  --beh-extra-1: #eda100;
-  --beh-extra-2: #e87ba4;
-  --beh-extra-3: #6250d6;
-  --beh-extra-4: #008300;
-  --beh-extra-5: #e34948;
+  --beh-extra-1: #c98500;
+  --beh-extra-2: #d55181;
+  --beh-extra-3: #9085e9;
+  --beh-extra-4: #0ca30c;
+  --beh-extra-5: #e66767;
 
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
-  color-scheme: light dark;
+  color-scheme: dark;
   -webkit-font-smoothing: antialiased;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --bg: #0c0b17;
-    --surface: #171529;
-    --border: #2e2b4a;
-    --text: #edecfa;
-    --text-muted: #a9a6c6;
-    --accent: #a493ff;
-    --accent-2: #f08ad8;
-    --accent-text: #0e0b22;
-    --control: #8f5cff;
-    --treated: #f5289c;
-        --error-bg: #2a1215;
-    --error-text: #fca5a5;
-    --warn-bg: #2a2110;
-    --warn-text: #fcd34d;
-    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.25);
-    --beh-attack: #ff5a1f;
-    --beh-investigation: #3a8dff;
-    --beh-mount: #00a878;
-    --beh-other: #8c88a6;
-    --beh-extra-1: #c98500;
-    --beh-extra-2: #d55181;
-    --beh-extra-3: #9085e9;
-    --beh-extra-4: #0ca30c;
-    --beh-extra-5: #e66767;
-  }
 }
 
 *,

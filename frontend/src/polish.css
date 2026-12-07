@@ -22,16 +22,6 @@ h1, h2, h3 { letter-spacing: -0.022em; text-wrap: balance; }
 .button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 22px color-mix(in srgb, var(--accent) 34%, transparent); }
 .button:active:not(:disabled) { transform: translateY(0) scale(0.97); box-shadow: none; }
 .app main .button:disabled { opacity: 0.45; }
-.file-picker input::file-selector-button {
-  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
-  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
-  color: var(--accent);
-  border-radius: 10px;
-  transition: background-color 0.15s ease, transform 0.12s ease;
-}
-.file-picker input::file-selector-button:hover { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
-.file-picker input::file-selector-button:active { transform: scale(0.97); }
-
 /* ---------- surfaces and results ---------- */
 .card { padding: 24px; }
 .result { animation: fade-slide 0.45s var(--ease) backwards; }

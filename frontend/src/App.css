@@ -56,28 +56,6 @@
   font-size: 0.85rem;
 }
 
-.file-picker input {
-  max-width: 100%;
-  font: inherit;
-}
-
-.file-picker input::file-selector-button {
-  margin-right: 12px;
-  padding: 7px 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--text) 5%, var(--surface));
-  color: var(--text);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-
-.file-picker input::file-selector-button:hover {
-  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
-}
-
 .button {
   padding: 10px 20px;
   border: none;
