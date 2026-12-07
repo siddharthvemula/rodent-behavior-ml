@@ -2,10 +2,12 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { api as defaultApi, apiConfig, type ApiClient } from '../api/client'
 import { FilePicker } from '../components/FilePicker'
 import { Notices } from '../components/Notices'
+import { StatusMessage } from '../components/StatusMessage'
 import { VideoOverlayPlayer } from '../components/VideoOverlayPlayer'
 import { VideoResults } from '../components/VideoResults'
 import type { BehaviorSegment } from '../api/types'
 import { useAsyncTask } from '../lib/useAsyncTask'
+import { useHeldLoading } from '../lib/useHeldLoading'
 import type { VideoPredictions } from '../lib/videoDemo'
 import {
   CLOUD_DIFFERENCE_NOTE,
@@ -96,6 +98,7 @@ export function YourVideoView({
   }, [active])
 
   const loading = state.status === 'loading'
+  const loader = useHeldLoading(loading)
   const known = KNOWN_SIZES.find((s) => s.width === videoSize?.width && s.height === videoSize.height)
 
   // A result computed with the other setting no longer applies, so it is dropped.
@@ -160,166 +163,169 @@ export function YourVideoView({
       : []
 
   return (
-    <div className="card vdemo yvideo" ref={root}>
-      <h2>Your video</h2>
-      <p className="vdemo__honesty" role="note">
-        <strong>Not live inference.</strong>{' '}
-        {estimating
-          ? `This replays analysis computed from keypoints estimated from your video. ${estimator.separateServer ? CLOUD_UPLOAD_NOTE : SAME_SERVER_UPLOAD_NOTE}`
-          : 'This replays analysis computed from the keypoints file you provided. Your video is not analyzed and stays in your browser.'}
-      </p>
-      {estimating && (
-        <p className="status status--error" role="note">
-          {ESTIMATE_LABEL}
+    <div className="view">
+      <div className="card vdemo yvideo" ref={root}>
+        <h2>Your video</h2>
+        <p className="vdemo__honesty" role="note">
+          <strong>Not live inference.</strong>{' '}
+          {estimating
+            ? `This replays analysis computed from keypoints estimated from your video. ${estimator.separateServer ? CLOUD_UPLOAD_NOTE : SAME_SERVER_UPLOAD_NOTE}`
+            : 'This replays analysis computed from the keypoints file you provided. Your video is not analyzed and stays in your browser.'}
         </p>
-      )}
-      {canEstimate && (
-        <div className="vdemo__modes" role="group" aria-label="Where the keypoints come from">
-          {(
-            [
-              ['file', 'I have a keypoints file'],
-              ['estimate', 'Estimate keypoints from my video (experimental)'],
-            ] as const
-          ).map(([value, text]) => (
-            <button
-              key={value}
-              type="button"
-              className="button"
-              aria-pressed={mode === value}
-              disabled={loading}
-              onClick={() => chooseMode(value)}
-            >
-              {text}
-            </button>
-          ))}
-        </div>
-      )}
-      {mockMode && (
-        <p className="status status--error" role="alert">
-          This tab needs the real backend. Demo mode only has canned sample results.
-        </p>
-      )}
-      <form className="form" onSubmit={handleSubmit}>
-        <label className="file-picker">
-          <span className="file-picker__label">Video (MP4)</span>
-          <input
-            type="file"
-            accept=".mp4,video/mp4"
-            disabled={estimating && loading}
-            onChange={(e) => {
-              setVideo(e.target.files?.[0] ?? null)
-              if (estimating) reset() // estimated keypoints belong to the previous video
-            }}
-          />
-        </label>
-        {estimating ? (
-          <>
-            <label className="file-picker">
-              <span className="file-picker__label">Access code</span>
-              <input
-                type="password"
-                autoComplete="off"
-                value={accessCode}
+        {estimating && (
+          <p className="status status--error" role="note">
+            {ESTIMATE_LABEL}
+          </p>
+        )}
+        {canEstimate && (
+          <div className="vdemo__modes" role="group" aria-label="Where the keypoints come from">
+            {(
+              [
+                ['file', 'I have a keypoints file'],
+                ['estimate', 'Estimate keypoints from my video (experimental)'],
+              ] as const
+            ).map(([value, text]) => (
+              <button
+                key={value}
+                type="button"
+                className="button"
+                aria-pressed={mode === value}
                 disabled={loading}
-                onChange={(e) => setAccessCode(e.target.value)}
-              />
-            </label>
-            <p className="muted vdemo__note">
-              For one dark and one white mouse filmed from above at 1024x768, 3 to 30 s long, at most 25 MB.
-            </p>
-            <p className="muted vdemo__note">{CLOUD_DIFFERENCE_NOTE}</p>
-          </>
-        ) : (
-          <>
-            <FilePicker
-              label="Keypoints file (JSON)"
-              hint="The same format as the Timeline tab: at least 3 s, at most 4 MB."
-              onChange={(file) => {
-                setKeypoints(file)
-                reset()
+                onClick={() => chooseMode(value)}
+              >
+                {text}
+              </button>
+            ))}
+          </div>
+        )}
+        {mockMode && (
+          <p className="status status--error" role="alert">
+            This tab needs the real backend. Demo mode only has canned sample results.
+          </p>
+        )}
+        <form className="form" onSubmit={handleSubmit}>
+          <label className="file-picker">
+            <span className="file-picker__label">Video (MP4)</span>
+            <input
+              type="file"
+              accept=".mp4,video/mp4"
+              disabled={estimating && loading}
+              onChange={(e) => {
+                setVideo(e.target.files?.[0] ?? null)
+                if (estimating) reset() // estimated keypoints belong to the previous video
               }}
-              disabled={loading}
             />
-            <label className="yvideo__check">
-              <input
-                type="checkbox"
-                checked={from768}
+          </label>
+          {estimating ? (
+            <>
+              <label className="file-picker">
+                <span className="file-picker__label">Access code</span>
+                <input
+                  type="password"
+                  autoComplete="off"
+                  value={accessCode}
+                  disabled={loading}
+                  onChange={(e) => setAccessCode(e.target.value)}
+                />
+              </label>
+              <p className="muted vdemo__note">
+                For one dark and one white mouse filmed from above at 1024x768, 3 to 30 s long, at most 25 MB.
+              </p>
+              <p className="muted vdemo__note">{CLOUD_DIFFERENCE_NOTE}</p>
+            </>
+          ) : (
+            <>
+              <FilePicker
+                label="Keypoints file (JSON)"
+                hint="The same format as the Timeline tab: at least 3 s, at most 4 MB."
+                onChange={(file) => {
+                  setKeypoints(file)
+                  reset()
+                }}
                 disabled={loading}
-                onChange={(e) => chooseScale(e.target.checked)}
               />
-              Coordinates are from a 1024x768 video
-            </label>
-            <p className="muted vdemo__note">
-              Leave this off only if the coordinates are already in the model’s 1024x570 frame.
-            </p>
-            {videoSize && !known && (
-              <p className="status status--error" role="alert">
-                This video is {videoSize.width}x{videoSize.height}. This tool is built for the lab’s 1024x768 top-view setup,
-                so results may be unreliable.
+              <label className="yvideo__check">
+                <input
+                  type="checkbox"
+                  checked={from768}
+                  disabled={loading}
+                  onChange={(e) => chooseScale(e.target.checked)}
+                />
+                Coordinates are from a 1024x768 video
+              </label>
+              <p className="muted vdemo__note">
+                Leave this off only if the coordinates are already in the model’s 1024x570 frame.
               </p>
-            )}
-            {videoSize && known && known.scale !== from768 && (
-              <p className="status status--error" role="alert">
-                This video is {videoSize.width}x{videoSize.height}, so the box should be {known.scale ? 'on' : 'off'}. With the
-                current setting the dots may be misplaced.
-              </p>
-            )}
+              {videoSize && !known && (
+                <p className="status status--error" role="alert">
+                  This video is {videoSize.width}x{videoSize.height}. This tool is built for the lab’s 1024x768 top-view setup,
+                  so results may be unreliable.
+                </p>
+              )}
+              {videoSize && known && known.scale !== from768 && (
+                <p className="status status--error" role="alert">
+                  This video is {videoSize.width}x{videoSize.height}, so the box should be {known.scale ? 'on' : 'off'}. With the
+                  current setting the dots may be misplaced.
+                </p>
+              )}
+            </>
+          )}
+          <button
+            type="submit"
+            className="button"
+            disabled={!video || (estimating ? !accessCode.trim() : !keypoints) || loading || mockMode}
+          >
+            {estimating
+              ? loading
+                ? 'Working…'
+                : 'Estimate keypoints and analyze'
+              : loading
+                ? 'Predicting…'
+                : 'Analyze keypoints'}
+          </button>
+        </form>
+        {estimating && loading && (
+          <p className="status" role="status">
+            Estimating keypoints, then analyzing: a 30 second clip takes about 1.5 to 3 minutes, and the first request after idle is slower. Keep this page open.
+          </p>
+        )}
+        {videoUrl && (
+          <video
+            key={videoUrl}
+            hidden
+            data-testid="video-probe"
+            src={videoUrl}
+            preload="metadata"
+            onLoadedMetadata={(e) => handleMetadata(e.currentTarget)}
+          />
+        )}
+        {analysis && videoUrl && !loader.mounted && (
+          <>
+            <Notices
+              notes={[
+                ...(analysis.presence ? [presenceNote(analysis.presence)] : []),
+                ...analysis.warnings,
+                ...mismatch,
+              ]}
+            />
+            <VideoOverlayPlayer
+              key={videoUrl}
+              videoUrl={videoUrl}
+              data={analysis.data}
+              title={video?.name ?? 'Your video'}
+              label="Your video"
+              showProbabilities
+              videoErrorMessage="This browser cannot play that video. Use an MP4 with H.264 encoding."
+            />
+            <VideoResults key={videoUrl} segments={analysis.segments} estimated={analysis.presence !== undefined} />
           </>
         )}
-        <button
-          type="submit"
-          className="button"
-          disabled={!video || (estimating ? !accessCode.trim() : !keypoints) || loading || mockMode}
-        >
-          {estimating
-            ? loading
-              ? 'Working…'
-              : 'Estimate keypoints and analyze'
-            : loading
-              ? 'Predicting…'
-              : 'Analyze keypoints'}
-        </button>
-      </form>
-      {estimating && loading && (
-        <p className="status" role="status">
-          Estimating keypoints, then analyzing: a 30 second clip takes about 1.5 to 3 minutes, and the first request after idle is slower. Keep this page open.
-        </p>
-      )}
-      {state.status === 'error' && (
-        <p className="status status--error" role="alert">
-          {state.message}
-        </p>
-      )}
-      {videoUrl && (
-        <video
-          key={videoUrl}
-          hidden
-          data-testid="video-probe"
-          src={videoUrl}
-          preload="metadata"
-          onLoadedMetadata={(e) => handleMetadata(e.currentTarget)}
-        />
-      )}
-      {analysis && videoUrl && (
-        <>
-          <Notices
-            notes={[
-              ...(analysis.presence ? [presenceNote(analysis.presence)] : []),
-              ...analysis.warnings,
-              ...mismatch,
-            ]}
-          />
-          <VideoOverlayPlayer
-            key={videoUrl}
-            videoUrl={videoUrl}
-            data={analysis.data}
-            title={video?.name ?? 'Your video'}
-            label="Your video"
-            showProbabilities
-            videoErrorMessage="This browser cannot play that video. Use an MP4 with H.264 encoding."
-          />
-          <VideoResults key={videoUrl} segments={analysis.segments} estimated={analysis.presence !== undefined} />
-        </>
+      </div>
+      {/* Where Timeline has it: below the form card. The wrapper holds its height, so an error doesn't shrink the page. */}
+      {(!analysis || loader.mounted) && (
+        <div className="yvideo__status">
+          <StatusMessage state={state} loader={loader} loadingText={estimating ? 'Working…' : 'Running behavior classifier…'} />
+        </div>
       )}
     </div>
   )

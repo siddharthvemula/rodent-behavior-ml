@@ -5,6 +5,12 @@ import type { PredictOutcome } from '../api/types'
 import { plainError, readText, SCALE_1024X768 } from '../lib/yourVideo'
 import { YourVideoView } from './YourVideoView'
 
+// These tests are about what the view renders, not how long the loader is held; the hold has its own tests.
+vi.mock('../lib/useHeldLoading', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../lib/useHeldLoading')>()
+  return { ...real, useHeldLoading: (active: boolean) => real.useHeldLoading(active, 0, 0) }
+})
+
 const mouse = { nose: [1000, 500], ear_left: [null, null] }
 const json = JSON.stringify({ frame_rate: 30, frames: [{ mice: [mouse, mouse] }] })
 const outcome: PredictOutcome = {
